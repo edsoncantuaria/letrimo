@@ -1,0 +1,10 @@
+node_modules
+.svelte-kit
+build
+migrations
+package-lock.json
+capturas
+static/fonts
+playwright-report
+test-results
+.wrangler

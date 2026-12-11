@@ -1,0 +1,27 @@
+name = "cue"
+main = "src/worker.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".svelte-kit/cloudflare"
+binding = "ASSETS"
+
+# Coleta dos feeds e envio dos agendamentos vencidos.
+[triggers]
+crons = ["*/5 * * * *"]
+
+# database_id abaixo é o placeholder do ambiente local. O id real entra só no deploy
+# (wrangler d1 create cue-db) — veja "Deploy" no README.
+[[d1_databases]]
+binding = "DB"
+database_name = "cue-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+APP_URL = "http://127.0.0.1:8788"
+OPENROUTER_MODEL = "inclusionai/ling-3.0-flash"
+OPENROUTER_FALLBACK_MODEL = "deepseek/deepseek-v4.1-flash-1017"
+PAYMENT_PROVIDER = "mercadopago"
+SMTP_SECURE = "starttls"
