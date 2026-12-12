@@ -38,7 +38,7 @@
   }
 </script>
 
-<svelte:head><title>Criar conta — Cue</title></svelte:head>
+<svelte:head><title>Criar conta — Vozin</title></svelte:head>
 
 <AuthShell
   lines={['Escolha as fontes.', 'Deixe o roteiro com a gente.', 'Aprove e publique.']}

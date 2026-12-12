@@ -12,7 +12,7 @@ export function startSmtp(port, inbox) {
     let raw = '';
     let to = '';
     let buffer = '';
-    socket.write('220 cue-e2e ESMTP\r\n');
+    socket.write('220 vozin-e2e ESMTP\r\n');
     socket.on('data', (chunk) => {
       buffer += chunk.toString();
       for (let index = buffer.indexOf('\r\n'); index >= 0; index = buffer.indexOf('\r\n')) {
@@ -30,7 +30,7 @@ export function startSmtp(port, inbox) {
             raw = '';
             socket.write('250 queued\r\n');
           } else raw += `${line}\r\n`;
-        } else if (line.startsWith('EHLO')) socket.write('250-cue-e2e\r\n250 AUTH LOGIN\r\n');
+        } else if (line.startsWith('EHLO')) socket.write('250-vozin-e2e\r\n250 AUTH LOGIN\r\n');
         else if (line.startsWith('MAIL FROM')) socket.write('250 ok\r\n');
         else if (line.startsWith('RCPT TO')) {
           to = /<(.+)>/.exec(line)?.[1] ?? '';

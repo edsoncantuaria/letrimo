@@ -9,7 +9,7 @@ import { outputRoutes } from './routes/output';
 import { sourceRoutes } from './routes/sources';
 import { storyRoutes } from './routes/stories';
 
-/** API do Cue. As dependências externas entram por parâmetro para os testes trocarem por dublês. */
+/** API do Vozin. As dependências externas entram por parâmetro para os testes trocarem por dublês. */
 export function createApp(deps: Deps = defaultDeps): Hono<AppBindings> {
   const app = new Hono<AppBindings>().basePath('/api');
   app.use('*', async (c, next) => {

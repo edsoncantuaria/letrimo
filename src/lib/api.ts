@@ -17,7 +17,7 @@ interface ErrorBody {
   campos?: Record<string, string>;
 }
 
-/** Chama a API do Cue. Em erro lança ApiError com código, mensagem humana e erros por campo. */
+/** Chama a API do Vozin. Em erro lança ApiError com código, mensagem humana e erros por campo. */
 export async function api<T = Record<string, unknown>>(
   method: string,
   path: string,

@@ -124,7 +124,7 @@ export async function requestReset(
   const link = `${env.APP_URL}/nova-senha?token=${token}`;
   const sent = await deps.mail(env, {
     to: user.email,
-    subject: 'Redefinir a sua senha do Cue',
+    subject: 'Redefinir a sua senha do Vozin',
     text: `Use este link para escolher uma nova senha. Ele vale por 30 minutos e só funciona uma vez:\n\n${link}\n\nSe você não pediu, ignore este e-mail.`,
   });
   return sent ? 'ok' : 'email_indisponivel';

@@ -37,7 +37,7 @@
   }
 </script>
 
-<svelte:head><title>Entrar — Cue</title></svelte:head>
+<svelte:head><title>Entrar — Vozin</title></svelte:head>
 
 <AuthShell
   lines={['A pauta já está na fila.', 'Abra a cabine.', 'Leia antes de ir ao ar.']}

@@ -136,7 +136,7 @@ export function buildMessage(cfg: SmtpConfig, mail: Mail, now: Date): string {
     `To: ${headerSafe(mail.to)}`,
     `Subject: ${headerSafe(subject)}`,
     `Date: ${now.toUTCString()}`,
-    `Message-ID: <${crypto.randomUUID()}@cue>`,
+    `Message-ID: <${crypto.randomUUID()}@vozin>`,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=utf-8',
     'Content-Transfer-Encoding: base64',
@@ -156,11 +156,11 @@ export async function sendMail(
   const session = new Session(await open(cfg.host, cfg.port, cfg.secure));
   try {
     await session.expect([220]);
-    await session.expect([250], 'EHLO cue');
+    await session.expect([250], 'EHLO vozin');
     if (cfg.secure === 'starttls') {
       await session.expect([220], 'STARTTLS');
       session.upgrade();
-      await session.expect([250], 'EHLO cue');
+      await session.expect([250], 'EHLO vozin');
     }
     if (cfg.user && cfg.pass) {
       await session.expect([334], 'AUTH LOGIN');

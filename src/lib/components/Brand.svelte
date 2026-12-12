@@ -1,7 +1,7 @@
 <script lang="ts">
   let {
     href = '/cabine',
-    label = 'Cue, ir para a Cabine',
+    label = 'Vozin, ir para a Cabine',
     showName = true,
   }: { href?: string; label?: string; showName?: boolean } = $props();
 </script>
@@ -12,5 +12,5 @@
     <rect x="2" y="10.3" width="20" height="3.4" rx="1" fill="#35D6C2" />
     <rect x="2" y="17.6" width="11" height="3.4" rx="1" fill="#ECEAE4" opacity=".35" />
   </svg>
-  {#if showName}<span>Cue</span>{/if}
+  {#if showName}<span>Vozin</span>{/if}
 </a>

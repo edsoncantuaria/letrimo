@@ -197,7 +197,7 @@
   });
 </script>
 
-<svelte:head><title>Cabine — Cue</title></svelte:head>
+<svelte:head><title>Cabine — Vozin</title></svelte:head>
 
 <main class="app" id="main" data-view={view}>
   <PageHead title="Cabine">

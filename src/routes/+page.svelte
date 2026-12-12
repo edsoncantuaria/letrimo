@@ -14,12 +14,12 @@
   ];
   const FAQ = [
     [
-      'O Cue publica sem eu ver?',
+      'O Vozin publica sem eu ver?',
       'Não. Todo roteiro passa pela sua revisão e só vai ao ar depois de aprovado.',
     ],
     [
       'Que fontes posso usar?',
-      'Qualquer feed RSS ou Atom público. Você escolhe e o Cue cita o nome da fonte em cada roteiro.',
+      'Qualquer feed RSS ou Atom público. Você escolhe e o Vozin cita o nome da fonte em cada roteiro.',
     ],
     [
       'E se a matéria não trouxer um dado?',
@@ -27,19 +27,19 @@
     ],
     ['Onde publico?', 'No Telegram, em um canal seu. Também dá para exportar em CSV ou Markdown.'],
     [
-      'O Cue gera vídeo?',
+      'O Vozin gera vídeo?',
       'Não. Ele entrega o roteiro de 30 segundos, com a fonte, para você gravar ou narrar. Não baixa nem republica vídeo de terceiros.',
     ],
   ];
 </script>
 
 <svelte:head>
-  <title>Cue — da notícia ao roteiro de 30 segundos, com a fonte citada</title>
+  <title>Vozin — da notícia ao roteiro de 30 segundos, com a fonte citada</title>
   <meta
     name="description"
-    content="Cue lê os feeds RSS que você escolhe, escreve o roteiro de 30 segundos de cada notícia citando a fonte, espera a sua aprovação e publica no Telegram."
+    content="Vozin lê os feeds RSS que você escolhe, escreve o roteiro de 30 segundos de cada notícia citando a fonte, espera a sua aprovação e publica no Telegram."
   />
-  <meta property="og:title" content="Cue — da notícia ao roteiro de 30 segundos" />
+  <meta property="og:title" content="Vozin — da notícia ao roteiro de 30 segundos" />
   <meta
     property="og:description"
     content="Feeds RSS viram roteiros de 30 segundos com a fonte citada, revisão humana e publicação no Telegram."
@@ -48,7 +48,7 @@
 
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <header class="l-top">
-  <Brand href="/" label="Cue, início" />
+  <Brand href="/" label="Vozin, início" />
   <nav aria-label="Principal">
     <a class="hide-s" href="#como">Como funciona</a>
     <a class="hide-s" href="#planos">Planos</a>
@@ -61,8 +61,8 @@
     <div>
       <h1 id="h1">Cada notícia, em 30 segundos de roteiro.</h1>
       <p class="lede">
-        O Cue lê os feeds RSS que você escolhe, escreve o roteiro de cada notícia citando a fonte e
-        espera a sua aprovação. Só então publica no Telegram.
+        O Vozin lê os feeds RSS que você escolhe, escreve o roteiro de cada notícia citando a fonte
+        e espera a sua aprovação. Só então publica no Telegram.
       </p>
       <div class="cta">
         <a class="btn btn-primary" href="/criar-conta">Criar conta</a><a
@@ -84,8 +84,8 @@
       <li use:reveal>
         <h3>Escolha as fontes</h3>
         <p>
-          Cole o endereço do feed RSS dos sites que você confia. O Cue avisa quando uma fonte sai do
-          ar.
+          Cole o endereço do feed RSS dos sites que você confia. O Vozin avisa quando uma fonte sai
+          do ar.
         </p>
       </li>
       <li use:reveal>
@@ -166,7 +166,7 @@
     <a class="btn btn-primary" href="/criar-conta">Criar conta</a>
   </section>
   <footer class="foot">
-    <span>Cue</span><a href="/entrar">Entrar</a><a href="/termos">Termos de uso</a><a
+    <span>Vozin</span><a href="/entrar">Entrar</a><a href="/termos">Termos de uso</a><a
       href="/privacidade">Privacidade</a
     >
   </footer>

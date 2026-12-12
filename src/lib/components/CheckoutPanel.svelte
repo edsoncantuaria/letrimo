@@ -106,7 +106,7 @@
     ><span class="btn-label">Pagar {brl(mode === 'parcelas' ? total : now)}</span></button
   >
   <p class="muted" style="font-size:var(--fs-sm);margin-top:var(--s3)">
-    Você conclui o pagamento no ambiente seguro do Mercado Pago. O Cue nunca vê nem guarda o número
-    ou o código do cartão.
+    Você conclui o pagamento no ambiente seguro do Mercado Pago. O Vozin nunca vê nem guarda o
+    número ou o código do cartão.
   </p>
 </aside>

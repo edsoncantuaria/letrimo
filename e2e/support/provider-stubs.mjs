@@ -26,7 +26,7 @@ export function fakeScript(userMessage) {
   return {
     resumo: sentences.slice(0, 2).join(' ').slice(0, 300) || title,
     frases,
-    hashtags: ['Notícias', 'Cue'],
+    hashtags: ['Notícias', 'Vozin'],
     lacunas: gapAt >= 0 ? ['Informação que a matéria não traz'] : [],
   };
 }

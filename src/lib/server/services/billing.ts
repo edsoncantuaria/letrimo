@@ -88,7 +88,7 @@ async function openCheckout(
 ): Promise<{ url: string }> {
   const id = newId();
   const checkout = await createCheckout(deps.fetch, env, {
-    title: `Cue ${plan.name} · ${order.months} meses${kind === 'saldo' ? ' (saldo)' : kind === 'entrada' ? ' (entrada)' : ''}`,
+    title: `Vozin ${plan.name} · ${order.months} meses${kind === 'saldo' ? ' (saldo)' : kind === 'entrada' ? ' (entrada)' : ''}`,
     amountCents,
     maxInstallments: order.mode === 'parcelas' ? order.installments : 1,
     reference: id,

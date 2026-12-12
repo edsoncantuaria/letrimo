@@ -46,7 +46,7 @@
   });
 </script>
 
-<svelte:head><title>Plano e cobrança — Cue</title></svelte:head>
+<svelte:head><title>Plano e cobrança — Vozin</title></svelte:head>
 
 <main class="app" id="main">
   <PageHead title="Plano e cobrança">

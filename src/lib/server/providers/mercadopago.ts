@@ -16,7 +16,7 @@ export interface CheckoutRequest {
   title: string;
   amountCents: number;
   maxInstallments: number;
-  /** Id do pagamento do Cue; volta no webhook para casar a cobrança. */
+  /** Id do pagamento do Vozin; volta no webhook para casar a cobrança. */
   reference: string;
   backUrl: string;
   notificationUrl: string;
@@ -73,7 +73,7 @@ async function request<T>(
   return (await response.json()) as T;
 }
 
-/** Cria o checkout hospedado: o cartão é digitado na página do provedor, nunca no Cue. */
+/** Cria o checkout hospedado: o cartão é digitado na página do provedor, nunca no Vozin. */
 export async function createCheckout(
   fetchFn: typeof fetch,
   env: Env,

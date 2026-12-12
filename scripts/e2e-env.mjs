@@ -18,7 +18,7 @@ const VARS = {
   SMTP_HOST: '127.0.0.1',
   SMTP_PORT: String(SMTP_PORT),
   SMTP_SECURE: 'none',
-  SMTP_FROM: 'Cue <nao-responda@cue.test>',
+  SMTP_FROM: 'Vozin <nao-responda@vozin.test>',
   FEED_ALLOW_PRIVATE: '1',
 };
 

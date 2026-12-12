@@ -21,7 +21,7 @@
 
 <div class="auth">
   <aside class="auth-art">
-    <Brand href="/" label="Cue, página inicial" />
+    <Brand href="/" label="Vozin, página inicial" />
     <div class="reel" aria-hidden="true">
       {#each lines as line, i (i)}<p class:on={on === i}>{line}</p>{/each}
     </div>

@@ -73,7 +73,7 @@
       <div class="prompter">
         <div class="blank">
           <p>
-            Esta notícia ainda não tem roteiro. O Cue lê a matéria na fonte e escreve cinco frases
+            Esta notícia ainda não tem roteiro. O Vozin lê a matéria na fonte e escreve cinco frases
             para 30 segundos, citando a fonte e marcando o que ela não informa.
           </p>
           <button

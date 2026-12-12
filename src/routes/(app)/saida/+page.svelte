@@ -127,7 +127,7 @@
   });
 </script>
 
-<svelte:head><title>Saída — Cue</title></svelte:head>
+<svelte:head><title>Saída — Vozin</title></svelte:head>
 
 <main class="app" id="main">
   <PageHead title="Saída">

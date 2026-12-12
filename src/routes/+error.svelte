@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head
-  ><title>{page.status === 404 ? 'Página não encontrada' : 'Algo deu errado'} — Cue</title
+  ><title>{page.status === 404 ? 'Página não encontrada' : 'Algo deu errado'} — Vozin</title
   ></svelte:head
 >
 

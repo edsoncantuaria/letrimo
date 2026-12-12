@@ -81,7 +81,7 @@ export async function fetchFeedXml(
         redirect: 'manual',
         headers: {
           accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
-          'user-agent': 'Cue/1.0 (leitor de feeds)',
+          'user-agent': 'Vozin/1.0 (leitor de feeds)',
         },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });

@@ -1,8 +1,8 @@
 <a id="readme-top"></a>
 
 <div align="center">
-  <img src="static/favicon.svg" alt="Logo do Cue" width="88" height="88" />
-  <h1>Cue</h1>
+  <img src="static/favicon.svg" alt="Logo do Vozin" width="88" height="88" />
+  <h1>Vozin</h1>
   <p><strong>Lê feeds RSS escolhidos, escreve o roteiro de 30 segundos citando a fonte, leva à revisão humana e publica no Telegram.</strong></p>
   <p>Feito para criadores independentes, redações pequenas e agências de conteúdo em Cloudflare Workers + D1.</p>
   <p>
@@ -17,13 +17,13 @@
 </div>
 
 > [!IMPORTANT]
-> O Cue gera rascunhos de roteiro apenas a partir dos feeds RSS que você cadastra. Cada rascunho sinaliza fatos ausentes (`[[ ]]`) e exige revisão humana antes de ir para a publicação. Os provedores externos (OpenRouter, Telegram Bot API, Mercado Pago e SMTP) são configurados por variável de ambiente; os testes automatizados rodam localmente contra dublês determinísticos, sem rede externa.
+> O Vozin gera rascunhos de roteiro apenas a partir dos feeds RSS que você cadastra. Cada rascunho sinaliza fatos ausentes (`[[ ]]`) e exige revisão humana antes de ir para a publicação. Os provedores externos (OpenRouter, Telegram Bot API, Mercado Pago e SMTP) são configurados por variável de ambiente; os testes automatizados rodam localmente contra dublês determinísticos, sem rede externa.
 
 <a id="o-que-e"></a>
 
 ## O que é
 
-O Cue transforma feeds RSS/Atom escolhidos em roteiros de 30 segundos prontos para leitura e publicações de canal no Telegram:
+O Vozin transforma feeds RSS/Atom escolhidos em roteiros de 30 segundos prontos para leitura e publicações de canal no Telegram:
 
 1. **Pauta (Fontes RSS)**: cadastre feeds RSS/Atom, teste a conexão, pause/retome fontes, configure a frequência de coleta e colete notícias sob demanda.
 2. **Cabine (Teleprompter e revisão humana)**: gere um roteiro de 5 frases (30 segundos) via OpenRouter (com modelo principal e reserva), leia no teleprompter com relógio de 30 s, scrubber interativo, controle de velocidade (`0,75×`–`1,5×`) e destaque cruzado no texto original do feed. Trechos não informados pela fonte aparecem como lacunas clicáveis (`[[ ]]`), e aprovar com lacuna aberta pede confirmação explícita.
@@ -44,7 +44,7 @@ Requisitos: **Node.js 22+** e **npm 10+**.
 
 ```bash
 git clone <url-do-repo>
-cd cue
+cd vozin
 npm ci
 cp .env.example .dev.vars
 npm run db:migrate:local
@@ -116,6 +116,7 @@ npm run build        # Build de produção para Cloudflare Workers
    npx wrangler d1 create cue-db
    npx wrangler d1 migrations apply cue-db --remote
    ```
+   > **Nota:** O nome do banco D1 permanece `cue-db` para evitar migration destrutiva em instalações existentes. O nome do worker agora é `vozin` (veja `wrangler.toml`).
 3. Compile e publique:
    ```bash
    npm run build

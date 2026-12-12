@@ -1,8 +1,8 @@
 {
-  "name": "cue",
+  "name": "vozin",
   "version": "1.0.0",
   "private": true,
-  "description": "Cue — lê feeds RSS, escreve o roteiro de 30 segundos de cada notícia citando a fonte, leva à revisão humana e publica no Telegram. SvelteKit + Hono em Cloudflare Workers + D1.",
+  "description": "Vozin — lê feeds RSS, escreve o roteiro de 30 segundos de cada notícia citando a fonte, leva à revisão humana e publica no Telegram. SvelteKit + Hono em Cloudflare Workers + D1.",
   "license": "MIT",
   "type": "module",
   "scripts": {

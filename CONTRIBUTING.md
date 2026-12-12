@@ -1,6 +1,6 @@
-# Contributing to Cue
+# Contributing to Vozin
 
-Thank you for your interest in contributing to Cue.
+Thank you for your interest in contributing to Vozin.
 
 ## Local Setup
 
@@ -11,7 +11,7 @@ Requirements:
 
 ```bash
 git clone <repo-url>
-cd cue
+cd vozin
 npm ci
 cp .env.example .dev.vars
 npm run db:migrate:local

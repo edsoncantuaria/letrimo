@@ -86,7 +86,7 @@
     const ok = await confirmar({
       titulo: `Remover “${shortName(source.nome)}”?`,
       texto:
-        'O Cue para de coletar este feed. As notícias que já estão na fila, os roteiros escritos e o histórico de envios continuam onde estão.',
+        'O Vozin para de coletar este feed. As notícias que já estão na fila, os roteiros escritos e o histórico de envios continuam onde estão.',
       acao: 'Remover fonte',
     });
     if (!ok) return;
@@ -105,12 +105,12 @@
   });
 </script>
 
-<svelte:head><title>Pauta — Cue</title></svelte:head>
+<svelte:head><title>Pauta — Vozin</title></svelte:head>
 
 <main class="app" id="main">
   <PageHead title="Pauta">
     <Info id="i-pauta-p"
-      >Escolha os feeds RSS que o Cue acompanha. Cada notícia nova vira um item na fila da Cabine.</Info
+      >Escolha os feeds RSS que o Vozin acompanha. Cada notícia nova vira um item na fila da Cabine.</Info
     >
   </PageHead>
   <div class="two">
@@ -134,7 +134,7 @@
       {:else if !sources.length}
         <Empty
           title="Nenhuma fonte ainda"
-          text="Cole o endereço de um feed RSS e o Cue começa a trazer as notícias para a Cabine."
+          text="Cole o endereço de um feed RSS e o Vozin começa a trazer as notícias para a Cabine."
         >
           <button class="btn btn-primary btn-sm" type="button" onclick={() => (adding = true)}
             >Adicionar a primeira fonte</button

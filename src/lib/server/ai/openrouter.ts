@@ -35,7 +35,7 @@ async function callModel(
     headers: {
       authorization: `Bearer ${env.OPENROUTER_API_KEY ?? ''}`,
       'content-type': 'application/json',
-      'x-title': 'Cue',
+      'x-title': 'Vozin',
     },
     body: JSON.stringify({
       model,

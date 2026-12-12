@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible defect in Cue
+about: Report a reproducible defect in Vozin
 labels: bug
 ---
 

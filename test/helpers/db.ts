@@ -18,7 +18,7 @@ const MIGRATION = readdirSync(DIR)
   .join('\n--> statement-breakpoint\n');
 
 export const TEST_ENV: Omit<Env, 'DB'> = {
-  APP_URL: 'http://cue.test',
+  APP_URL: 'http://vozin.test',
   OPENROUTER_API_KEY: 'chave-de-teste',
   OPENROUTER_MODEL: 'modelo/principal',
   OPENROUTER_FALLBACK_MODEL: 'modelo/reserva',

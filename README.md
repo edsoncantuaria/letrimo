@@ -1,8 +1,8 @@
 <a id="readme-top"></a>
 
 <div align="center">
-  <img src="static/favicon.svg" alt="Cue logo" width="88" height="88" />
-  <h1>Cue</h1>
+  <img src="static/favicon.svg" alt="Vozin logo" width="88" height="88" />
+  <h1>Vozin</h1>
   <p><strong>Reads chosen RSS feeds, drafts 30-second scripts citing the source, routes to human review, and publishes to Telegram.</strong></p>
   <p>Built for independent creators, small newsrooms, and content agencies running on Cloudflare Workers + D1.</p>
   <p>
@@ -17,11 +17,11 @@
 </div>
 
 > [!IMPORTANT]
-> Cue generates draft scripts from RSS items you explicitly add. Every draft flags missing facts (`[[ ]]`) and requires human review before publishing. External providers (OpenRouter, Telegram Bot API, Mercado Pago, SMTP) are configured via environment variables; automated tests run locally against deterministic stubs with zero external network calls.
+> Vozin generates draft scripts from RSS items you explicitly add. Every draft flags missing facts (`[[ ]]`) and requires human review before publishing. External providers (OpenRouter, Telegram Bot API, Mercado Pago, SMTP) are configured via environment variables; automated tests run locally against deterministic stubs with zero external network calls.
 
 ## What it is
 
-Cue turns curated RSS/Atom feeds into ready-to-read 30-second video scripts and Telegram channel posts:
+Vozin turns curated RSS/Atom feeds into ready-to-read 30-second video scripts and Telegram channel posts:
 
 1. **Pauta (RSS Sources)**: register RSS/Atom feeds, test connectivity, pause/resume sources, configure collection cadence, and collect stories on demand.
 2. **Cabine (Teleprompter & Human Review)**: generate a 5-sentence 30-second script via OpenRouter (with automatic fallback model), read it in a real-time teleprompter with a 30 s clock, interactive scrubber, speed selector (`0.75×`–`1.5×`), and cross-highlighted original feed text. Missing facts from the source are highlighted as clickable gaps (`[[ ]]`), and approving a script with open gaps asks for explicit confirmation.
@@ -30,9 +30,9 @@ Cue turns curated RSS/Atom feeds into ready-to-read 30-second video scripts and 
 
 ## What it is not
 
-- Not an automatic scraper or content thief: Cue only reads public RSS/Atom feeds you add and always cites the original source.
+- Not an automatic scraper or content thief: Vozin only reads public RSS/Atom feeds you add and always cites the original source.
 - Not a hands-free auto-publisher: scripts pass through human review (`rascunho` → `revisao` → `aprovado`) before reaching the output queue.
-- Not a video renderer: Cue delivers the timed 30-second teleprompter script, Telegram post, and structured export.
+- Not a video renderer: Vozin delivers the timed 30-second teleprompter script, Telegram post, and structured export.
 
 ## Quickstart
 
@@ -40,7 +40,7 @@ Requirements: **Node.js 22+** and **npm 10+**.
 
 ```bash
 git clone <repo-url>
-cd cue
+cd vozin
 npm ci
 cp .env.example .dev.vars
 npm run db:migrate:local
@@ -106,6 +106,7 @@ npm run build        # Production Cloudflare Worker bundle
    npx wrangler d1 create cue-db
    npx wrangler d1 migrations apply cue-db --remote
    ```
+   > **Note:** The D1 database name remains `cue-db` to avoid a destructive migration on existing installs. The worker name is now `vozin` (see `wrangler.toml`).
 3. Build and deploy:
    ```bash
    npm run build
