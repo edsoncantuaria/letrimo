@@ -33,7 +33,8 @@ export function timeline(sentences: string[]): Slot[] {
 export const totalSeconds = (sentences: string[]): number =>
   sentences.reduce((sum, sentence) => sum + sentenceSeconds(sentence), 0);
 
-export const fitsInThirty = (sentences: string[]): boolean => totalSeconds(sentences) <= MAX_SECONDS;
+export const fitsInThirty = (sentences: string[]): boolean =>
+  totalSeconds(sentences) <= MAX_SECONDS;
 
 export function formatClock(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds));
@@ -64,7 +65,11 @@ export const splitOriginal = (text: string): string[] =>
 
 const stems = (text: string): Set<string> =>
   new Set(
-    (stripMarks(text).toLowerCase().match(/[a-zà-ú0-9$]{5,}/g) ?? []).map((word) => word.slice(0, 5)),
+    (
+      stripMarks(text)
+        .toLowerCase()
+        .match(/[a-zà-ú0-9$]{5,}/g) ?? []
+    ).map((word) => word.slice(0, 5)),
   );
 
 /** Índice da frase do texto original com mais palavras em comum com a frase do roteiro. */

@@ -38,8 +38,13 @@ export async function register(
   ip: string,
   now: number,
 ): Promise<{ token: string } | { error: 'email_em_uso' | 'muitas_tentativas' }> {
-  if (!(await hit(db, `registro:${ip}`, REGISTER_LIMIT, now))) return { error: 'muitas_tentativas' };
-  const taken = await db.select({ id: users.id }).from(users).where(eq(users.email, input.email)).get();
+  if (!(await hit(db, `registro:${ip}`, REGISTER_LIMIT, now)))
+    return { error: 'muitas_tentativas' };
+  const taken = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, input.email))
+    .get();
   if (taken) return { error: 'email_em_uso' };
   const workspaceId = newId();
   const userId = newId();
@@ -79,9 +84,18 @@ export async function logout(db: AppDb, token: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.tokenHash, await sha256Hex(token)));
 }
 
-export async function sessionUser(db: AppDb, token: string, now: number): Promise<SessionUser | null> {
+export async function sessionUser(
+  db: AppDb,
+  token: string,
+  now: number,
+): Promise<SessionUser | null> {
   const row = await db
-    .select({ userId: users.id, workspaceId: users.workspaceId, name: users.name, email: users.email })
+    .select({
+      userId: users.id,
+      workspaceId: users.workspaceId,
+      name: users.name,
+      email: users.email,
+    })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.tokenHash, await sha256Hex(token)), gt(sessions.expiresAt, now)))
@@ -116,16 +130,29 @@ export async function requestReset(
   return sent ? 'ok' : 'email_indisponivel';
 }
 
-export async function resetPassword(db: AppDb, input: ResetInput, now: number): Promise<'ok' | 'token_invalido'> {
+export async function resetPassword(
+  db: AppDb,
+  input: ResetInput,
+  now: number,
+): Promise<'ok' | 'token_invalido'> {
   const hash = await sha256Hex(input.token);
   const row = await db
     .select()
     .from(passwordResets)
-    .where(and(eq(passwordResets.tokenHash, hash), isNull(passwordResets.usedAt), gt(passwordResets.expiresAt, now)))
+    .where(
+      and(
+        eq(passwordResets.tokenHash, hash),
+        isNull(passwordResets.usedAt),
+        gt(passwordResets.expiresAt, now),
+      ),
+    )
     .get();
   if (!row) return 'token_invalido';
   await db.update(passwordResets).set({ usedAt: now }).where(eq(passwordResets.tokenHash, hash));
-  await db.update(users).set({ passwordHash: await hashPassword(input.senha) }).where(eq(users.id, row.userId));
+  await db
+    .update(users)
+    .set({ passwordHash: await hashPassword(input.senha) })
+    .where(eq(users.id, row.userId));
   await db.delete(sessions).where(eq(sessions.userId, row.userId));
   return 'ok';
 }

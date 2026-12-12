@@ -4,7 +4,10 @@ import type { z } from 'zod';
 type Parsed<T> = { data: T } | { response: Response };
 
 /** Lê o JSON e valida; erro 400 com a primeira mensagem de cada campo. */
-export async function readBody<S extends z.ZodTypeAny>(c: Context, schema: S): Promise<Parsed<z.infer<S>>> {
+export async function readBody<S extends z.ZodTypeAny>(
+  c: Context,
+  schema: S,
+): Promise<Parsed<z.infer<S>>> {
   const raw: unknown = await c.req.json().catch(() => null);
   const result = schema.safeParse(raw);
   if (result.success) return { data: result.data };

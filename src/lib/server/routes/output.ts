@@ -1,12 +1,29 @@
 import { Hono } from 'hono';
-import { channelInput, channelPrefsInput, exportQuery, scheduleInput } from '../../shared/validators';
+import {
+  channelInput,
+  channelPrefsInput,
+  exportQuery,
+  scheduleInput,
+} from '../../shared/validators';
 import { getDb } from '../db/client';
 import type { AppBindings } from '../env';
 import { readBody } from '../http/body';
 import { fail, failFrom } from '../http/respond';
-import { connectChannel, getChannel, testChannel, toChannelDto, updatePrefs } from '../services/channel';
+import {
+  connectChannel,
+  getChannel,
+  testChannel,
+  toChannelDto,
+  updatePrefs,
+} from '../services/channel';
 import { selectItems, toCsv, toMarkdown } from '../services/export';
-import { cancelSchedule, listOutput, removeFromQueue, schedule, sendNow } from '../services/publishing';
+import {
+  cancelSchedule,
+  listOutput,
+  removeFromQueue,
+  schedule,
+  sendNow,
+} from '../services/publishing';
 
 export const outputRoutes = new Hono<AppBindings>();
 
@@ -23,7 +40,13 @@ outputRoutes.get('/saida', async (c) => {
 
 outputRoutes.post('/saida/:id/enviar', async (c) => {
   try {
-    const result = await sendNow(getDb(c.env.DB), c.env, c.var.deps, c.var.user.workspaceId, c.req.param('id'));
+    const result = await sendNow(
+      getDb(c.env.DB),
+      c.env,
+      c.var.deps,
+      c.var.user.workspaceId,
+      c.req.param('id'),
+    );
     return typeof result === 'string' ? fail(c, result) : c.json(result);
   } catch (error) {
     return failFrom(c, error);
@@ -33,7 +56,13 @@ outputRoutes.post('/saida/:id/enviar', async (c) => {
 outputRoutes.post('/saida/:id/agendar', async (c) => {
   const body = await readBody(c, scheduleInput);
   if ('response' in body) return body.response;
-  const result = await schedule(getDb(c.env.DB), c.var.user.workspaceId, c.req.param('id'), body.data.quando, c.var.deps.now());
+  const result = await schedule(
+    getDb(c.env.DB),
+    c.var.user.workspaceId,
+    c.req.param('id'),
+    body.data.quando,
+    c.var.deps.now(),
+  );
   return result === 'ok' ? c.json({ ok: true }) : fail(c, result);
 });
 
@@ -43,7 +72,12 @@ outputRoutes.post('/saida/:id/cancelar-agendamento', async (c) => {
 });
 
 outputRoutes.delete('/saida/:id', async (c) => {
-  const result = await removeFromQueue(getDb(c.env.DB), c.var.user.workspaceId, c.req.param('id'), c.var.deps.now());
+  const result = await removeFromQueue(
+    getDb(c.env.DB),
+    c.var.user.workspaceId,
+    c.req.param('id'),
+    c.var.deps.now(),
+  );
   return result === 'ok' ? c.json({ ok: true }) : fail(c, result);
 });
 
@@ -51,7 +85,13 @@ outputRoutes.put('/canal', async (c) => {
   const body = await readBody(c, channelInput);
   if ('response' in body) return body.response;
   try {
-    const result = await connectChannel(getDb(c.env.DB), c.env, c.var.deps, c.var.user.workspaceId, body.data.canal);
+    const result = await connectChannel(
+      getDb(c.env.DB),
+      c.env,
+      c.var.deps,
+      c.var.user.workspaceId,
+      body.data.canal,
+    );
     return typeof result === 'string' ? fail(c, result) : c.json(toChannelDto(result));
   } catch (error) {
     return failFrom(c, error);

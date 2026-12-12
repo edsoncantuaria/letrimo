@@ -33,9 +33,9 @@ export function fail(c: Context, code: string) {
 /** Converte os erros tipados dos provedores em resposta; relança o que for inesperado. */
 export function failFrom(c: Context, error: unknown) {
   if (error instanceof AiError || error instanceof TelegramError || error instanceof PaymentError) {
-    const message = error.code === 'canal_invalido' && error.message ? error.message : messageFor(error.code);
+    const message =
+      error.code === 'canal_invalido' && error.message ? error.message : messageFor(error.code);
     return c.json({ erro: error.code, mensagem: message }, STATUS[error.code] ?? 400);
   }
   throw error;
 }
-

@@ -36,11 +36,17 @@ export const sourceInput = z.object({
     .trim()
     .max(500)
     .url('Use um endereço completo, com http:// ou https://')
-    .refine((value) => /^https?:\/\//i.test(value), 'Use um endereço completo, com http:// ou https://'),
+    .refine(
+      (value) => /^https?:\/\//i.test(value),
+      'Use um endereço completo, com http:// ou https://',
+    ),
   cadaMinutos: z
     .number()
     .int()
-    .refine((value) => (FEED_INTERVALS as readonly number[]).includes(value), 'Escolha um intervalo da lista.'),
+    .refine(
+      (value) => (FEED_INTERVALS as readonly number[]).includes(value),
+      'Escolha um intervalo da lista.',
+    ),
 });
 export const sourcePatch = z.object({ ativa: z.boolean() });
 
@@ -48,7 +54,9 @@ export const settingsInput = z.object({ tom: z.enum(['neutro', 'direto', 'leve']
 
 export const sentencesInput = z.object({
   frases: z
-    .array(z.string().trim().min(1, 'Nenhuma frase pode ficar vazia.').max(400, 'Frase longa demais.'))
+    .array(
+      z.string().trim().min(1, 'Nenhuma frase pode ficar vazia.').max(400, 'Frase longa demais.'),
+    )
     .min(3, 'O roteiro precisa de pelo menos 3 frases.')
     .max(8, 'O roteiro pode ter no máximo 8 frases.'),
 });
@@ -60,7 +68,11 @@ export const hashtagsInput = z.object({
     .trim()
     .max(300)
     .refine(
-      (value) => value.split(/\s+/).filter(Boolean).every((tag) => TAG.test(tag)),
+      (value) =>
+        value
+          .split(/\s+/)
+          .filter(Boolean)
+          .every((tag) => TAG.test(tag)),
       'Cada hashtag começa com # e usa só letras, números ou _.',
     ),
 });

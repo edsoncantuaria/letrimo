@@ -23,13 +23,17 @@ export function createApp(deps: Deps = defaultDeps): Hono<AppBindings> {
 
   const session = new Hono<AppBindings>();
   session.use('*', requireSession);
-  for (const routes of [accountRoutes, sourceRoutes, storyRoutes, outputRoutes, billingRoutes]) session.route('/', routes);
+  for (const routes of [accountRoutes, sourceRoutes, storyRoutes, outputRoutes, billingRoutes])
+    session.route('/', routes);
   app.route('/', session);
 
   app.notFound((c) => c.json({ erro: 'nao_encontrada' }, 404));
   app.onError((error, c) => {
     console.error('erro_interno', error instanceof Error ? error.message : 'desconhecido');
-    return c.json({ erro: 'erro_interno', mensagem: 'Algo deu errado do nosso lado. Tente de novo.' }, 500);
+    return c.json(
+      { erro: 'erro_interno', mensagem: 'Algo deu errado do nosso lado. Tente de novo.' },
+      500,
+    );
   });
   return app;
 }

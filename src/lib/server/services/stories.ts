@@ -1,6 +1,6 @@
 import { and, desc, eq } from 'drizzle-orm';
 import type { AppDb } from '../db/client';
-import { articles, scripts, sources } from '../db/schema';
+import { articles, scripts } from '../db/schema';
 
 export type StoryStatus = 'novo' | 'rascunho' | 'revisao' | 'aprovado' | 'publicado' | 'falha';
 
@@ -17,7 +17,7 @@ export interface ScriptDto {
 export interface StoryDto {
   id: string;
   titulo: string;
-  fonteId: string;
+  fonteId: string | null;
   fonteNome: string;
   link: string;
   hora: number;
@@ -40,19 +40,18 @@ export const toScriptDto = (row: ScriptRow): ScriptDto => ({
   versaoPrompt: row.promptVersion,
 });
 
-const columns = {
-  article: articles,
-  script: scripts,
-  sourceName: sources.name,
-};
+const columns = { article: articles, script: scripts };
 
 const MAX_STORIES = 200;
 
-const toStory = (row: { article: typeof articles.$inferSelect; script: ScriptRow | null; sourceName: string }, withBody: boolean): StoryDto => ({
+const toStory = (
+  row: { article: typeof articles.$inferSelect; script: ScriptRow | null },
+  withBody: boolean,
+): StoryDto => ({
   id: row.article.id,
   titulo: row.article.title,
   fonteId: row.article.sourceId,
-  fonteNome: row.sourceName,
+  fonteNome: row.article.sourceName,
   link: row.article.link,
   hora: row.article.publishedAt,
   status: row.script?.status ?? 'novo',
@@ -65,7 +64,6 @@ export async function listStories(db: AppDb, workspaceId: string): Promise<Story
   const rows = await db
     .select(columns)
     .from(articles)
-    .innerJoin(sources, eq(sources.id, articles.sourceId))
     .leftJoin(scripts, eq(scripts.articleId, articles.id))
     .where(eq(articles.workspaceId, workspaceId))
     .orderBy(desc(articles.publishedAt))
@@ -73,11 +71,14 @@ export async function listStories(db: AppDb, workspaceId: string): Promise<Story
   return rows.map((row) => toStory(row, false));
 }
 
-export async function getStory(db: AppDb, workspaceId: string, articleId: string): Promise<StoryDto | null> {
+export async function getStory(
+  db: AppDb,
+  workspaceId: string,
+  articleId: string,
+): Promise<StoryDto | null> {
   const row = await db
     .select(columns)
     .from(articles)
-    .innerJoin(sources, eq(sources.id, articles.sourceId))
     .leftJoin(scripts, eq(scripts.articleId, articles.id))
     .where(and(eq(articles.id, articleId), eq(articles.workspaceId, workspaceId)))
     .get();

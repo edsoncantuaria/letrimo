@@ -4,7 +4,13 @@ import { toCsv } from '../../src/lib/server/services/export';
 import type { OutputItem } from '../../src/lib/server/services/publishing';
 import { formatMessage } from '../../src/lib/server/providers/telegram';
 
-const parts = { title: 'Taxa <alta> & baixa', sentences: ['Frase [[não informado]].', 'Fonte: X.'], hashtags: ['#Um', '#Dois'], sourceName: 'Gazeta "A"', link: 'https://x.example/a?b=1&c=2' };
+const parts = {
+  title: 'Taxa <alta> & baixa',
+  sentences: ['Frase [[não informado]].', 'Fonte: X.'],
+  hashtags: ['#Um', '#Dois'],
+  sourceName: 'Gazeta "A"',
+  link: 'https://x.example/a?b=1&c=2',
+};
 
 describe('mensagem do Telegram', () => {
   it('escapa HTML e monta título, roteiro, hashtags e rodapé', () => {
@@ -22,14 +28,18 @@ describe('mensagem do Telegram', () => {
   });
 
   it('respeita o limite de 4096 caracteres', () => {
-    const text = formatMessage({ ...parts, sentences: ['a'.repeat(5000)] }, { hashtagsOn: true, footerOn: true });
+    const text = formatMessage(
+      { ...parts, sentences: ['a'.repeat(5000)] },
+      { hashtagsOn: true, footerOn: true },
+    );
     expect(text.length).toBeLessThanOrEqual(4096);
   });
 });
 
 describe('resposta da IA', () => {
   it('aceita JSON com cerca de código, normaliza hashtags e acrescenta a fonte', () => {
-    const raw = '```json\n{"resumo":"R","frases":["a","b","c","d"],"hashtags":["Sul","#sul","!!"],"lacunas":[]}\n```';
+    const raw =
+      '```json\n{"resumo":"R","frases":["a","b","c","d"],"hashtags":["Sul","#sul","!!"],"lacunas":[]}\n```';
     const out = parseOutput(raw, 'Gazeta');
     expect(out.sentences).toHaveLength(5);
     expect(out.sentences[4]).toBe('Fonte: Gazeta. A matéria completa está no link abaixo.');
@@ -37,7 +47,8 @@ describe('resposta da IA', () => {
   });
 
   it('registra uma lacuna quando há marcação e a lista veio vazia', () => {
-    const raw = '{"resumo":"R","frases":["a [[não informado]]","b","c","d"],"hashtags":[],"lacunas":[]}';
+    const raw =
+      '{"resumo":"R","frases":["a [[não informado]]","b","c","d"],"hashtags":[],"lacunas":[]}';
     expect(parseOutput(raw, 'G').gaps).toHaveLength(1);
   });
 
@@ -55,7 +66,21 @@ describe('resposta da IA', () => {
 
 describe('exportação CSV', () => {
   it('neutraliza fórmulas e dobra aspas', () => {
-    const item: OutputItem = { id: '1', noticiaId: 'n', titulo: '=HYPERLINK("x")', fonteNome: 'Fonte, "A"', status: 'publicado', agendadoPara: null, enviadoEm: null, mensagem: null, erro: null, link: 'https://x.example', resumo: 'r', frases: ['Uma.'], hashtags: ['#a'] };
+    const item: OutputItem = {
+      id: '1',
+      noticiaId: 'n',
+      titulo: '=HYPERLINK("x")',
+      fonteNome: 'Fonte, "A"',
+      status: 'publicado',
+      agendadoPara: null,
+      enviadoEm: null,
+      mensagem: null,
+      erro: null,
+      link: 'https://x.example',
+      resumo: 'r',
+      frases: ['Uma.'],
+      hashtags: ['#a'],
+    };
     const csv = toCsv([item]);
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
     expect(csv).toContain('"Fonte, ""A"""');

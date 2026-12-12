@@ -15,7 +15,8 @@ export const limitsOf = (workspace: WorkspaceRow): Limits => {
   return plan ? { scripts: plan.scripts, sources: plan.sources } : TRIAL_LIMITS;
 };
 
-export const hasAccess = (workspace: WorkspaceRow, now: number): boolean => now < workspace.accessUntil;
+export const hasAccess = (workspace: WorkspaceRow, now: number): boolean =>
+  now < workspace.accessUntil;
 
 /** Início do mês corrente em UTC (a contagem de roteiros reinicia nele). */
 export const monthStart = (now: number): number => {
@@ -29,13 +30,21 @@ export async function getWorkspace(db: AppDb, id: string): Promise<WorkspaceRow>
   return row;
 }
 
-export async function usageOf(db: AppDb, workspaceId: string, now: number): Promise<{ scripts: number; sources: number }> {
+export async function usageOf(
+  db: AppDb,
+  workspaceId: string,
+  now: number,
+): Promise<{ scripts: number; sources: number }> {
   const made = await db
     .select({ n: count() })
     .from(scripts)
     .where(and(eq(scripts.workspaceId, workspaceId), gte(scripts.createdAt, monthStart(now))))
     .get();
-  const fonts = await db.select({ n: count() }).from(sources).where(eq(sources.workspaceId, workspaceId)).get();
+  const fonts = await db
+    .select({ n: count() })
+    .from(sources)
+    .where(eq(sources.workspaceId, workspaceId))
+    .get();
   return { scripts: made?.n ?? 0, sources: fonts?.n ?? 0 };
 }
 

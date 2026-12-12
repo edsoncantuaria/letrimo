@@ -5,7 +5,16 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['.svelte-kit/**', 'build/**', '.wrangler/**', 'node_modules/**', 'capturas/**', 'playwright-report/**', 'test-results/**', 'migrations/**'],
+    ignores: [
+      '.svelte-kit/**',
+      'build/**',
+      '.wrangler/**',
+      'node_modules/**',
+      'capturas/**',
+      'playwright-report/**',
+      'test-results/**',
+      'migrations/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

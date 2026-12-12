@@ -11,9 +11,30 @@ export interface PlanInfo {
 }
 
 export const PLANS: PlanInfo[] = [
-  { id: 'solo', name: 'Solo', forWho: 'Criador individual', monthlyCents: 4900, scripts: 100, sources: 3 },
-  { id: 'redacao', name: 'Redação', forWho: 'Redação pequena', monthlyCents: 14900, scripts: 300, sources: 10 },
-  { id: 'agencia', name: 'Agência', forWho: 'Agência com vários clientes', monthlyCents: 39900, scripts: 1000, sources: 40 },
+  {
+    id: 'solo',
+    name: 'Solo',
+    forWho: 'Criador individual',
+    monthlyCents: 4900,
+    scripts: 100,
+    sources: 3,
+  },
+  {
+    id: 'redacao',
+    name: 'Redação',
+    forWho: 'Redação pequena',
+    monthlyCents: 14900,
+    scripts: 300,
+    sources: 10,
+  },
+  {
+    id: 'agencia',
+    name: 'Agência',
+    forWho: 'Agência com vários clientes',
+    monthlyCents: 39900,
+    scripts: 1000,
+    sources: 40,
+  },
 ];
 
 export interface PeriodInfo {

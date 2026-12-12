@@ -2,14 +2,29 @@ const MAX_BYTES = 1_000_000;
 const MAX_REDIRECTS = 3;
 const TIMEOUT_MS = 8_000;
 
-const PRIVATE_V4 = [/^0\./, /^10\./, /^127\./, /^169\.254\./, /^172\.(1[6-9]|2\d|3[01])\./, /^192\.168\./];
+const PRIVATE_V4 = [
+  /^0\./,
+  /^10\./,
+  /^127\./,
+  /^169\.254\./,
+  /^172\.(1[6-9]|2\d|3[01])\./,
+  /^192\.168\./,
+];
 
 /** Bloqueia hosts internos (SSRF). Em produção o Workers já não alcança a rede privada; é defesa extra. */
 export function isPrivateHost(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return true;
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  )
+    return true;
   if (PRIVATE_V4.some((re) => re.test(host))) return true;
-  return host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80');
+  return (
+    host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')
+  );
 }
 
 export class FeedFetchError extends Error {}
@@ -21,8 +36,10 @@ function checkUrl(raw: string, allowPrivate: boolean): URL {
   } catch {
     throw new FeedFetchError('Endereço inválido.');
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new FeedFetchError('Só aceitamos http:// ou https://.');
-  if (!allowPrivate && isPrivateHost(url.hostname)) throw new FeedFetchError('Esse endereço aponta para a rede interna e não pode ser coletado.');
+  if (url.protocol !== 'https:' && url.protocol !== 'http:')
+    throw new FeedFetchError('Só aceitamos http:// ou https://.');
+  if (!allowPrivate && isPrivateHost(url.hostname))
+    throw new FeedFetchError('Esse endereço aponta para a rede interna e não pode ser coletado.');
   return url;
 }
 
@@ -51,14 +68,21 @@ async function readLimited(response: Response): Promise<string> {
 }
 
 /** Baixa o XML do feed com limite de tempo, de tamanho e de redirecionamentos (cada salto é revalidado). */
-export async function fetchFeedXml(fetchFn: typeof fetch, raw: string, allowPrivate: boolean): Promise<string> {
+export async function fetchFeedXml(
+  fetchFn: typeof fetch,
+  raw: string,
+  allowPrivate: boolean,
+): Promise<string> {
   let url = checkUrl(raw, allowPrivate);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
     let response: Response;
     try {
       response = await fetchFn(url.toString(), {
         redirect: 'manual',
-        headers: { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml', 'user-agent': 'Cue/1.0 (leitor de feeds)' },
+        headers: {
+          accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
+          'user-agent': 'Cue/1.0 (leitor de feeds)',
+        },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {

@@ -14,7 +14,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   limite_do_plano: 'Você chegou ao limite do plano. Veja os planos para ampliar.',
   fonte_duplicada: 'Essa fonte já está cadastrada.',
   ia_nao_configurada: 'A IA não está configurada neste ambiente.',
-  ia_indisponivel: 'Não consegui gerar o roteiro agora. Nada foi alterado; tente de novo em instantes.',
+  ia_indisponivel:
+    'Não consegui gerar o roteiro agora. Nada foi alterado; tente de novo em instantes.',
   sem_canal: 'Conecte um canal do Telegram antes de enviar.',
   horario_passado: 'Escolha um horário no futuro.',
   telegram_nao_configurado: 'O bot do Telegram não está configurado neste ambiente.',
@@ -27,4 +28,5 @@ export const ERROR_MESSAGES: Record<string, string> = {
   sem_saldo: 'Esse recibo não tem saldo a pagar.',
 };
 
-export const messageFor = (code: string): string => ERROR_MESSAGES[code] ?? 'Algo deu errado. Tente de novo.';
+export const messageFor = (code: string): string =>
+  ERROR_MESSAGES[code] ?? 'Algo deu errado. Tente de novo.';

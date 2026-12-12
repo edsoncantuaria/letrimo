@@ -19,7 +19,10 @@ export async function hit(db: AppDb, key: string, limit: Limit, now: number): Pr
     return true;
   }
   if (row.count >= limit.max) return false;
-  await db.update(rateLimits).set({ count: row.count + 1 }).where(eq(rateLimits.key, key));
+  await db
+    .update(rateLimits)
+    .set({ count: row.count + 1 })
+    .where(eq(rateLimits.key, key));
   return true;
 }
 

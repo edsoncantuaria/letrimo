@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { PERIODS, PLANS, dueNowCents, installmentCents, totalCents } from '../../src/lib/shared/plans';
-import { countWords, fitsInThirty, formatClock, matchOriginal, pieces, splitOriginal, timeline, totalSeconds } from '../../src/lib/shared/script';
+import {
+  PERIODS,
+  PLANS,
+  dueNowCents,
+  installmentCents,
+  totalCents,
+} from '../../src/lib/shared/plans';
+import {
+  countWords,
+  fitsInThirty,
+  formatClock,
+  matchOriginal,
+  pieces,
+  splitOriginal,
+  timeline,
+  totalSeconds,
+} from '../../src/lib/shared/script';
 
 describe('tempo do roteiro', () => {
   it('conta palavras ignorando os colchetes de lacuna', () => {
@@ -34,7 +49,9 @@ describe('tempo do roteiro', () => {
   });
 
   it('acha o trecho do texto original que mais se parece com a frase', () => {
-    const original = splitOriginal('A prefeitura anunciou uma ciclovia. A obra começa em março. O prazo não foi divulgado.');
+    const original = splitOriginal(
+      'A prefeitura anunciou uma ciclovia. A obra começa em março. O prazo não foi divulgado.',
+    );
     expect(original).toHaveLength(3);
     expect(matchOriginal('A obra deve começar em março.', original)).toBe(1);
     expect(matchOriginal('qualquer coisa', [])).toBe(-1);

@@ -2,7 +2,11 @@ import type { Env } from '../env';
 import { type Mail, type SocketFactory, sendMail, smtpConfig, workersSocket } from './smtp';
 
 /** Envia pelo SMTP configurado. `false` quando falta configuração ou o envio falha. */
-export async function deliverMail(env: Env, mail: Mail, open: SocketFactory = workersSocket): Promise<boolean> {
+export async function deliverMail(
+  env: Env,
+  mail: Mail,
+  open: SocketFactory = workersSocket,
+): Promise<boolean> {
   const cfg = smtpConfig(env);
   if (!cfg) return false;
   try {

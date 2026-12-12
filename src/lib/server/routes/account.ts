@@ -36,6 +36,9 @@ accountRoutes.get('/me', async (c) => {
 accountRoutes.put('/config', async (c) => {
   const body = await readBody(c, settingsInput);
   if ('response' in body) return body.response;
-  await getDb(c.env.DB).update(workspaces).set({ tone: body.data.tom }).where(eq(workspaces.id, c.var.user.workspaceId));
+  await getDb(c.env.DB)
+    .update(workspaces)
+    .set({ tone: body.data.tom })
+    .where(eq(workspaces.id, c.var.user.workspaceId));
   return c.json({ ok: true });
 });

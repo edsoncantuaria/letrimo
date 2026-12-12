@@ -5,7 +5,10 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 export default {
   preprocess: vitePreprocess(),
   kit: {
-    adapter: adapter({ platformProxy: { configPath: 'wrangler.toml', persist: { path: '.wrangler/state' } } }),
+    adapter: adapter({
+      config: 'wrangler.build.toml',
+      platformProxy: { configPath: 'wrangler.toml', persist: { path: '.wrangler/state' } },
+    }),
     alias: { $server: 'src/lib/server' },
   },
 };

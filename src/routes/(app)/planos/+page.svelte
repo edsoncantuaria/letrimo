@@ -1,0 +1,111 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { get } from '$lib/api';
+  import CheckoutPanel from '$lib/components/CheckoutPanel.svelte';
+  import Empty from '$lib/components/Empty.svelte';
+  import ErrorNotice from '$lib/components/ErrorNotice.svelte';
+  import Info from '$lib/components/Info.svelte';
+  import PageHead from '$lib/components/PageHead.svelte';
+  import PlanPicker from '$lib/components/PlanPicker.svelte';
+  import PlanSummary from '$lib/components/PlanSummary.svelte';
+  import Skeleton from '$lib/components/Skeleton.svelte';
+  import { dateLabel } from '$lib/format';
+  import { type PlanId, brl } from '$lib/shared/plans';
+  import { matchesSearch, search } from '$lib/ui.svelte';
+  import type { ReceiptDto } from '$server/services/billing';
+  import '$lib/styles/pauta.css';
+  import '$lib/styles/planos.css';
+
+  let loading = $state<'loading' | 'error' | 'ready'>('loading');
+  let account = $state<Parameters<typeof PlanSummary>[1]['account'] | null>(null);
+  let receipts = $state<ReceiptDto[]>([]);
+  let plan = $state<PlanId>('redacao');
+  let months = $state(12);
+  const visible = $derived(
+    receipts.filter((r) => matchesSearch(r.numero, r.plano, dateLabel(r.criadoEm))),
+  );
+
+  async function load(): Promise<void> {
+    loading = 'loading';
+    try {
+      const [me, list] = await Promise.all([
+        get<NonNullable<typeof account>>('/me'),
+        get<{ itens: ReceiptDto[] }>('/recibos'),
+      ]);
+      account = me;
+      receipts = list.itens;
+      loading = 'ready';
+    } catch {
+      loading = 'error';
+    }
+  }
+
+  onMount(() => {
+    search.placeholder = 'Buscar recibo';
+    void load();
+  });
+</script>
+
+<svelte:head><title>Plano e cobrança — Cue</title></svelte:head>
+
+<main class="app" id="main">
+  <PageHead title="Plano e cobrança">
+    <Info id="i-pl-p"
+      >Pagamento adiantado por 3, 6 ou 12 meses. Em qualquer período você pode parcelar de 2 a 12
+      vezes ou pagar metade agora e o resto em 30 dias.</Info
+    >
+  </PageHead>
+  {#if loading === 'loading'}
+    <div class="panel" style="padding:var(--s5)"><Skeleton rows={6} /></div>
+  {:else if loading === 'error' || !account}
+    <ErrorNotice
+      title="Não consegui carregar o plano."
+      text="Nada foi cobrado. Confira a conexão e tente de novo."
+      retry={load}
+    />
+  {:else}
+    <PlanSummary {account} />
+    <div class="pl-grid">
+      <div>
+        <PlanPicker bind:plan bind:months />
+        <section class="panel" aria-labelledby="r-h">
+          <div class="toolbar"><h2 id="r-h">Recibos</h2></div>
+          {#if !receipts.length}
+            <Empty
+              title="Nenhum recibo ainda"
+              text="Depois do primeiro pagamento, o recibo aparece aqui e chega por e-mail."
+            />
+          {:else if !visible.length}
+            <Empty
+              title="Nenhum recibo com “{search.q}”"
+              text="Busque pelo número ou pelo plano."
+            />
+          {:else}
+            <ul class="list">
+              {#each visible as receipt (receipt.numero)}
+                <li>
+                  <a class="rec-row" href="/recibo/{receipt.numero}">
+                    <span style="flex:1"
+                      ><b>Recibo {receipt.numero}</b><br /><span
+                        class="muted"
+                        style="font-size:var(--fs-sm)"
+                        >{receipt.plano} · {receipt.meses} meses · {dateLabel(
+                          receipt.criadoEm,
+                        )}</span
+                      ></span
+                    >
+                    <span class="num">{brl(receipt.pagoCents)}</span>
+                    <span class="pill {receipt.restoCents ? 'pill-wait' : 'pill-ok'}"
+                      >{receipt.restoCents ? 'Saldo a pagar' : 'Pago'}</span
+                    >
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </section>
+      </div>
+      <CheckoutPanel {plan} {months} />
+    </div>
+  {/if}
+</main>

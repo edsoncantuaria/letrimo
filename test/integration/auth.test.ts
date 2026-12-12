@@ -18,7 +18,10 @@ describe('cadastro e entrada', () => {
     const c = client();
     const created = await c.signUp('ana@exemplo.com.br');
     expect(created.status).toBe(201);
-    const me = await c.get<{ plano: { emTeste: boolean; ativoAte: number }; usuario: { email: string } }>('/me');
+    const me = await c.get<{
+      plano: { emTeste: boolean; ativoAte: number };
+      usuario: { email: string };
+    }>('/me');
     expect(me.status).toBe(200);
     expect(me.body.usuario.email).toBe('ana@exemplo.com.br');
     expect(me.body.plano.emTeste).toBe(true);
@@ -29,19 +32,41 @@ describe('cadastro e entrada', () => {
     const c = client();
     c.ip = '2.2.2.2';
     expect((await c.signUp('ana@exemplo.com.br')).status).toBe(409);
-    const curta = await c.post('/auth/registrar', { nome: 'Bia', email: 'bia@exemplo.com.br', senha: 'curta', termos: true });
+    const curta = await c.post('/auth/registrar', {
+      nome: 'Bia',
+      email: 'bia@exemplo.com.br',
+      senha: 'curta',
+      termos: true,
+    });
     expect(curta.status).toBe(400);
-    expect(curta.body).toMatchObject({ erro: 'dados_invalidos', campos: { senha: expect.stringContaining('10') } });
-    const semTermos = await c.post('/auth/registrar', { nome: 'Bia', email: 'bia@exemplo.com.br', senha: 'senha-de-teste-123', termos: false });
+    expect(curta.body).toMatchObject({
+      erro: 'dados_invalidos',
+      campos: { senha: expect.stringContaining('10') },
+    });
+    const semTermos = await c.post('/auth/registrar', {
+      nome: 'Bia',
+      email: 'bia@exemplo.com.br',
+      senha: 'senha-de-teste-123',
+      termos: false,
+    });
     expect(semTermos.status).toBe(400);
   });
 
   it('entra com a senha certa e recusa a errada com a mesma resposta para e-mail inexistente', async () => {
     const ok = client();
     ok.ip = '3.3.3.3';
-    expect((await ok.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'senha-de-teste-123' })).status).toBe(200);
-    const wrong = await ok.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'errada-errada' });
-    const ghost = await ok.post('/auth/entrar', { email: 'ninguem@exemplo.com.br', senha: 'errada-errada' });
+    expect(
+      (await ok.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'senha-de-teste-123' }))
+        .status,
+    ).toBe(200);
+    const wrong = await ok.post('/auth/entrar', {
+      email: 'ana@exemplo.com.br',
+      senha: 'errada-errada',
+    });
+    const ghost = await ok.post('/auth/entrar', {
+      email: 'ninguem@exemplo.com.br',
+      senha: 'errada-errada',
+    });
     expect(wrong.status).toBe(401);
     expect(ghost.body).toEqual(wrong.body);
   });
@@ -49,11 +74,18 @@ describe('cadastro e entrada', () => {
   it('bloqueia depois de 5 tentativas erradas e libera passada a janela', async () => {
     const c = client();
     c.ip = '4.4.4.4';
-    for (let i = 0; i < 5; i += 1) await c.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'errada-errada' });
-    const blocked = await c.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'senha-de-teste-123' });
+    for (let i = 0; i < 5; i += 1)
+      await c.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'errada-errada' });
+    const blocked = await c.post('/auth/entrar', {
+      email: 'ana@exemplo.com.br',
+      senha: 'senha-de-teste-123',
+    });
     expect(blocked.status).toBe(429);
     world.clock.now += 16 * 60_000;
-    expect((await c.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'senha-de-teste-123' })).status).toBe(200);
+    expect(
+      (await c.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'senha-de-teste-123' }))
+        .status,
+    ).toBe(200);
   });
 
   it('exige sessão nas rotas privadas e encerra a sessão ao sair', async () => {
@@ -68,7 +100,12 @@ describe('cadastro e entrada', () => {
 
   it('recusa mutação vinda de outra origem', async () => {
     const c = client();
-    const reply = await c.call('POST', '/auth/entrar', { email: 'a@b.com', senha: 'x' }, { origin: 'https://malicioso.example' });
+    const reply = await c.call(
+      'POST',
+      '/auth/entrar',
+      { email: 'a@b.com', senha: 'x' },
+      { origin: 'https://malicioso.example' },
+    );
     expect(reply.status).toBe(403);
   });
 });
@@ -90,16 +127,25 @@ describe('recuperação de senha', () => {
     c.ip = '5.5.5.5';
     const reply = await c.post('/auth/esqueci', { email: 'ana@exemplo.com.br' });
     expect(reply.text).not.toContain('token');
-    expect((await c.post('/auth/redefinir', { token, senha: 'senha-nova-muito-boa' })).status).toBe(200);
-    expect((await c.post('/auth/redefinir', { token, senha: 'outra-senha-boa-123' })).status).toBe(400);
-    expect((await c.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'senha-nova-muito-boa' })).status).toBe(200);
+    expect((await c.post('/auth/redefinir', { token, senha: 'senha-nova-muito-boa' })).status).toBe(
+      200,
+    );
+    expect((await c.post('/auth/redefinir', { token, senha: 'outra-senha-boa-123' })).status).toBe(
+      400,
+    );
+    expect(
+      (await c.post('/auth/entrar', { email: 'ana@exemplo.com.br', senha: 'senha-nova-muito-boa' }))
+        .status,
+    ).toBe(200);
   });
 
   it('expira em 30 minutos', async () => {
     const token = await reset();
     world.clock.now += 31 * 60_000;
     const c = client();
-    expect((await c.post('/auth/redefinir', { token, senha: 'senha-nova-muito-boa' })).status).toBe(400);
+    expect((await c.post('/auth/redefinir', { token, senha: 'senha-nova-muito-boa' })).status).toBe(
+      400,
+    );
   });
 
   it('mostra falha visível quando o e-mail não sai e não envia nada para conta inexistente', async () => {

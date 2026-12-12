@@ -6,7 +6,10 @@ import { collectSource, dueSources } from './services/sources';
 import { getWorkspace, hasAccess } from './services/entitlement';
 
 /** Rotina do Cron Trigger: coleta as fontes vencidas e envia os agendamentos que chegaram na hora. */
-export async function runScheduled(env: Env, deps: Deps = defaultDeps): Promise<{ coletadas: number; enviados: number }> {
+export async function runScheduled(
+  env: Env,
+  deps: Deps = defaultDeps,
+): Promise<{ coletadas: number; enviados: number }> {
   const db = getDb(env.DB);
   let coletadas = 0;
   for (const source of await dueSources(db, deps.now())) {

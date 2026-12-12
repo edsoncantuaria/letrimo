@@ -37,40 +37,78 @@ export interface ProviderPayment {
 
 const base = (env: Env): string => env.MERCADOPAGO_API_BASE ?? DEFAULT_BASE;
 
-async function request<T>(fetchFn: typeof fetch, env: Env, path: string, init: RequestInit = {}): Promise<T> {
-  if (!env.MERCADOPAGO_ACCESS_TOKEN) throw new PaymentError('pagamento_nao_configurado', 'O provedor de pagamento não está configurado (MERCADOPAGO_ACCESS_TOKEN).');
+async function request<T>(
+  fetchFn: typeof fetch,
+  env: Env,
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  if (!env.MERCADOPAGO_ACCESS_TOKEN)
+    throw new PaymentError(
+      'pagamento_nao_configurado',
+      'O provedor de pagamento não está configurado (MERCADOPAGO_ACCESS_TOKEN).',
+    );
   let response: Response;
   try {
     response = await fetchFn(`${base(env)}${path}`, {
       ...init,
-      headers: { authorization: `Bearer ${env.MERCADOPAGO_ACCESS_TOKEN}`, 'content-type': 'application/json', ...init.headers },
+      headers: {
+        authorization: `Bearer ${env.MERCADOPAGO_ACCESS_TOKEN}`,
+        'content-type': 'application/json',
+        ...init.headers,
+      },
       signal: AbortSignal.timeout(15_000),
     });
   } catch {
-    throw new PaymentError('pagamento_indisponivel', 'Não consegui falar com o provedor de pagamento.');
+    throw new PaymentError(
+      'pagamento_indisponivel',
+      'Não consegui falar com o provedor de pagamento.',
+    );
   }
-  if (!response.ok) throw new PaymentError('pagamento_indisponivel', `O provedor de pagamento respondeu ${response.status}.`);
+  if (!response.ok)
+    throw new PaymentError(
+      'pagamento_indisponivel',
+      `O provedor de pagamento respondeu ${response.status}.`,
+    );
   return (await response.json()) as T;
 }
 
 /** Cria o checkout hospedado: o cartão é digitado na página do provedor, nunca no Cue. */
-export async function createCheckout(fetchFn: typeof fetch, env: Env, req: CheckoutRequest): Promise<Checkout> {
-  const reply = await request<{ id: string; init_point: string }>(fetchFn, env, '/checkout/preferences', {
-    method: 'POST',
-    body: JSON.stringify({
-      items: [{ title: req.title, quantity: 1, currency_id: 'BRL', unit_price: req.amountCents / 100 }],
-      payer: { email: req.payerEmail },
-      external_reference: req.reference,
-      notification_url: req.notificationUrl,
-      back_urls: { success: req.backUrl, pending: req.backUrl, failure: req.backUrl },
-      auto_return: 'approved',
-      payment_methods: { installments: req.maxInstallments, default_installments: req.maxInstallments },
-    }),
-  });
+export async function createCheckout(
+  fetchFn: typeof fetch,
+  env: Env,
+  req: CheckoutRequest,
+): Promise<Checkout> {
+  const reply = await request<{ id: string; init_point: string }>(
+    fetchFn,
+    env,
+    '/checkout/preferences',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        items: [
+          { title: req.title, quantity: 1, currency_id: 'BRL', unit_price: req.amountCents / 100 },
+        ],
+        payer: { email: req.payerEmail },
+        external_reference: req.reference,
+        notification_url: req.notificationUrl,
+        back_urls: { success: req.backUrl, pending: req.backUrl, failure: req.backUrl },
+        auto_return: 'approved',
+        payment_methods: {
+          installments: req.maxInstallments,
+          default_installments: req.maxInstallments,
+        },
+      }),
+    },
+  );
   return { id: reply.id, url: reply.init_point };
 }
 
-export async function fetchPayment(fetchFn: typeof fetch, env: Env, paymentId: string): Promise<ProviderPayment> {
+export async function fetchPayment(
+  fetchFn: typeof fetch,
+  env: Env,
+  paymentId: string,
+): Promise<ProviderPayment> {
   const reply = await request<{
     id: number | string;
     status: string;
@@ -93,9 +131,15 @@ export interface WebhookHeaders {
 }
 
 /** Valida `x-signature` (ts=…,v1=…) do Mercado Pago: HMAC-SHA256 de `id:<data.id>;request-id:<id>;ts:<ts>;`. */
-export async function verifyWebhook(env: Env, headers: WebhookHeaders, dataId: string): Promise<boolean> {
+export async function verifyWebhook(
+  env: Env,
+  headers: WebhookHeaders,
+  dataId: string,
+): Promise<boolean> {
   if (!env.MERCADOPAGO_WEBHOOK_SECRET || !headers.signature) return false;
-  const parts = Object.fromEntries(headers.signature.split(',').map((p) => p.trim().split('=') as [string, string]));
+  const parts = Object.fromEntries(
+    headers.signature.split(',').map((p) => p.trim().split('=') as [string, string]),
+  );
   if (!parts.ts || !parts.v1) return false;
   const manifest = `id:${dataId.toLowerCase()};request-id:${headers.requestId ?? ''};ts:${parts.ts};`;
   return timingSafeEqual(await hmacSha256Hex(env.MERCADOPAGO_WEBHOOK_SECRET, manifest), parts.v1);

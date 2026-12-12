@@ -78,9 +78,9 @@ export const articles = sqliteTable(
     workspaceId: text('workspace_id')
       .notNull()
       .references(() => workspaces.id),
-    sourceId: text('source_id')
-      .notNull()
-      .references(() => sources.id, { onDelete: 'cascade' }),
+    /** Fica nulo quando a fonte é removida: a notícia, o roteiro e o histórico continuam. */
+    sourceId: text('source_id').references(() => sources.id, { onDelete: 'set null' }),
+    sourceName: text('source_name').notNull(),
     guid: text('guid').notNull(),
     title: text('title').notNull(),
     link: text('link').notNull(),

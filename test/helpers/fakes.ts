@@ -65,5 +65,12 @@ export function createWorld(start = Date.UTC(2026, 11, 11, 12, 0, 0)): World {
     },
     now: () => clock.now,
   };
-  return { deps, calls, mails, clock, mailOk, route: (prefix, handler) => handlers.push([prefix, handler]) };
+  return {
+    deps,
+    calls,
+    mails,
+    clock,
+    mailOk,
+    route: (prefix, handler) => handlers.push([prefix, handler]),
+  };
 }

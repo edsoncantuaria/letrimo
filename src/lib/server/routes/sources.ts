@@ -7,11 +7,20 @@ import type { AppBindings } from '../env';
 import { readBody } from '../http/body';
 import { fail } from '../http/respond';
 import { getWorkspace, hasAccess, limitsOf } from '../services/entitlement';
-import { collectSource, countSources, createSource, findSource, listSources, toDto } from '../services/sources';
+import {
+  collectSource,
+  countSources,
+  createSource,
+  findSource,
+  listSources,
+  toDto,
+} from '../services/sources';
 
 export const sourceRoutes = new Hono<AppBindings>();
 
-sourceRoutes.get('/fontes', async (c) => c.json({ itens: await listSources(getDb(c.env.DB), c.var.user.workspaceId) }));
+sourceRoutes.get('/fontes', async (c) =>
+  c.json({ itens: await listSources(getDb(c.env.DB), c.var.user.workspaceId) }),
+);
 
 sourceRoutes.post('/fontes', async (c) => {
   const body = await readBody(c, sourceInput);
@@ -20,12 +29,20 @@ sourceRoutes.post('/fontes', async (c) => {
   const { workspaceId } = c.var.user;
   const workspace = await getWorkspace(db, workspaceId);
   if (!hasAccess(workspace, c.var.deps.now())) return fail(c, 'plano_expirado');
-  if ((await countSources(db, workspaceId)) >= limitsOf(workspace).sources) return fail(c, 'limite_do_plano');
+  if ((await countSources(db, workspaceId)) >= limitsOf(workspace).sources)
+    return fail(c, 'limite_do_plano');
   const created = await createSource(db, workspaceId, body.data, c.var.deps.now());
   if (created === 'duplicada') return fail(c, 'fonte_duplicada');
   const result = await collectSource(db, c.env, c.var.deps, created);
   const fresh = await findSource(db, workspaceId, created.id);
-  return c.json({ fonte: fresh ? toDto(fresh, result.novas) : null, novas: result.novas, erro: result.erro ?? null }, 201);
+  return c.json(
+    {
+      fonte: fresh ? toDto(fresh, result.novas) : null,
+      novas: result.novas,
+      erro: result.erro ?? null,
+    },
+    201,
+  );
 });
 
 sourceRoutes.patch('/fontes/:id', async (c) => {

@@ -1,0 +1,112 @@
+<script lang="ts">
+  import { ApiError, post } from '$lib/api';
+  import {
+    BALANCE_DAYS,
+    MAX_INSTALLMENTS,
+    MIN_INSTALLMENTS,
+    type PayMode,
+    type PlanId,
+    brl,
+    dueNowCents,
+    installmentCents,
+    planById,
+    totalCents,
+  } from '$lib/shared/plans';
+
+  let { plan, months }: { plan: PlanId; months: number } = $props();
+  let mode = $state<PayMode>('metade');
+  let installments = $state(6);
+  let busy = $state(false);
+  let failure = $state('');
+  const info = $derived(planById(plan));
+  const total = $derived(info ? totalCents(info, months) : 0);
+  const now = $derived(dueNowCents(total, mode));
+  const parts = $derived(
+    Array.from({ length: MAX_INSTALLMENTS - MIN_INSTALLMENTS + 1 }, (_, i) => i + MIN_INSTALLMENTS),
+  );
+  const dueDate = $derived(
+    new Date(Date.now() + BALANCE_DAYS * 86_400_000)
+      .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+      .replace('.', ''),
+  );
+  const MODES: [PayMode, string][] = [
+    ['tudo', 'Pagar tudo agora'],
+    ['parcelas', 'Parcelar no cartão'],
+    ['metade', `Metade agora, o resto em ${BALANCE_DAYS} dias`],
+  ];
+
+  async function pay(): Promise<void> {
+    busy = true;
+    failure = '';
+    try {
+      const reply = await post<{ url: string }>('/plano/pagar', {
+        plano: plan,
+        meses: months,
+        modo: mode,
+        parcelas: mode === 'parcelas' ? installments : undefined,
+      });
+      window.location.assign(reply.url);
+    } catch (error) {
+      failure = error instanceof ApiError ? error.message : 'Não foi possível iniciar o pagamento.';
+      busy = false;
+    }
+  }
+</script>
+
+<aside class="panel block checkout" aria-labelledby="co-h">
+  <h2 id="co-h">Como pagar</h2>
+  <fieldset style="border:0;padding:0;margin-bottom:var(--s4)">
+    <legend class="sr">Forma de pagamento</legend>
+    {#each MODES as [id, label] (id)}
+      <label class="opt">
+        <input type="radio" name="modo" value={id} bind:group={mode} />
+        <span><b>{label}</b></span>
+        <span class="price" style="font-weight:500;color:var(--muted)"
+          >{id === 'tudo'
+            ? brl(total)
+            : id === 'parcelas'
+              ? '2 a 12x'
+              : `${brl(dueNowCents(total, 'metade'))} hoje`}</span
+        >
+      </label>
+    {/each}
+  </fieldset>
+  {#if mode === 'parcelas'}
+    <div class="field">
+      <label for="parc">Parcelas no cartão</label>
+      <select class="select" id="parc" bind:value={installments}>
+        {#each parts as n (n)}<option value={n}>{n}x de {brl(installmentCents(total, n))}</option
+          >{/each}
+      </select>
+    </div>
+  {/if}
+  <div class="sumry" aria-live="polite">
+    <div><span class="muted">{info?.name}, {months} meses</span><span>{brl(total)}</span></div>
+    {#if mode === 'metade'}<div>
+        <span class="muted">Resto até {dueDate}</span><span>{brl(total - now)}</span>
+      </div>{/if}
+    {#if mode === 'parcelas'}<div>
+        <span class="muted">{installments} parcelas mensais no cartão</span><span
+          >{brl(installmentCents(total, installments))}</span
+        >
+      </div>{/if}
+    <div class="tot">
+      <span>Cobrado hoje</span><span>{brl(mode === 'parcelas' ? total : now)}</span>
+    </div>
+  </div>
+  {#if failure}<div class="notice notice-bad" role="alert" style="margin-bottom:var(--s3)">
+      <div><strong>{failure}</strong></div>
+    </div>{/if}
+  <button
+    class="btn btn-primary"
+    style="width:100%"
+    type="button"
+    class:is-loading={busy}
+    onclick={pay}
+    ><span class="btn-label">Pagar {brl(mode === 'parcelas' ? total : now)}</span></button
+  >
+  <p class="muted" style="font-size:var(--fs-sm);margin-top:var(--s3)">
+    Você conclui o pagamento no ambiente seguro do Mercado Pago. O Cue nunca vê nem guarda o número
+    ou o código do cartão.
+  </p>
+</aside>

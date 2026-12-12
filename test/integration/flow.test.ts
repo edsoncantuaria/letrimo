@@ -13,6 +13,7 @@ let storyId = '';
 interface Story {
   id: string;
   titulo: string;
+  fonteNome: string;
   status: string;
   roteiro: { frases: string[]; hashtags: string[]; lacunas: string[] } | null;
   original?: string;
@@ -25,7 +26,10 @@ interface Output {
 
 const stories = async (c = ana) => (await c.get<{ itens: Story[] }>('/noticias')).body.itens;
 const output = async (c = ana) => (await c.get<Output>('/saida')).body;
-const telegramBodies = () => world.calls.filter((c) => c.url.endsWith('/sendMessage')).map((c) => c.body as { text: string; link_preview_options: { is_disabled: boolean } });
+const telegramBodies = () =>
+  world.calls
+    .filter((c) => c.url.endsWith('/sendMessage'))
+    .map((c) => c.body as { text: string; link_preview_options: { is_disabled: boolean } });
 
 beforeAll(async () => {
   t = await createTestDb();
@@ -43,7 +47,10 @@ describe('fontes e coleta', () => {
     expect(created.status).toBe(201);
     expect(created.body).toMatchObject({ novas: 2, erro: null });
     const list = await stories();
-    expect(list.map((s) => s.titulo)).toEqual(['Prefeitura anuncia ciclovia de 12 km', 'Ponte será interditada por 40 dias']);
+    expect(list.map((s) => s.titulo)).toEqual([
+      'Prefeitura anuncia ciclovia de 12 km',
+      'Ponte será interditada por 40 dias',
+    ]);
     expect(list[0]?.status).toBe('novo');
     expect(list[0]?.original).toBeUndefined();
     storyId = list[0]?.id ?? '';
@@ -51,7 +58,9 @@ describe('fontes e coleta', () => {
 
   it('entrega o texto original sem HTML no detalhe', async () => {
     const detail = await ana.get<Story>(`/noticias/${storyId}`);
-    expect(detail.body.original).toBe('A prefeitura anunciou uma ciclovia de 12 km. A obra começa em março.');
+    expect(detail.body.original).toBe(
+      'A prefeitura anunciou uma ciclovia de 12 km. A obra começa em março.',
+    );
   });
 
   it('não duplica notícias em uma segunda coleta', async () => {
@@ -64,19 +73,31 @@ describe('fontes e coleta', () => {
   it('recusa fonte repetida, URL inválida e host interno', async () => {
     expect((await ana.post('/fontes', SOURCE)).status).toBe(409);
     expect((await ana.post('/fontes', { ...SOURCE, url: 'ftp://x.com/feed' })).status).toBe(400);
-    const internal = await ana.post<{ erro: string | null; fonte: { ok: boolean } }>('/fontes', { ...SOURCE, nome: 'Interna', url: 'http://127.0.0.1/feed.xml' });
+    const internal = await ana.post<{ erro: string | null; fonte: { ok: boolean } }>('/fontes', {
+      ...SOURCE,
+      nome: 'Interna',
+      url: 'http://127.0.0.1/feed.xml',
+    });
     expect(internal.body.fonte.ok).toBe(false);
     expect(internal.body.erro).toContain('rede interna');
   });
 
   it('marca a fonte como fora do ar quando o servidor responde 503', async () => {
     world.route('https://fora.example/', () => new Response('x', { status: 503 }));
-    const created = await ana.post<{ erro: string }>('/fontes', { nome: 'Fora do ar', url: 'https://fora.example/feed', cadaMinutos: 30 });
+    const created = await ana.post<{ erro: string }>('/fontes', {
+      nome: 'Fora do ar',
+      url: 'https://fora.example/feed',
+      cadaMinutos: 30,
+    });
     expect(created.body.erro).toContain('503');
   });
 
   it('aplica o limite de fontes do período de teste', async () => {
-    const over = await ana.post('/fontes', { ...SOURCE, nome: 'Quarta fonte', url: 'https://gazeta.example/outra' });
+    const over = await ana.post('/fontes', {
+      ...SOURCE,
+      nome: 'Quarta fonte',
+      url: 'https://gazeta.example/outra',
+    });
     expect(over.status).toBe(402);
     expect(over.body).toMatchObject({ erro: 'limite_do_plano' });
   });
@@ -89,7 +110,9 @@ describe('roteiro: gerar, revisar, aprovar', () => {
     expect(made.body.status).toBe('rascunho');
     const frases = made.body.roteiro?.frases ?? [];
     expect(frases).toHaveLength(5);
-    expect(frases.at(-1)).toBe('Fonte: Gazeta de Teste — Cidades. A matéria completa está no link abaixo.');
+    expect(frases.at(-1)).toBe(
+      'Fonte: Gazeta de Teste — Cidades. A matéria completa está no link abaixo.',
+    );
     expect(made.body.roteiro?.hashtags).toEqual(['#Ciclovia', '#Mobilidade']);
     expect(made.body.roteiro?.lacunas).toEqual(['Prazo de conclusão']);
   });
@@ -97,7 +120,18 @@ describe('roteiro: gerar, revisar, aprovar', () => {
   it('cai no modelo de reserva quando o principal falha e dá erro claro se ambos falham', async () => {
     const other = (await stories())[1]?.id ?? '';
     world.route('http://ia.test/v1/chat/completions', ({ body }) =>
-      (body as { model: string }).model === 'modelo/principal' ? new Response('erro', { status: 500 }) : json({ choices: [{ message: { content: '```json\n{"resumo":"R","frases":["Um.","Dois.","Três.","Quatro."],"hashtags":[],"lacunas":[]}\n```' } }] }),
+      (body as { model: string }).model === 'modelo/principal'
+        ? new Response('erro', { status: 500 })
+        : json({
+            choices: [
+              {
+                message: {
+                  content:
+                    '```json\n{"resumo":"R","frases":["Um.","Dois.","Três.","Quatro."],"hashtags":[],"lacunas":[]}\n```',
+                },
+              },
+            ],
+          }),
     );
     expect((await ana.post(`/noticias/${other}/roteiro`)).status).toBe(201);
     world.route('http://ia.test/v1/chat/completions', () => new Response('erro', { status: 500 }));
@@ -108,9 +142,13 @@ describe('roteiro: gerar, revisar, aprovar', () => {
   });
 
   it('valida a edição de frases e avisa quando passa de 30 s', async () => {
-    expect((await ana.put(`/noticias/${storyId}/roteiro`, { frases: ['só uma'] })).status).toBe(400);
+    expect((await ana.put(`/noticias/${storyId}/roteiro`, { frases: ['só uma'] })).status).toBe(
+      400,
+    );
     const longa = 'palavra '.repeat(45).trim();
-    const saved = await ana.put<{ avisoDuracao: boolean }>(`/noticias/${storyId}/roteiro`, { frases: [longa, longa, 'Fonte: Gazeta.'] });
+    const saved = await ana.put<{ avisoDuracao: boolean }>(`/noticias/${storyId}/roteiro`, {
+      frases: [longa, longa, 'Fonte: Gazeta.'],
+    });
     expect(saved.body.avisoDuracao).toBe(true);
     const normal = (await ana.post<Story>(`/noticias/${storyId}/roteiro`)).body;
     expect(normal.roteiro?.frases[0]).toContain('doze quilômetros');
@@ -128,7 +166,9 @@ describe('roteiro: gerar, revisar, aprovar', () => {
 
   it('editar um roteiro aprovado o devolve para revisão e tira da fila', async () => {
     const frases = (await ana.get<Story>(`/noticias/${storyId}`)).body.roteiro?.frases ?? [];
-    await ana.put(`/noticias/${storyId}/roteiro`, { frases: frases.map((f) => f.replace('doze', '12')) });
+    await ana.put(`/noticias/${storyId}/roteiro`, {
+      frases: frases.map((f) => f.replace('doze', '12')),
+    });
     expect((await output()).fila).toHaveLength(0);
     expect((await stories()).find((s) => s.id === storyId)?.status).toBe('revisao');
     await ana.post(`/noticias/${storyId}/aprovar`);
@@ -145,9 +185,11 @@ describe('saída: Telegram, agenda, histórico e exportação', () => {
 
   it('conecta o canal só se o bot for administrador com permissão de publicar', async () => {
     world.route('http://telegram.test/bot', ({ url }) =>
-      url.endsWith('/getMe') ? json({ ok: true, result: { id: 777 } })
-      : url.endsWith('/getChat') ? json({ ok: true, result: { id: -1001, type: 'channel', title: 'Canal' } })
-      : json({ ok: true, result: { status: 'member' } }),
+      url.endsWith('/getMe')
+        ? json({ ok: true, result: { id: 777 } })
+        : url.endsWith('/getChat')
+          ? json({ ok: true, result: { id: -1001, type: 'channel', title: 'Canal' } })
+          : json({ ok: true, result: { status: 'member' } }),
     );
     const denied = await ana.put('/canal', { canal: '@canal_de_teste' });
     expect(denied.status).toBe(400);
@@ -160,8 +202,12 @@ describe('saída: Telegram, agenda, histórico e exportação', () => {
 
   it('agenda no futuro, recusa horário passado e cancela o agendamento', async () => {
     const id = (await output()).fila[0]?.id ?? '';
-    expect((await ana.post(`/saida/${id}/agendar`, { quando: world.clock.now - 1000 })).status).toBe(400);
-    expect((await ana.post(`/saida/${id}/agendar`, { quando: world.clock.now + 3600_000 })).status).toBe(200);
+    expect(
+      (await ana.post(`/saida/${id}/agendar`, { quando: world.clock.now - 1000 })).status,
+    ).toBe(400);
+    expect(
+      (await ana.post(`/saida/${id}/agendar`, { quando: world.clock.now + 3600_000 })).status,
+    ).toBe(200);
     expect((await output()).fila[0]?.status).toBe('agendado');
     expect((await ana.post(`/saida/${id}/cancelar-agendamento`)).status).toBe(200);
     expect((await output()).fila[0]?.status).toBe('pendente');
@@ -187,9 +233,15 @@ describe('saída: Telegram, agenda, histórico e exportação', () => {
     expect(sent?.text).toContain('<b>Prefeitura anuncia ciclovia de 12 km</b>');
     expect(sent?.text).toContain('O prazo de conclusão é não informado na matéria.');
     expect(sent?.text).toContain('#Ciclovia #Mobilidade');
-    expect(sent?.text).toContain('Fonte: <a href="https://gazeta.example/ciclovia">Gazeta de Teste — Cidades</a>');
+    expect(sent?.text).toContain(
+      'Fonte: <a href="https://gazeta.example/ciclovia">Gazeta de Teste — Cidades</a>',
+    );
     expect(sent?.link_preview_options.is_disabled).toBe(false);
-    const prefs = await ana.patch<{ hashtagsOn: boolean }>('/canal/preferencias', { hashtagsOn: false, footerOn: false, linkPreview: false });
+    const prefs = await ana.patch<{ hashtagsOn: boolean }>('/canal/preferencias', {
+      hashtagsOn: false,
+      footerOn: false,
+      linkPreview: false,
+    });
     expect(prefs.body.hashtagsOn).toBe(false);
   });
 
@@ -198,14 +250,18 @@ describe('saída: Telegram, agenda, histórico e exportação', () => {
     await ana.post(`/noticias/${other}/revisao`);
     await ana.post(`/noticias/${other}/aprovar`);
     const id = (await output()).fila[0]?.id ?? '';
-    world.route('http://telegram.test/bot', () => json({ ok: false, description: 'Forbidden: bot is not a member of the channel chat' }));
+    world.route('http://telegram.test/bot', () =>
+      json({ ok: false, description: 'Forbidden: bot is not a member of the channel chat' }),
+    );
     const failed = await ana.post<{ resultado: string }>(`/saida/${id}/enviar`);
     expect(failed.body.resultado).toBe('falha');
     const hist = (await output()).historico.find((h) => h.id === id);
     expect(hist).toMatchObject({ status: 'falha' });
     expect(hist?.erro).toContain('Forbidden');
     routeHappyPath(world);
-    expect((await ana.post<{ resultado: string }>(`/saida/${id}/enviar`)).body.resultado).toBe('ok');
+    expect((await ana.post<{ resultado: string }>(`/saida/${id}/enviar`)).body.resultado).toBe(
+      'ok',
+    );
     const sent = telegramBodies().at(-1);
     expect(sent?.text).not.toContain('#');
     expect(sent?.text).not.toContain('<a href');
@@ -239,7 +295,9 @@ describe('isolamento entre contas', () => {
     expect((await bia.del(`/saida/${pubId}`)).status).toBe(404);
     const fonte = (await ana.get<{ itens: { id: string }[] }>('/fontes')).body.itens[0]?.id;
     expect((await bia.del(`/fontes/${fonte}`)).status).toBe(404);
-    expect((await bia.call('GET', '/exportar?formato=csv&escopo=todos')).text.trim().split('\r\n')).toHaveLength(1);
+    expect(
+      (await bia.call('GET', '/exportar?formato=csv&escopo=todos')).text.trim().split('\r\n'),
+    ).toHaveLength(1);
     expect((await output(bia)).canal).toBeNull();
   });
 
@@ -254,11 +312,24 @@ describe('isolamento entre contas', () => {
 });
 
 describe('descartar e plano expirado', () => {
+  it('remover a fonte mantém as notícias, os roteiros e o histórico de envios', async () => {
+    const fontes = (await ana.get<{ itens: { id: string; nome: string }[] }>('/fontes')).body.itens;
+    const before = await stories();
+    const historyBefore = (await output()).historico.length;
+    for (const fonte of fontes) expect((await ana.del(`/fontes/${fonte.id}`)).status).toBe(200);
+    const after = await stories();
+    expect(after).toHaveLength(before.length);
+    expect(after[0]?.fonteNome).toBe('Gazeta de Teste — Cidades');
+    expect((await output()).historico).toHaveLength(historyBefore);
+  });
+
   it('descarta o roteiro não publicado e bloqueia o descarte do publicado', async () => {
     const list = await stories();
     const published = list.find((s) => s.status === 'publicado')?.id ?? '';
     expect((await ana.del(`/noticias/${published}/roteiro`)).status).toBe(409);
-    const drafted = list.find((s) => s.status === 'revisao' || s.status === 'rascunho' || s.status === 'aprovado');
+    const drafted = list.find(
+      (s) => s.status === 'revisao' || s.status === 'rascunho' || s.status === 'aprovado',
+    );
     if (drafted) expect((await ana.del(`/noticias/${drafted.id}/roteiro`)).status).toBe(200);
   });
 
@@ -267,6 +338,6 @@ describe('descartar e plano expirado', () => {
     const reply = await ana.post(`/noticias/${storyId}/roteiro`);
     expect(reply.status).toBe(402);
     expect(reply.body).toMatchObject({ erro: 'plano_expirado' });
-    expect(((await ana.get<{ plano: { expirado: boolean } }>('/me')).body).plano.expirado).toBe(true);
+    expect((await ana.get<{ plano: { expirado: boolean } }>('/me')).body.plano.expirado).toBe(true);
   });
 });

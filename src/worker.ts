@@ -1,4 +1,4 @@
-import kit from '../.svelte-kit/cloudflare/_worker.js';
+import kit from '../.svelte-kit/cloudflare-kit/_worker.js';
 import { runScheduled } from './lib/server/cron';
 import type { Env } from './lib/server/env';
 

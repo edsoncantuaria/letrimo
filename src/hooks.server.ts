@@ -13,13 +13,15 @@ const startsWithAny = (path: string, prefixes: string[]): boolean =>
 
 export const handle: Handle = async ({ event, resolve }) => {
   const platform = event.platform;
-  if (!platform) throw new Error('Este app precisa rodar no Cloudflare Workers (wrangler dev ou deploy).');
+  if (!platform)
+    throw new Error('Este app precisa rodar no Cloudflare Workers (wrangler dev ou deploy).');
   const path = event.url.pathname;
   if (path.startsWith('/api/')) return api.fetch(event.request, platform.env, platform.context);
 
   const token = event.cookies.get(SESSION_COOKIE);
   event.locals.user = token ? await sessionUser(getDb(platform.env.DB), token, Date.now()) : null;
-  if (!event.locals.user && startsWithAny(path, APP_PREFIXES)) redirect(303, `/entrar?voltar=${encodeURIComponent(path)}`);
+  if (!event.locals.user && startsWithAny(path, APP_PREFIXES))
+    redirect(303, `/entrar?voltar=${encodeURIComponent(path)}`);
   if (event.locals.user && startsWithAny(path, GUEST_ONLY)) redirect(303, '/cabine');
 
   const response = await resolve(event);

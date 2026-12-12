@@ -21,7 +21,8 @@ const parser = new XMLParser({
 
 type Node = Record<string, unknown>;
 
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : value === undefined ? [] : [value]);
+const list = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value : value === undefined ? [] : [value];
 
 function text(value: unknown): string {
   if (typeof value === 'string') return value;
@@ -30,7 +31,14 @@ function text(value: unknown): string {
   return '';
 }
 
-const NAMED: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const NAMED: Record<string, string> = {
+  nbsp: ' ',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+};
 
 /** HTML do feed para texto corrido: sem tags, sem entidades, espaços normalizados. */
 export function htmlToText(html: string): string {
@@ -57,8 +65,14 @@ function toItem(node: Node, atom: boolean): FeedItem | null {
   const title = htmlToText(text(node.title));
   const link = (atom ? atomLink(node.link) : text(node.link)).trim();
   if (!title || !/^https?:\/\//i.test(link)) return null;
-  const rawBody = text(node['content:encoded']) || text(node.content) || text(node.description) || text(node.summary);
-  const date = Date.parse(text(node.pubDate) || text(node.published) || text(node.updated) || text(node['dc:date']));
+  const rawBody =
+    text(node['content:encoded']) ||
+    text(node.content) ||
+    text(node.description) ||
+    text(node.summary);
+  const date = Date.parse(
+    text(node.pubDate) || text(node.published) || text(node.updated) || text(node['dc:date']),
+  );
   return {
     guid: text(node.guid) || text(node.id) || link,
     title,

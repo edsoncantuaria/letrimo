@@ -31,7 +31,8 @@ authRoutes.post('/registrar', async (c) => {
   const body = await readBody(c, registerInput);
   if ('response' in body) return body.response;
   const result = await register(getDb(c.env.DB), body.data, clientIp(c), c.var.deps.now());
-  if ('error' in result) return c.json({ erro: result.error }, result.error === 'email_em_uso' ? 409 : 429);
+  if ('error' in result)
+    return c.json({ erro: result.error }, result.error === 'email_em_uso' ? 409 : 429);
   startCookie(c, result.token);
   return c.json({ ok: true }, 201);
 });
@@ -40,7 +41,8 @@ authRoutes.post('/entrar', async (c) => {
   const body = await readBody(c, loginInput);
   if ('response' in body) return body.response;
   const result = await login(getDb(c.env.DB), body.data, clientIp(c), c.var.deps.now());
-  if ('error' in result) return c.json({ erro: result.error }, result.error === 'muitas_tentativas' ? 429 : 401);
+  if ('error' in result)
+    return c.json({ erro: result.error }, result.error === 'muitas_tentativas' ? 429 : 401);
   startCookie(c, result.token);
   return c.json({ ok: true });
 });

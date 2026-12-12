@@ -1,8 +1,7 @@
 import { z } from 'zod';
 import { GAP_LABEL } from '../../shared/script';
 
-/** Troque a versão a cada mudança de texto: ela é gravada em cada roteiro gerado. */
-export const PROMPT_VERSION = 'v1';
+export { PROMPT_VERSION } from '../../shared/prompt-version';
 
 export type Tone = 'neutro' | 'direto' | 'leve';
 
@@ -18,7 +17,10 @@ export interface ArticleInput {
   sourceName: string;
 }
 
-export function buildMessages(article: ArticleInput, tone: Tone): { role: 'system' | 'user'; content: string }[] {
+export function buildMessages(
+  article: ArticleInput,
+  tone: Tone,
+): { role: 'system' | 'user'; content: string }[] {
   const system = [
     'Você escreve roteiros de locução de 30 segundos em português do Brasil a partir de UMA notícia.',
     `Estilo: ${TONES[tone]}.`,
@@ -52,10 +54,14 @@ export interface GeneratedScript {
   gaps: string[];
 }
 
-export const citation = (sourceName: string): string => `Fonte: ${sourceName}. A matéria completa está no link abaixo.`;
+export const citation = (sourceName: string): string =>
+  `Fonte: ${sourceName}. A matéria completa está no link abaixo.`;
 
 export const normalizeTag = (tag: string): string | null => {
-  const clean = tag.trim().replace(/^#+/, '').replace(/[^\p{L}\p{N}_]/gu, '');
+  const clean = tag
+    .trim()
+    .replace(/^#+/, '')
+    .replace(/[^\p{L}\p{N}_]/gu, '');
   return clean ? `#${clean.slice(0, 40)}` : null;
 };
 
@@ -64,9 +70,12 @@ export function parseOutput(raw: string, sourceName: string): GeneratedScript {
   const json = /\{[\s\S]*\}/.exec(raw)?.[0];
   if (!json) throw new Error('A IA não devolveu JSON.');
   const parsed = output.parse(JSON.parse(json));
-  const hashtags = [...new Set(parsed.hashtags.map(normalizeTag).filter((t): t is string => t !== null))];
+  const hashtags = [
+    ...new Set(parsed.hashtags.map(normalizeTag).filter((t): t is string => t !== null)),
+  ];
   const sentences = [...parsed.frases.slice(0, 4), citation(sourceName)];
   const marked = sentences.some((s) => s.includes('[['));
-  const gaps = parsed.lacunas.length || !marked ? parsed.lacunas : [`Trecho marcado como ${GAP_LABEL}`];
+  const gaps =
+    parsed.lacunas.length || !marked ? parsed.lacunas : [`Trecho marcado como ${GAP_LABEL}`];
   return { summary: parsed.resumo, sentences, hashtags, gaps };
 }

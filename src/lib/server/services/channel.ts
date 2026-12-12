@@ -27,7 +27,13 @@ export const getChannel = (db: AppDb, workspaceId: string): Promise<ChannelRow |
   db.select().from(channels).where(eq(channels.workspaceId, workspaceId)).get();
 
 /** Conecta (ou troca) o canal depois de conferir no Telegram que o bot pode publicar nele. */
-export async function connectChannel(db: AppDb, env: Env, deps: Deps, workspaceId: string, handle: string): Promise<ChannelRow | 'canal_em_uso'> {
+export async function connectChannel(
+  db: AppDb,
+  env: Env,
+  deps: Deps,
+  workspaceId: string,
+  handle: string,
+): Promise<ChannelRow | 'canal_em_uso'> {
   const info = await verifyChannel(deps.fetch, env, handle);
   const owner = await db.select().from(channels).where(eq(channels.chatId, info.chatId)).get();
   if (owner && owner.workspaceId !== workspaceId) return 'canal_em_uso';
@@ -41,21 +47,37 @@ export async function connectChannel(db: AppDb, env: Env, deps: Deps, workspaceI
     footerOn: current?.footerOn ?? true,
     createdAt: current?.createdAt ?? deps.now(),
   };
-  await db.insert(channels).values(row).onConflictDoUpdate({ target: channels.workspaceId, set: { handle: row.handle, chatId: row.chatId } });
+  await db
+    .insert(channels)
+    .values(row)
+    .onConflictDoUpdate({
+      target: channels.workspaceId,
+      set: { handle: row.handle, chatId: row.chatId },
+    });
   return row;
 }
 
 /** Reconfere a conexão atual. Lança TelegramError com o motivo quando falha. */
-export async function testChannel(db: AppDb, env: Env, deps: Deps, workspaceId: string): Promise<void> {
+export async function testChannel(
+  db: AppDb,
+  env: Env,
+  deps: Deps,
+  workspaceId: string,
+): Promise<void> {
   const channel = await getChannel(db, workspaceId);
   if (!channel) throw new TelegramError('canal_invalido', 'Nenhum canal conectado.');
   await verifyChannel(deps.fetch, env, channel.handle);
 }
 
-export async function updatePrefs(db: AppDb, workspaceId: string, prefs: z.infer<typeof channelPrefsInput>): Promise<ChannelRow | undefined> {
+export async function updatePrefs(
+  db: AppDb,
+  workspaceId: string,
+  prefs: z.infer<typeof channelPrefsInput>,
+): Promise<ChannelRow | undefined> {
   const current = await getChannel(db, workspaceId);
   if (!current) return undefined;
   const next = { ...prefs };
-  if (Object.keys(next).length) await db.update(channels).set(next).where(eq(channels.workspaceId, workspaceId));
+  if (Object.keys(next).length)
+    await db.update(channels).set(next).where(eq(channels.workspaceId, workspaceId));
   return { ...current, ...next };
 }

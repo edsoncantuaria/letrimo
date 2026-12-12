@@ -1,7 +1,8 @@
 CREATE TABLE `articles` (
 	`id` text PRIMARY KEY NOT NULL,
 	`workspace_id` text NOT NULL,
-	`source_id` text NOT NULL,
+	`source_id` text,
+	`source_name` text NOT NULL,
 	`guid` text NOT NULL,
 	`title` text NOT NULL,
 	`link` text NOT NULL,
@@ -9,7 +10,7 @@ CREATE TABLE `articles` (
 	`published_at` integer NOT NULL,
 	`created_at` integer NOT NULL,
 	FOREIGN KEY (`workspace_id`) REFERENCES `workspaces`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`source_id`) REFERENCES `sources`(`id`) ON UPDATE no action ON DELETE cascade
+	FOREIGN KEY (`source_id`) REFERENCES `sources`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `articles_source_guid` ON `articles` (`source_id`,`guid`);--> statement-breakpoint

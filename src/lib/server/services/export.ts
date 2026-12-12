@@ -1,6 +1,8 @@
 import { stripMarks } from '../../shared/script';
 import type { OutputItem } from './publishing';
 
+const BOM = String.fromCharCode(0xfeff);
+
 export type ExportScope = 'todos' | 'aba' | 'item';
 
 export function selectItems(
@@ -29,9 +31,31 @@ const cell = (value: string): string => {
 };
 
 export function toCsv(items: OutputItem[]): string {
-  const head = ['titulo', 'fonte', 'link', 'estado', 'quando', 'mensagem_telegram', 'roteiro', 'hashtags'];
-  const rows = items.map((i) => [i.titulo, i.fonteNome, i.link, i.status, when(i), i.mensagem ?? '', script(i), i.hashtags.join(' ')].map(cell).join(','));
-  return `﻿${[head.join(','), ...rows].join('\r\n')}\r\n`;
+  const head = [
+    'titulo',
+    'fonte',
+    'link',
+    'estado',
+    'quando',
+    'mensagem_telegram',
+    'roteiro',
+    'hashtags',
+  ];
+  const rows = items.map((i) =>
+    [
+      i.titulo,
+      i.fonteNome,
+      i.link,
+      i.status,
+      when(i),
+      i.mensagem ?? '',
+      script(i),
+      i.hashtags.join(' '),
+    ]
+      .map(cell)
+      .join(','),
+  );
+  return `${BOM}${[head.join(','), ...rows].join('\r\n')}\r\n`;
 }
 
 export function toMarkdown(items: OutputItem[]): string {
