@@ -1,4 +1,4 @@
-/* Cue — tokens, base e componentes compartilhados */
+/* Vozin — tokens, base e componentes compartilhados */
 @font-face {
   font-family: 'Atkinson Hyperlegible Next';
   font-weight: 400;
@@ -38,13 +38,13 @@
   --muted: #9aa0a6;
   --accent: #35d6c2;
   --on-accent: #15171a;
-  --ok: #6fd08c;
+  --ok: #7fe8d8;
   --wait: #e0a93b;
   --bad: #ff6b5e;
   --dim: #8f959b;
   --new: #7db4f2;
   --draft: #b7bcc2;
-  --pub: #c3a6f5;
+  --pub: #35d6c2;
   --r: 6px;
   --font: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --t-fb: 140ms;
