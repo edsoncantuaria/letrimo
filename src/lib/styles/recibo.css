@@ -45,6 +45,10 @@
   justify-content: space-between;
   gap: var(--s4);
 }
+.rc-tot .num {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 .rc-tot .big {
   font-size: var(--fs-lg);
   font-weight: 700;

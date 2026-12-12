@@ -103,6 +103,7 @@
       />
     </div>
   </div>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     class="prompter"
     class:tocando={reader.started}
