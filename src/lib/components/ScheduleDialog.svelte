@@ -1,6 +1,7 @@
 <script lang="ts">
   import { localInputToMs, toLocalInput, tomorrowAtNine } from '$lib/format';
   import Dialog from './Dialog.svelte';
+  import DateTimeField from './DateTimeField.svelte';
 
   let {
     open = $bindable(false),
@@ -39,13 +40,7 @@
     <h2 id="ma-t">Agendar envio</h2>
     <div class="field" class:has-err={!!error}>
       <label for="quando">Data e hora</label>
-      <input
-        class="input"
-        type="datetime-local"
-        id="quando"
-        bind:value
-        aria-invalid={error ? 'true' : undefined}
-      />
+      <DateTimeField id="quando" bind:value invalid={!!error} />
       <span class="err" role={error ? 'alert' : undefined}>{error}</span>
     </div>
     <div class="modal-actions">

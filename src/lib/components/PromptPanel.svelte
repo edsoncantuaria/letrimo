@@ -3,6 +3,7 @@
   import { PROMPT_VERSION } from '$lib/shared/prompt-version';
   import { toast } from '$lib/ui.svelte';
   import Info from './Info.svelte';
+  import SelectBox from './SelectBox.svelte';
 
   let {
     tone,
@@ -72,11 +73,17 @@
     </h3>
     <div class="field">
       <label for="tom">Tom da locução</label>
-      <select class="select" id="tom" bind:value={current} onchange={save}>
-        <option value="neutro">Neutro, de telejornal</option>
-        <option value="direto">Direto, para Shorts</option>
-        <option value="leve">Leve, para redes sociais</option>
-      </select>
+      <SelectBox
+        id="tom"
+        label="Tom da locução"
+        bind:value={current}
+        onchange={save}
+        options={[
+          { value: 'neutro', label: 'Neutro, de telejornal' },
+          { value: 'direto', label: 'Direto, para Shorts' },
+          { value: 'leve', label: 'Leve, para redes sociais' },
+        ]}
+      />
       <span class="hint">Vale para os próximos roteiros. Os já escritos não mudam.</span>
     </div>
   </section>

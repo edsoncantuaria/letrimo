@@ -4,6 +4,7 @@
   import type { StoryDto, StoryStatus } from '$server/services/stories';
   import Empty from './Empty.svelte';
   import Pill from './Pill.svelte';
+  import SelectBox from './SelectBox.svelte';
 
   const STATUS_NAMES: Record<StoryStatus, string> = {
     novo: 'Novo',
@@ -59,21 +60,32 @@
   <div class="q-tools">
     <div class="field">
       <label for="f-st">Status</label>
-      <select class="select" id="f-st" bind:value={filter}>
-        <option value="todos">Todos ({stories.length})</option>
-        {#each STATUS_RANK as status (status)}<option value={status}
-            >{STATUS_NAMES[status]} ({count(status)})</option
-          >{/each}
-      </select>
+      <SelectBox
+        id="f-st"
+        label="Status"
+        bind:value={filter}
+        options={[
+          { value: 'todos', label: `Todos (${stories.length})` },
+          ...STATUS_RANK.map((status) => ({
+            value: status,
+            label: `${STATUS_NAMES[status]} (${count(status)})`,
+          })),
+        ]}
+      />
     </div>
     <div class="field">
       <label for="f-ord">Ordenar por</label>
-      <select class="select" id="f-ord" bind:value={order}>
-        <option value="recentes">Mais recentes</option>
-        <option value="antigas">Mais antigas</option>
-        <option value="status">Status (revisar primeiro)</option>
-        <option value="titulo">Título (A–Z)</option>
-      </select>
+      <SelectBox
+        id="f-ord"
+        label="Ordenar por"
+        bind:value={order}
+        options={[
+          { value: 'recentes', label: 'Mais recentes' },
+          { value: 'antigas', label: 'Mais antigas' },
+          { value: 'status', label: 'Status (revisar primeiro)' },
+          { value: 'titulo', label: 'Título (A–Z)' },
+        ]}
+      />
     </div>
   </div>
   {#if !visible.length}

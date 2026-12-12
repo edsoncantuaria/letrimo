@@ -5,6 +5,7 @@
   import { FEED_INTERVALS, sourceInput } from '$lib/shared/validators';
   import type { SourceDto } from '$server/services/sources';
   import Dialog from './Dialog.svelte';
+  import SelectBox from './SelectBox.svelte';
 
   let {
     open = $bindable(false),
@@ -84,11 +85,12 @@
     </div>
     <div class="field">
       <label for="f-cada">Coletar a cada</label>
-      <select class="select" id="f-cada" bind:value={cadaMinutos}>
-        {#each FEED_INTERVALS as minutes (minutes)}<option value={minutes}
-            >{everyLabel(minutes)}</option
-          >{/each}
-      </select>
+      <SelectBox
+        id="f-cada"
+        label="Coletar a cada"
+        bind:value={cadaMinutos}
+        options={FEED_INTERVALS.map((minutes) => ({ value: minutes, label: everyLabel(minutes) }))}
+      />
     </div>
     <div class="modal-actions">
       <button type="button" class="btn" onclick={() => (open = false)}>Cancelar</button>

@@ -3,6 +3,7 @@
   import { REDUCED_MOTION, createReader } from '$lib/reader.svelte';
   import { MAX_SECONDS, countWords, formatClock, hasGap } from '$lib/shared/script';
   import ScriptLines from './ScriptLines.svelte';
+  import SelectBox from './SelectBox.svelte';
 
   let { sentences, onactive }: { sentences: string[]; onactive?: (index: number) => void } =
     $props();
@@ -79,28 +80,63 @@
       </button>
       <label class="speed">
         <span class="sr">Velocidade da leitura</span>
-        <select class="select" bind:value={reader.speed}>
-          <option value={0.75}>0,75×</option>
-          <option value={1}>1×</option>
-          <option value={1.25}>1,25×</option>
-          <option value={1.5}>1,5×</option>
-        </select>
+        <SelectBox
+          label="Velocidade da leitura"
+          bind:value={reader.speed}
+          options={[
+            { value: 0.75, label: '0,75×' },
+            { value: 1, label: '1×' },
+            { value: 1.25, label: '1,25×' },
+            { value: 1.5, label: '1,5×' },
+          ]}
+        />
       </label>
     </div>
     <div class="scrub">
       <div class="bar" aria-hidden="true">
         <i style="transform:scaleX({Math.min(1, reader.t / (reader.total || 1))})"></i>
       </div>
-      <input
-        type="range"
-        min="0"
-        max={reader.total}
-        step="0.1"
-        value={reader.t}
+      <div
+        class="scrub-slider"
+        role="slider"
+        tabindex="0"
         aria-label="Posição da leitura"
+        aria-valuemin="0"
+        aria-valuemax={Math.round(reader.total)}
+        aria-valuenow={Math.round(reader.t)}
         aria-valuetext="{formatClock(reader.t)} de {formatClock(reader.total)}"
-        oninput={(e) => reader.seek(Number(e.currentTarget.value))}
-      />
+        onpointerdown={(e) => {
+          const el = e.currentTarget;
+          el.setPointerCapture(e.pointerId);
+          const seekAt = (x: number): void => {
+            const r = el.getBoundingClientRect();
+            reader.seek(Math.min(1, Math.max(0, (x - r.left) / r.width)) * reader.total);
+          };
+          seekAt(e.clientX);
+          const move = (ev: PointerEvent): void => seekAt(ev.clientX);
+          const up = (): void => {
+            el.removeEventListener('pointermove', move);
+            el.removeEventListener('pointerup', up);
+          };
+          el.addEventListener('pointermove', move);
+          el.addEventListener('pointerup', up);
+        }}
+        onkeydown={(e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            reader.seek(Math.min(reader.total, reader.t + 1));
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            reader.seek(Math.max(0, reader.t - 1));
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            reader.seek(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            reader.seek(reader.total);
+          }
+        }}
+      ></div>
     </div>
   </div>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
