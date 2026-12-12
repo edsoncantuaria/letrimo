@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ApiError, post } from '$lib/api';
+  import SelectBox from './SelectBox.svelte';
   import {
     BALANCE_DAYS,
     MAX_INSTALLMENTS,
@@ -74,10 +75,15 @@
   {#if mode === 'parcelas'}
     <div class="field">
       <label for="parc">Parcelas no cartão</label>
-      <select class="select" id="parc" bind:value={installments}>
-        {#each parts as n (n)}<option value={n}>{n}x de {brl(installmentCents(total, n))}</option
-          >{/each}
-      </select>
+      <SelectBox
+        id="parc"
+        label="Parcelas no cartão"
+        bind:value={installments}
+        options={parts.map((n) => ({
+          value: n,
+          label: `${n}x de ${brl(installmentCents(total, n))}`,
+        }))}
+      />
     </div>
   {/if}
   <div class="sumry" aria-live="polite">

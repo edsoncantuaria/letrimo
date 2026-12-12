@@ -31,7 +31,8 @@
       <span class="sr">Buscar</span>
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
       <input
-        type="search"
+        type="text"
+        inputmode="search"
         bind:value={search.q}
         placeholder={search.placeholder}
         autocomplete="off"

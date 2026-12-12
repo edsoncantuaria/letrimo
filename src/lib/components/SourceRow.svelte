@@ -22,6 +22,7 @@
 </script>
 
 <li class="row src-row">
+  <span class="src-avatar" aria-hidden="true">{source.nome.trim().slice(0, 1).toUpperCase()}</span>
   <div class="row-main">
     <div class="row-title">{source.nome}</div>
     <div class="src-url">{source.url}</div>

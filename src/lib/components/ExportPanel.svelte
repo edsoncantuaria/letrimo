@@ -1,5 +1,6 @@
 <script lang="ts">
   import { plural } from '$lib/format';
+  import SelectBox from './SelectBox.svelte';
 
   let {
     total,
@@ -19,13 +20,19 @@
   <div class="exp-row">
     <div class="field">
       <label for="escopo">O que exportar</label>
-      <select class="select" id="escopo" bind:value={scope}>
-        <option value="todos">Todos os roteiros ({counts.todos})</option>
-        <option value="aba"
-          >Só a aba {tab === 'fila' ? 'Para enviar' : 'Histórico'} ({counts.aba})</option
-        >
-        <option value="item">Só o item selecionado ({counts.item})</option>
-      </select>
+      <SelectBox
+        id="escopo"
+        label="O que exportar"
+        bind:value={scope}
+        options={[
+          { value: 'todos', label: `Todos os roteiros (${counts.todos})` },
+          {
+            value: 'aba',
+            label: `Só a aba ${tab === 'fila' ? 'Para enviar' : 'Histórico'} (${counts.aba})`,
+          },
+          { value: 'item', label: `Só o item selecionado (${counts.item})` },
+        ]}
+      />
     </div>
     {#each [['csv', 'Baixar CSV'], ['md', 'Baixar Markdown']] as const as [format, label] (format)}
       {#if count}

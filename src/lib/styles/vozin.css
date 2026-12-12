@@ -147,7 +147,7 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  min-height: 48px;
+  min-height: 44px;
   padding: 0 var(--s5);
   border: 0;
   border-radius: var(--r);
@@ -643,7 +643,7 @@ h3 {
 .select,
 .textarea {
   width: 100%;
-  min-height: 48px;
+  min-height: 44px;
   padding: 0 var(--s3);
   background: var(--bg);
   border: 1px solid var(--line);
@@ -1091,5 +1091,181 @@ dialog.modal::backdrop {
   body {
     background: #fff;
     color: #000;
+  }
+}
+
+/* Controles próprios: seletor, calendário, monograma (sem UI nativa) */
+.pop-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.pop-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  text-align: left;
+  cursor: pointer;
+}
+.pop-placeholder {
+  color: var(--muted);
+}
+.sel-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 80;
+  max-height: 280px;
+  overflow: auto;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  display: grid;
+  gap: 2px;
+}
+.sel-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.sel-opt.active {
+  background: var(--elev);
+}
+.sel-opt[aria-selected='true'] {
+  font-weight: 700;
+  color: var(--accent);
+}
+.cal-pop {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: 80;
+  width: 288px;
+  max-width: calc(100vw - 32px);
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  display: grid;
+  gap: 8px;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  font-size: var(--fs-sm);
+  text-transform: capitalize;
+}
+.cal-nav {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 18px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.cal-dow {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 2px 0;
+}
+.cal-day {
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.cal-day:hover {
+  background: var(--elev);
+}
+.cal-day.today {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.cal-day.sel {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.cal-time {
+  display: flex;
+  align-items: end;
+  gap: var(--s2);
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.cal-time label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.cal-time .input {
+  width: 64px;
+  text-align: center;
+}
+.src-avatar {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--elev);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-weight: 700;
+}
+.scrub-slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+.scrub-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r);
+}
+
+/* Densidade profissional no desktop; alvo de toque de 44px preservado no mobile */
+@media (min-width: 769px) {
+  .btn,
+  .input,
+  .select,
+  .textarea {
+    min-height: 40px;
   }
 }
