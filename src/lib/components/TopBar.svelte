@@ -41,7 +41,7 @@
   {/if}
   <Menu
     icon="user"
-    label="Minha conta, {name}"
+    label="Conta, {name}"
     items={[
       { label: 'Plano e cobrança', href: '/planos' },
       { sep: true, label: '' },

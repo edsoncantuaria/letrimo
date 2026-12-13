@@ -38,7 +38,7 @@ test('cadastro → fonte → roteiro → aprovação → Telegram → histórico
   expect((await stub.state()).messages.length).toBeGreaterThan(0);
 
   // Planos: metade agora, resto depois, via checkout hospedado do dublê.
-  await page.getByRole('button', { name: /Minha conta/ }).click();
+  await page.getByRole('button', { name: /Conta,/ }).click();
   await page.getByRole('menuitem', { name: 'Plano e cobrança' }).click();
   await page.getByLabel(/Metade agora/).check();
   await page.getByRole('button', { name: /^Pagar R\$/ }).click();

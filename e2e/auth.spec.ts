@@ -20,7 +20,7 @@ test.describe('cadastro, entrada e recuperação de senha', () => {
 
   test('cria conta, sai, entra de novo e rejeita senha errada', async ({ page }) => {
     const email = await register(page, 'ciclo');
-    await page.getByRole('button', { name: /Minha conta/ }).click();
+    await page.getByRole('button', { name: /Conta,/ }).click();
     await page.getByRole('menuitem', { name: /Sair/ }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto('/entrar');

@@ -73,7 +73,7 @@
       bind:value={senha}
       error={errors.senha}
     />
-    <div class="row-links"><span></span><a href="/recuperar">Esqueci a senha</a></div>
+    <div class="row-links"><span></span><a href="/recuperar">Recuperar senha</a></div>
     <button class="btn btn-primary" type="submit" class:is-loading={busy}
       ><span class="btn-label">Entrar</span></button
     >
