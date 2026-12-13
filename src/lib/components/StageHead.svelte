@@ -1,6 +1,7 @@
 <script lang="ts">
   import { shortName, whenLabel } from '$lib/format';
   import type { StoryDto } from '$server/services/stories';
+  import Info from './Info.svelte';
   import Pill from './Pill.svelte';
 
   let {
@@ -16,6 +17,12 @@
     onback: () => void;
     onstep: (delta: number) => void;
   } = $props();
+
+  const noGaps = $derived(
+    Boolean(story.roteiro) &&
+      (story.status === 'revisao' || story.status === 'rascunho') &&
+      (story.roteiro?.lacunas?.length ?? 0) === 0,
+  );
 </script>
 
 <nav class="stage-nav" aria-label="Fila de notícias">
@@ -46,7 +53,18 @@
 </nav>
 <div class="stage-head">
   <div>
-    <h2>{story.titulo}</h2>
+    <div class="stage-title-row">
+      <h2>{story.titulo}</h2>
+      {#if noGaps}
+        <span class="gap-ok-badge">
+          <span class="pill pill-ok">Sem lacunas</span>
+          <Info id="i-sem-lacunas" label="Conferência sem lacunas"
+            >Sem lacunas sinalizadas no roteiro. Confira as frases com o texto original antes de
+            aprovar.</Info
+          >
+        </span>
+      {/if}
+    </div>
     <div class="meta">
       <Pill status={story.status} /><span>{shortName(story.fonteNome)}</span><span
         >{whenLabel(story.hora)}</span

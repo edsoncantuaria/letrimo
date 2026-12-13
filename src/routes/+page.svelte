@@ -61,11 +61,11 @@
 </header>
 <main id="main" class="wrap">
   <section class="hero" aria-labelledby="h1">
-    <div>
+    <div class="hero-head">
       <h1 id="h1">Cada notícia, em 30 segundos de roteiro.</h1>
       <p class="lede">
-        O Vozin lê os feeds RSS que você escolhe, escreve o roteiro de cada notícia citando a fonte
-        e espera a sua aprovação. Só então publica no Telegram.
+        O Vozin lê feeds RSS públicos, escreve o roteiro de cada notícia citando a fonte e aguarda
+        aprovação antes de publicar no Telegram.
       </p>
       <div class="cta">
         <a class="btn btn-primary" href="/criar-conta">Criar conta</a><a
@@ -75,37 +75,17 @@
       </div>
       <p class="note">7 dias de teste, sem cartão.</p>
     </div>
-    <div class="frame">
+    <div class="tp-stage" id="como">
       <FramePrompter sentences={EXAMPLE} />
-      <div class="src">Fonte citada: Gazeta do Vale (exemplo fictício)</div>
+      <div class="tp-foot">
+        <span class="src">Fonte citada: Gazeta do Vale (exemplo fictício)</span>
+        <ol class="tp-cue" aria-label="Etapas do fluxo">
+          <li><span>01</span> Feeds RSS</li>
+          <li><span>02</span> Revisão com lacunas</li>
+          <li><span>03</span> Telegram, CSV ou Markdown</li>
+        </ol>
+      </div>
     </div>
-  </section>
-
-  <section class="sec" id="como" aria-labelledby="h-como">
-    <h2 id="h-como" use:reveal>Três passos, nenhum às cegas.</h2>
-    <ol class="steps">
-      <li use:reveal>
-        <h3>Escolha as fontes</h3>
-        <p>
-          Cole o endereço do feed RSS dos sites que você confia. O Vozin avisa quando uma fonte sai
-          do ar.
-        </p>
-      </li>
-      <li use:reveal>
-        <h3>Revise o roteiro</h3>
-        <p>
-          Cada notícia vira cinco frases com tempo marcado. O que a matéria não informa aparece como
-          “não informado”, sem chute.
-        </p>
-      </li>
-      <li use:reveal>
-        <h3>Publique ou exporte</h3>
-        <p>
-          Aprovou, vai para o seu canal do Telegram, agora ou na hora que você marcar. Ou baixe tudo
-          em CSV ou Markdown.
-        </p>
-      </li>
-    </ol>
   </section>
 
   <section class="sec review" aria-labelledby="h-rev">

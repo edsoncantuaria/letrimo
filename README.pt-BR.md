@@ -96,7 +96,7 @@ Os mesmos comandos rodam no [CI](.github/workflows/ci.yml) a partir de um clone 
 ```bash
 npm run check        # svelte-check + eslint + prettier --check
 npm run test         # 70 testes Vitest (unitários e integração em D1/Miniflare)
-npm run test:e2e     # 16 testes Playwright (fluxos, 390/768/1366/1440 e WCAG AA)
+npm run test:e2e     # 17 testes Playwright (fluxos, 390/768/1366/1440 e WCAG AA)
 npm run screenshots  # Capturas determinísticas em capturas/<tela>-<largura>.png
 npm run build        # Build de produção para Cloudflare Workers
 ```

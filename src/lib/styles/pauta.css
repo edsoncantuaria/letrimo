@@ -15,6 +15,46 @@
 .toolbar h2 {
   font-size: var(--fs-md);
 }
+.toolbar-head {
+  display: grid;
+  gap: 2px;
+}
+.discrete-meta {
+  font-size: var(--fs-sm);
+}
+.tone-field {
+  margin: var(--s2) 0 0;
+}
+.quota-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-top: var(--s4);
+  padding: var(--s2) var(--s3);
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  text-decoration: none;
+  font-size: var(--fs-sm);
+}
+.quota-badge:hover {
+  background: var(--elev);
+}
+.quota-badge.at-limit {
+  border-color: var(--bad);
+}
+.quota-badge .qb-go {
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.drawer-note {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--s4);
+}
 .src-row {
   align-items: flex-start;
   padding: var(--s3) var(--s4);
