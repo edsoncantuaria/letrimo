@@ -17,8 +17,8 @@
     published
       ? [{ label: 'Copiar roteiro', onselect: on.copy }]
       : [
-          { label: 'Editar frases', onselect: on.edit, class: 'only-m' },
-          { label: 'Gerar de novo', onselect: on.regenerate, class: 'only-m' },
+          { label: 'Editar frases', onselect: on.edit },
+          { label: 'Gerar de novo', onselect: on.regenerate },
           { label: 'Copiar roteiro', onselect: on.copy },
           { sep: true, label: '' },
           { label: 'Descartar roteiro', onselect: on.discard, danger: true },
@@ -42,9 +42,5 @@
   {:else if published}
     <a class="btn" href="/saida">Ver na Saída</a>
   {/if}
-  {#if !published}
-    <button class="btn hide-m" type="button" onclick={on.edit}>Editar frases</button>
-    <button class="btn hide-m" type="button" onclick={on.regenerate}>Gerar de novo</button>
-  {/if}
-  <Menu items={menu} label="Mais ações do roteiro" up />
+  <Menu items={menu} label="Mais ações do roteiro" />
 </div>

@@ -11,21 +11,14 @@
   const reviewing = $derived(story.status === 'revisao' || story.status === 'rascunho');
 </script>
 
-{#if reviewing}
-  {#if gaps.length}
-    <button type="button" class="review-note has-gap" onclick={ongap}>
-      <span class="rn-t"
-        ><strong class="gap">{plural(gaps.length, 'lacuna', 'lacunas')}</strong>
-        <span class="rn-d">{gaps.join('; ')}</span></span
-      >
-      <span class="rn-go">Ver no roteiro</span>
-    </button>
-  {:else}
-    <div class="review-note">
-      <span class="rn-t"><strong>Sem lacunas.</strong> Confira as frases com o texto original.</span
-      >
-    </div>
-  {/if}
+{#if reviewing && gaps.length}
+  <button type="button" class="review-note has-gap" onclick={ongap}>
+    <span class="rn-t"
+      ><strong class="gap">{plural(gaps.length, 'lacuna', 'lacunas')}</strong>
+      <span class="rn-d">{gaps.join('; ')}</span></span
+    >
+    <span class="rn-go">Ver no roteiro</span>
+  </button>
 {/if}
 <div class="swap seg" role="tablist" aria-label="Conferir o roteiro">
   <button
