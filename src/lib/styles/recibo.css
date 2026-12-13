@@ -51,7 +51,7 @@
 }
 .rc-tot .big {
   font-size: var(--fs-lg);
-  font-weight: 700;
+  font-weight: 600;
 }
 .rc-act {
   display: flex;

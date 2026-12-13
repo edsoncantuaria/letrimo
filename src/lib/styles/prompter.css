@@ -108,7 +108,7 @@
 }
 .clock .time {
   font-size: var(--fs-lg);
-  font-weight: 700;
+  font-weight: 600;
   min-width: 7.5ch;
 }
 .clock .time span {
