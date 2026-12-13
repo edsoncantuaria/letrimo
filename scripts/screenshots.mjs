@@ -83,6 +83,7 @@ async function seedDemoFlow(page) {
 
   // Pagamento de plano (metade agora) para capturar a tela de recibo
   await page.goto(`${APP_URL}/planos`);
+  await page.getByLabel(/Redação/).check();
   await page.getByLabel(/Metade agora/).check();
   await page.getByRole('button', { name: /^Pagar R\$/ }).click();
   await page.getByRole('button', { name: 'Pagar', exact: true }).click();

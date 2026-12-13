@@ -88,7 +88,7 @@ The same commands run in [CI](.github/workflows/ci.yml) on a clean clone with ze
 ```bash
 npm run check        # svelte-check + eslint + prettier --check
 npm run test         # 70 Vitest unit & integration tests (Miniflare D1)
-npm run test:e2e     # 16 Playwright E2E, responsive (390/768/1366/1440) & WCAG AA tests
+npm run test:e2e     # 17 Playwright E2E, responsive (390/768/1366/1440) & WCAG AA tests
 npm run screenshots  # Deterministic screenshots in capturas/<screen>-<width>.png
 npm run build        # Production Cloudflare Worker bundle
 ```

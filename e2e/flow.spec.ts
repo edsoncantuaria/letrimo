@@ -10,6 +10,17 @@ test('cadastro → fonte → roteiro → aprovação → Telegram → histórico
   // Pauta: fonte com coleta real contra o feed de teste.
   await addSource(page, 'Gazeta do Vale — Cidades');
   await expect(page.getByText('3 notícias', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 fonte cadastrada', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /fontes no plano/i })).toHaveCount(0);
+
+  // Drawer "Como o roteiro é escrito" sob demanda a partir do ⓘ.
+  await page.getByRole('button', { name: 'Como o roteiro é escrito' }).click();
+  const rulesDialog = page.getByRole('dialog');
+  await expect(
+    rulesDialog.getByRole('heading', { name: 'Como o roteiro é escrito' }),
+  ).toBeVisible();
+  await rulesDialog.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await expect(rulesDialog).toBeHidden();
 
   // Cabine: gerar, revisar e aprovar com lacuna pendente (pede confirmação).
   await page.getByRole('link', { name: 'Cabine', exact: true }).click();
@@ -19,6 +30,12 @@ test('cadastro → fonte → roteiro → aprovação → Telegram → histórico
     .click();
   await page.getByRole('button', { name: 'Gerar roteiro' }).click();
   await expect(page.getByRole('button', { name: 'Enviar para revisão' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar frases', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Gerar de novo', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mais ações do roteiro' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Editar frases' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Gerar de novo' })).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Enviar para revisão' }).click();
   await page.getByRole('button', { name: 'Aprovar roteiro' }).click();
   const dialog = page.getByRole('alertdialog');
@@ -37,9 +54,12 @@ test('cadastro → fonte → roteiro → aprovação → Telegram → histórico
   await expect(page.getByText(/ciclovia/i).first()).toBeVisible();
   expect((await stub.state()).messages.length).toBeGreaterThan(0);
 
-  // Planos: metade agora, resto depois, via checkout hospedado do dublê.
+  // Planos: checkout colapsado até escolher plano; metade agora, resto depois.
   await page.getByRole('button', { name: /Conta,/ }).click();
   await page.getByRole('menuitem', { name: 'Plano e cobrança' }).click();
+  await expect(page.getByRole('heading', { name: 'Como pagar' })).toHaveCount(0);
+  await page.getByLabel(/Redação/).check();
+  await expect(page.getByRole('heading', { name: 'Como pagar' })).toBeVisible();
   await page.getByLabel(/Metade agora/).check();
   await page.getByRole('button', { name: /^Pagar R\$/ }).click();
   await page.getByRole('button', { name: 'Pagar', exact: true }).click();
@@ -65,4 +85,42 @@ test('uma conta não enxerga as notícias de outra', async ({ page, browser }) =
   await guest.goto('/cabine');
   await expect(guest.getByText(/ciclovia/i)).toHaveCount(0);
   await other.close();
+});
+
+test('clean UX: badge de cota perto do limite, sem lacunas junto ao título e checkout em drawer no mobile', async ({
+  page,
+}) => {
+  await register(page, 'cleanux');
+  await addSource(page, 'Gazeta — Cidades');
+  await expect(page.getByRole('link', { name: /fontes no plano/i })).toHaveCount(0);
+
+  // Adiciona segunda fonte (2 de 3 no teste → perto do limite, badge clicável aparece).
+  await addSource(page, 'Portal — Tech', 'tecnologia');
+  const quotaBadge = page.getByRole('link', { name: /2 de 3 fontes no plano/i });
+  await expect(quotaBadge).toBeVisible();
+
+  // Cabine: notícia sem lacunas exibe badge "Sem lacunas" + ⓘ junto ao título (sem faixa permanente),
+  // e "Editar frases" abre pelo menu "…".
+  await page.goto('/cabine');
+  await page.getByRole('button', { name: /metrô/i }).first().click();
+  await page.getByRole('button', { name: 'Gerar roteiro' }).click();
+  await expect(page.locator('.stage-head').getByText('Sem lacunas', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Conferência sem lacunas' })).toBeVisible();
+  await expect(page.locator('.review-note')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mais ações do roteiro' }).click();
+  await page.getByRole('menuitem', { name: 'Editar frases' }).click();
+  await expect(page.getByRole('button', { name: 'Salvar edição' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+
+  // Mobile: Planos abre checkout em drawer/dialog ao selecionar plano.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/planos');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByLabel(/Redação/).check();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('heading', { name: 'Como pagar' })).toBeVisible();
+  await drawer.getByRole('button', { name: 'Fechar pagamento' }).click();
+  await expect(drawer).toBeHidden();
+  await expect(page.getByRole('button', { name: /Continuar pagamento/ })).toBeVisible();
 });
