@@ -9,6 +9,7 @@
   import StageActions, { type StageHandlers } from './StageActions.svelte';
   import StageHead from './StageHead.svelte';
   import StoryDetails from './StoryDetails.svelte';
+  import Dialog from './Dialog.svelte';
 
   interface Props {
     story: StoryDto;
@@ -30,6 +31,7 @@
   let prompter: ReturnType<typeof Prompter> | undefined = $state();
   let shown = $state<'roteiro' | 'original'>('roteiro');
   let activeSentence = $state(-1);
+  let detailsOpen = $state(false);
   const sentences = $derived(story.roteiro?.frases ?? []);
   const original = $derived(splitOriginal(story.original ?? ''));
   const highlight = $derived(
@@ -62,11 +64,23 @@
 {:else if story.roteiro}
   <ReviewNote {story} ongap={showGap} bind:shown />
   <StageActions {story} {busy} {on} />
-  <div class="work" data-mostra={shown}>
-    <Prompter bind:this={prompter} {sentences} onactive={(i) => (activeSentence = i)} />
-    <OriginalText text={story.original ?? ''} link={story.link} {highlight} />
+  <div class="work work-single" data-mostra={shown}>
+    {#if shown === 'roteiro'}
+      <Prompter bind:this={prompter} {sentences} onactive={(i) => (activeSentence = i)} />
+    {:else}
+      <OriginalText text={story.original ?? ''} link={story.link} {highlight} />
+    {/if}
   </div>
-  <StoryDetails {story} />
+  <div class="detail-bar">
+    <button class="btn btn-sm" type="button" onclick={() => (detailsOpen = true)}
+      >Detalhes e hashtags</button
+    >
+  </div>
+  <Dialog bind:open={detailsOpen} titleId="story-details-title">
+    <h2 id="story-details-title">Detalhes do roteiro</h2>
+    <StoryDetails {story} />
+    <button class="btn" type="button" onclick={() => (detailsOpen = false)}>Fechar</button>
+  </Dialog>
 {:else}
   <div class="work" data-mostra="roteiro">
     <div class="work-l">
@@ -85,6 +99,12 @@
         </div>
       </div>
     </div>
-    <OriginalText text={story.original ?? ''} link={story.link} />
+    {#if shown === 'original'}
+      <OriginalText text={story.original ?? ''} link={story.link} />
+    {:else}
+      <button class="btn btn-sm" type="button" onclick={() => (shown = 'original')}
+        >Ver texto original</button
+      >
+    {/if}
   </div>
 {/if}
