@@ -1,4 +1,4 @@
-/* Landing — composição própria: coluna de texto à esquerda, moldura 9:16 à direita */
+/* Landing — composição própria: teleprompter central como peça única */
 .l-top {
   position: sticky;
   top: 0;
@@ -29,84 +29,119 @@
   color: var(--text);
 }
 .wrap {
-  max-width: 1200px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 0 var(--s5);
 }
 .hero {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: var(--s8);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: var(--s7) 0 var(--s8);
-  min-height: calc(100vh - 64px);
+  gap: var(--s6);
+  padding: var(--s7) 0 var(--s7);
+}
+.hero-head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  max-width: 660px;
 }
 .hero h1 {
   font-size: var(--fs-3xl);
-  line-height: 1.04;
+  line-height: 1.08;
   letter-spacing: -0.025em;
-  max-width: 13ch;
+  max-width: 18ch;
 }
 .hero .lede {
   font-size: var(--fs-md);
   color: var(--muted);
-  max-width: 46ch;
-  margin: var(--s5) 0 var(--s6);
+  max-width: 52ch;
+  margin: var(--s4) 0 var(--s5);
 }
 .hero .cta {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--s3);
   align-items: center;
 }
 .hero .note {
   color: var(--muted);
   font-size: var(--fs-sm);
-  margin-top: var(--s4);
+  margin-top: var(--s3);
 }
-.frame {
-  justify-self: center;
-  width: min(100%, 340px);
-  aspect-ratio: 9/16;
+.tp-stage {
+  width: min(100%, 780px);
   background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--r);
-  padding: var(--s4);
+  padding: var(--s5);
   display: flex;
   flex-direction: column;
   gap: var(--s3);
 }
-.frame .bar-t {
+.tp-stage .bar-t {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: var(--fs-sm);
   color: var(--muted);
 }
-.frame .bar-t .time {
+.tp-stage .bar-t .time {
   font-weight: 600;
   color: var(--text);
 }
-.frame .prompter {
+.tp-stage .prompter {
   margin: 0;
-  flex: 1;
-  height: auto;
+  height: 310px;
+  -webkit-mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 40px), transparent);
 }
-.frame .roll {
-  padding: var(--s7) var(--s2) var(--s7) 0;
+.tp-stage .roll {
+  padding: var(--s4) var(--s4) var(--s5);
 }
-.frame .line {
-  grid-template-columns: 40px 1fr;
-  font-size: 1.2rem;
-  gap: var(--s2);
-  padding-left: var(--s3);
+.tp-stage .line {
+  grid-template-columns: 48px 1fr;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  gap: var(--s3);
+  padding: var(--s2) 0 var(--s2) var(--s4);
 }
-.frame .src {
+.tp-stage .prompter:not(.tocando) .line:first-child::before {
+  opacity: 1;
+}
+.tp-stage .bar {
+  margin: 0;
+  flex: none;
+}
+.tp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--border);
   font-size: var(--fs-sm);
   color: var(--muted);
 }
-.frame .bar {
+.tp-cue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  list-style: none;
+  padding: 0;
   margin: 0;
-  flex: none;
+}
+.tp-cue li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tp-cue span {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .sec {
   padding: var(--s8) 0;
@@ -276,12 +311,9 @@
 }
 @media (max-width: 900px) {
   .hero {
-    grid-template-columns: 1fr;
-    gap: var(--s6);
-    min-height: 0;
-    padding: var(--s5) 0 var(--s7);
+    gap: var(--s5);
+    padding: var(--s5) 0 var(--s6);
   }
-  .steps,
   .plans,
   .review {
     grid-template-columns: 1fr;
@@ -289,8 +321,19 @@
   .review {
     gap: var(--s5);
   }
-  .frame {
-    width: min(100%, 300px);
+  .tp-stage {
+    padding: var(--s4);
+  }
+  .tp-stage .prompter {
+    height: 300px;
+  }
+  .tp-stage .roll {
+    padding: var(--s3) var(--s2) var(--s4);
+  }
+  .tp-stage .line {
+    grid-template-columns: 40px 1fr;
+    font-size: 0.9375rem;
+    padding-left: var(--s3);
   }
   .l-top {
     padding: 0 var(--s3);
