@@ -83,7 +83,7 @@
   color: var(--muted);
 }
 .frame .bar-t .time {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 .frame .prompter {
@@ -195,7 +195,7 @@
 }
 .plan .p {
   font-size: var(--fs-2xl);
-  font-weight: 700;
+  font-weight: 600;
 }
 .plan .p small {
   font-size: var(--fs-base);
