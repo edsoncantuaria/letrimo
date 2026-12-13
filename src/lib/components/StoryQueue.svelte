@@ -57,22 +57,25 @@
         : `${visible.length} de ${stories.length}`} notícias</span
     >
   </div>
+  <div class="q-chips" role="group" aria-label="Filtrar por status">
+    <button
+      type="button"
+      class="q-chip"
+      class:active={filter === 'todos'}
+      aria-pressed={filter === 'todos'}
+      onclick={() => (filter = 'todos')}>Todos ({stories.length})</button
+    >
+    {#each STATUS_RANK.filter((s) => count(s) > 0) as status (status)}
+      <button
+        type="button"
+        class="q-chip"
+        class:active={filter === status}
+        aria-pressed={filter === status}
+        onclick={() => (filter = status)}>{STATUS_NAMES[status]} ({count(status)})</button
+      >
+    {/each}
+  </div>
   <div class="q-tools">
-    <div class="field">
-      <label for="f-st">Status</label>
-      <SelectBox
-        id="f-st"
-        label="Status"
-        bind:value={filter}
-        options={[
-          { value: 'todos', label: `Todos (${stories.length})` },
-          ...STATUS_RANK.map((status) => ({
-            value: status,
-            label: `${STATUS_NAMES[status]} (${count(status)})`,
-          })),
-        ]}
-      />
-    </div>
     <div class="field">
       <label for="f-ord">Ordenar por</label>
       <SelectBox
