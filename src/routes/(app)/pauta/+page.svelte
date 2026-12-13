@@ -9,7 +9,7 @@
   import Skeleton from '$lib/components/Skeleton.svelte';
   import SourceDialog from '$lib/components/SourceDialog.svelte';
   import SourceRow from '$lib/components/SourceRow.svelte';
-  import { shortName } from '$lib/format';
+  import { plural, shortName } from '$lib/format';
   import { confirmar, matchesSearch, search, toast } from '$lib/ui.svelte';
   import type { SourceDto } from '$server/services/sources';
   import '$lib/styles/pauta.css';
@@ -116,7 +116,16 @@
   <div class="two">
     <section class="panel" aria-labelledby="f-h">
       <div class="toolbar">
-        <h2 id="f-h">Fontes RSS <span class="muted num">{sources.length}</span></h2>
+        <div class="toolbar-head">
+          <h2 id="f-h">Fontes RSS</h2>
+          {#if status === 'ready'}
+            <p class="muted num discrete-meta">
+              {sources.length
+                ? plural(sources.length, 'fonte cadastrada', 'fontes cadastradas')
+                : 'Nenhuma fonte cadastrada'}
+            </p>
+          {/if}
+        </div>
         <button class="btn btn-primary btn-sm" type="button" onclick={() => (adding = true)}
           >Adicionar fonte</button
         >
@@ -126,7 +135,7 @@
       {:else if status === 'error'}
         <div style="margin:var(--s4)">
           <ErrorNotice
-            title="Não consegui listar as fontes."
+            title="Não foi possível listar as fontes."
             text="Verifique a conexão e tente de novo."
             retry={load}
           />

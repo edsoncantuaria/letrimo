@@ -3,12 +3,14 @@
     open = $bindable(false),
     titleId,
     role = 'dialog',
+    drawer = false,
     onclose,
     children,
   }: {
     open: boolean;
     titleId: string;
     role?: 'dialog' | 'alertdialog';
+    drawer?: boolean;
     onclose?: () => void;
     children: import('svelte').Snippet;
   } = $props();
@@ -23,6 +25,7 @@
 
 <dialog
   class="modal"
+  class:drawer
   bind:this={dialog}
   {role}
   aria-labelledby={titleId}
