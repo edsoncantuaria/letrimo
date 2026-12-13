@@ -14,18 +14,21 @@
   ];
   const FAQ = [
     [
-      'O Vozin publica sem eu ver?',
+      'O Vozin publica sem revisão?',
       'Não. Todo roteiro passa pela sua revisão e só vai ao ar depois de aprovado.',
     ],
     [
-      'Que fontes posso usar?',
+      'Quais fontes são aceitas?',
       'Qualquer feed RSS ou Atom público. Você escolhe e o Vozin cita o nome da fonte em cada roteiro.',
     ],
     [
       'E se a matéria não trouxer um dado?',
       'O roteiro marca “não informado” naquele ponto e destaca a lacuna na revisão.',
     ],
-    ['Onde publico?', 'No Telegram, em um canal seu. Também dá para exportar em CSV ou Markdown.'],
+    [
+      'Onde é publicado?',
+      'No Telegram, em um canal seu. Também dá para exportar em CSV ou Markdown.',
+    ],
     [
       'O Vozin gera vídeo?',
       'Não. Ele entrega o roteiro de 30 segundos, com a fonte, para você gravar ou narrar. Não baixa nem republica vídeo de terceiros.',
@@ -113,7 +116,7 @@
         aprovação, e você pode editar frase por frase, conferindo cada uma com o texto original do
         feed.
       </p>
-      <a class="btn" href="/criar-conta">Testar com as minhas fontes</a>
+      <a class="btn" href="/criar-conta">Testar com fontes próprias</a>
     </div>
     <div class="mini" use:reveal>
       <div class="src-l">Gazeta do Vale · exemplo</div>
