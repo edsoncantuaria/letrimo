@@ -162,7 +162,7 @@
         {:else if loading === 'error'}
           <div style="margin:var(--s4)">
             <ErrorNotice
-              title="Não consegui carregar a saída."
+              title="Não foi possível carregar a saída."
               text="Nada foi enviado. Confira a conexão e tente de novo."
               retry={load}
             />

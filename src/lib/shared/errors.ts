@@ -15,16 +15,16 @@ export const ERROR_MESSAGES: Record<string, string> = {
   fonte_duplicada: 'Essa fonte já está cadastrada.',
   ia_nao_configurada: 'A IA não está configurada neste ambiente.',
   ia_indisponivel:
-    'Não consegui gerar o roteiro agora. Nada foi alterado; tente de novo em instantes.',
+    'Não foi possível gerar o roteiro agora. Nada foi alterado; tente de novo em instantes.',
   sem_canal: 'Conecte um canal do Telegram antes de enviar.',
   horario_passado: 'Escolha um horário no futuro.',
   telegram_nao_configurado: 'O bot do Telegram não está configurado neste ambiente.',
   canal_invalido: 'Não encontrei esse canal no Telegram.',
   sem_permissao: 'O bot do Vozin precisa ser administrador do canal, com permissão de publicar.',
-  telegram_indisponivel: 'Não consegui falar com o Telegram. Nada foi enviado.',
+  telegram_indisponivel: 'Não foi possível falar com o Telegram. Nada foi enviado.',
   canal_em_uso: 'Esse canal já está conectado a outra conta.',
   pagamento_nao_configurado: 'O pagamento não está configurado neste ambiente.',
-  pagamento_indisponivel: 'Não consegui falar com o provedor de pagamento. Nada foi cobrado.',
+  pagamento_indisponivel: 'Não foi possível falar com o provedor de pagamento. Nada foi cobrado.',
   sem_saldo: 'Esse recibo não tem saldo a pagar.',
 };
 

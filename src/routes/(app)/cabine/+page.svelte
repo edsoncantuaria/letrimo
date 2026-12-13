@@ -168,7 +168,7 @@
       await navigator.clipboard.writeText(text);
       toast('Roteiro copiado.');
     } catch {
-      toast('Não consegui copiar. Selecione o texto e copie manualmente.');
+      toast('Não foi possível copiar. Selecione o texto e copie manualmente.');
     }
   }
 
@@ -220,7 +220,7 @@
     <div class="panel" style="padding:var(--s5)"><Skeleton rows={6} /></div>
   {:else if loading === 'error'}
     <ErrorNotice
-      title="Não consegui carregar a fila."
+      title="Não foi possível carregar a fila."
       text="A conexão caiu antes de a coleta terminar. Nada foi perdido."
       retry={load}
     />

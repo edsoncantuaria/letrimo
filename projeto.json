@@ -1,0 +1,24 @@
+{
+  "nome": "Vozin",
+  "slug": "vozin",
+  "descricao": "Lê feeds RSS escolhidos, escreve roteiros de 30 segundos citando a fonte e marcando lacunas, leva à revisão humana em teleprompter e publica no Telegram.",
+  "paleta": [
+    "#F7F8FA app-fundo",
+    "#FFFFFF superficie",
+    "#EEF0F3 superficie-elevada",
+    "#E3E6EA borda",
+    "#1A1D21 tinta",
+    "#4B5563 tinta-secundaria",
+    "#1F2328 acao-primaria",
+    "#0B5F57 acento-turquesa-fino",
+    "#146C2E aprovado",
+    "#8A5A00 aguardando-revisao",
+    "#B42318 falha"
+  ],
+  "fontes": ["Inter"],
+  "forma": "teleprompter com linha de leitura acendendo frase a frase, barra lateral de leitura de 2px em turquesa e raio 6",
+  "navegacao": "barra lateral limpa no desktop (Cabine, Pauta, Saída) com busca e menu de conta, barra inferior no celular",
+  "anti_padrao": ["hero em 2 colunas", "grade de cards iguais", "trio clonado"],
+  "campo": "neutro #F7F8FA/branco com acento turquesa #0B5F57 contido em filete, foco e linha de leitura (decisão claro vs estúdio escuro pendente)",
+  "layout": "Forma: teleprompter com linha de leitura acendendo frase a frase, barra lateral de leitura de 2px em turquesa e raio 6; Navegação: barra lateral limpa no desktop (Cabine, Pauta, Saída) com busca e menu de conta, barra inferior no celular; Anti-padrão: hero em 2 colunas, grade de cards iguais, trio clonado; Campo: neutro #F7F8FA/branco com acento turquesa #0B5F57 contido em filete, foco e linha de leitura; lê feeds RSS/Atom públicos, escreve roteiros de 30 segundos citando a fonte com marcação de lacunas, revisão humana obrigatória e publicação no Telegram em SvelteKit + Hono + D1; animação-assinatura: roteiro rola e a linha de leitura acende frase a frase, reduced-motion mostra estático"
+}
