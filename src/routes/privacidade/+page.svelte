@@ -3,12 +3,12 @@
 </script>
 
 <LegalPage title="Política de privacidade" updated="11 de dezembro de 2026">
-  <h2>O que guardamos</h2>
+  <h2>Dados guardados</h2>
   <p>
     Nome, e-mail e senha (guardada apenas como hash), as fontes RSS que você cadastra, as notícias
     coletadas, os roteiros e o histórico de publicações, além dos recibos dos seus pagamentos.
   </p>
-  <h2>Com quem compartilhamos</h2>
+  <h2>Compartilhamento</h2>
   <p>
     O título e o texto de cada notícia são enviados ao provedor de inteligência artificial
     configurado (OpenRouter) para escrever o roteiro. O texto aprovado é enviado ao Telegram quando
@@ -23,7 +23,7 @@
   </p>
   <h2>Cookies</h2>
   <p>
-    Usamos apenas um cookie de sessão, necessário para manter você conectado. Não usamos cookies de
+    É usado apenas um cookie de sessão, necessário para manter você conectado. Sem cookies de
     publicidade nem rastreadores de terceiros.
   </p>
 </LegalPage>

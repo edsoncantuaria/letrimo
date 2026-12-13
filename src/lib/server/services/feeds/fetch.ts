@@ -37,7 +37,7 @@ function checkUrl(raw: string, allowPrivate: boolean): URL {
     throw new FeedFetchError('Endereço inválido.');
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:')
-    throw new FeedFetchError('Só aceitamos http:// ou https://.');
+    throw new FeedFetchError('Só são aceitos http:// ou https://.');
   if (!allowPrivate && isPrivateHost(url.hostname))
     throw new FeedFetchError('Esse endereço aponta para a rede interna e não pode ser coletado.');
   return url;

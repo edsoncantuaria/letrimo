@@ -76,6 +76,6 @@ export async function generateScript(
   }
   throw new AiError(
     'ia_indisponivel',
-    'Não consegui gerar o roteiro agora. Nada foi alterado; tente de novo em instantes.',
+    'Não foi possível gerar o roteiro agora. Nada foi alterado; tente de novo em instantes.',
   );
 }

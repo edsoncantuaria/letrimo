@@ -32,7 +32,7 @@
       onconnected(await put<ChannelDto>('/canal', parsed.data));
       open = false;
     } catch (failure) {
-      error = failure instanceof ApiError ? failure.message : 'Não consegui conectar o canal.';
+      error = failure instanceof ApiError ? failure.message : 'Não foi possível conectar o canal.';
     } finally {
       busy = false;
     }

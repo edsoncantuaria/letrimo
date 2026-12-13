@@ -62,7 +62,7 @@ async function request<T>(
   } catch {
     throw new PaymentError(
       'pagamento_indisponivel',
-      'Não consegui falar com o provedor de pagamento.',
+      'Não foi possível falar com o provedor de pagamento.',
     );
   }
   if (!response.ok)

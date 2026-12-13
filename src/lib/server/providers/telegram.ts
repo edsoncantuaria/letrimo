@@ -44,7 +44,7 @@ async function call<T>(
     );
     reply = (await response.json()) as ApiReply<T>;
   } catch {
-    throw new TelegramError('telegram_indisponivel', 'Não consegui falar com o Telegram.');
+    throw new TelegramError('telegram_indisponivel', 'Não foi possível falar com o Telegram.');
   }
   if (!reply.ok || reply.result === undefined)
     throw new TelegramError('canal_invalido', reply.description ?? 'O Telegram recusou o pedido.');

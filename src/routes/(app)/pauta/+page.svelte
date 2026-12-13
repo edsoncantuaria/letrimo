@@ -71,7 +71,7 @@
       );
       toast(
         result.erro
-          ? 'Ainda fora do ar. Tentaremos de novo no próximo ciclo.'
+          ? 'Ainda fora do ar. Nova tentativa no próximo ciclo.'
           : `Coleta concluída: ${result.novas} novas.`,
       );
       await refresh();
@@ -126,7 +126,7 @@
       {:else if status === 'error'}
         <div style="margin:var(--s4)">
           <ErrorNotice
-            title="Não consegui listar as fontes."
+            title="Não foi possível listar as fontes."
             text="Verifique a conexão e tente de novo."
             retry={load}
           />

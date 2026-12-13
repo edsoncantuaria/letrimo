@@ -22,7 +22,7 @@
       A página que você procura não existe ou mudou de lugar.
     </p>
   {:else}
-    <h1>Algo deu errado do nosso lado.</h1>
+    <h1>Algo deu errado.</h1>
     <p class="muted" style="max-width:44ch">Nada foi perdido. Tente de novo em instantes.</p>
   {/if}
   <a class="btn btn-primary" href="/">Voltar ao início</a>

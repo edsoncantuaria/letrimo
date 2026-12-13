@@ -20,7 +20,7 @@
       return true;
     } catch (error) {
       failure =
-        error instanceof ApiError ? error.message : 'Não conseguimos enviar o e-mail agora.';
+        error instanceof ApiError ? error.message : 'Não foi possível enviar o e-mail agora.';
       return false;
     } finally {
       busy = false;
@@ -36,14 +36,14 @@
   }
 
   async function again(): Promise<void> {
-    if (await request()) toast('Enviamos o link de novo.');
+    if (await request()) toast('Link enviado de novo.');
   }
 </script>
 
 <svelte:head><title>Recuperar senha — Vozin</title></svelte:head>
 
 <AuthShell
-  lines={['Acontece.', 'Vamos refazer a senha.', 'Link de uso único.']}
+  lines={['Acontece.', 'Hora de refazer a senha.', 'Link de uso único.']}
   note="O link chega por e-mail, vale por 30 minutos e só funciona uma vez."
 >
   <h1>{sent ? 'Confira seu e-mail' : 'Recuperar senha'}</h1>
@@ -61,11 +61,11 @@
       >
     </div>
   {:else}
-    <p class="lead">Digite o e-mail da conta. Enviamos um link para criar uma senha nova.</p>
+    <p class="lead">Digite o e-mail da conta para receber um link e criar uma senha nova.</p>
     {#if failure}
       <div class="notice notice-bad banner" role="alert">
         <div>
-          <strong>Não conseguimos enviar o e-mail agora.</strong><span class="muted"
+          <strong>Não foi possível enviar o e-mail agora.</strong><span class="muted"
             >{failure} Nada foi alterado.</span
           >
         </div>

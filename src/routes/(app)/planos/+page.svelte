@@ -59,7 +59,7 @@
     <div class="panel" style="padding:var(--s5)"><Skeleton rows={6} /></div>
   {:else if loading === 'error' || !account}
     <ErrorNotice
-      title="Não consegui carregar o plano."
+      title="Não foi possível carregar o plano."
       text="Nada foi cobrado. Confira a conexão e tente de novo."
       retry={load}
     />

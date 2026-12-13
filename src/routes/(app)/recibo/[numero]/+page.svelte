@@ -57,7 +57,7 @@
   <div class="page-head no-print"><h1>Recibo</h1></div>
   {#if failed}
     <ErrorNotice
-      title="Não encontrei esse recibo."
+      title="Recibo não encontrado."
       text="Ele pode pertencer a outra conta ou ter sido digitado errado."
       retry={() => ((failed = false), load())}
     />
@@ -70,7 +70,7 @@
             class="muted">Isto leva alguns segundos.</span
           >
         {:else if receipt.pagoCents > 0}<span class="pill pill-ok">Pagamento aprovado</span><span
-            class="muted">Enviamos uma cópia para o seu e-mail.</span
+            class="muted">Uma cópia foi enviada para o seu e-mail.</span
           >
         {:else}<span class="pill pill-bad">Pagamento não confirmado</span><span class="muted"
             >Se você pagou, o recibo aparece aqui quando o provedor avisar.</span
