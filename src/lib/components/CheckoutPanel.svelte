@@ -14,7 +14,12 @@
     totalCents,
   } from '$lib/shared/plans';
 
-  let { plan, months }: { plan: PlanId; months: number } = $props();
+  let {
+    plan,
+    months,
+    inDialog = false,
+    onclose,
+  }: { plan: PlanId; months: number; inDialog?: boolean; onclose?: () => void } = $props();
   let mode = $state<PayMode>('metade');
   let installments = $state(6);
   let busy = $state(false);
@@ -54,8 +59,15 @@
   }
 </script>
 
-<aside class="panel block checkout" aria-labelledby="co-h">
-  <h2 id="co-h">Como pagar</h2>
+{#snippet body()}
+  <div class="checkout-head">
+    <h2 id="co-h">Como pagar</h2>
+    {#if onclose}
+      <button type="button" class="icon-btn" aria-label="Fechar pagamento" onclick={onclose}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12" /></svg>
+      </button>
+    {/if}
+  </div>
   <fieldset style="border:0;padding:0;margin-bottom:var(--s4)">
     <legend class="sr">Forma de pagamento</legend>
     {#each MODES as [id, label] (id)}
@@ -112,7 +124,17 @@
     ><span class="btn-label">Pagar {brl(mode === 'parcelas' ? total : now)}</span></button
   >
   <p class="muted" style="font-size:var(--fs-sm);margin-top:var(--s3)">
-    Você conclui o pagamento no ambiente seguro do Mercado Pago. O Vozin nunca vê nem guarda o
-    número ou o código do cartão.
+    O pagamento é concluído no ambiente seguro do Mercado Pago. O Vozin nunca vê nem guarda o número
+    ou o código do cartão.
   </p>
-</aside>
+{/snippet}
+
+{#if inDialog}
+  <div class="modal-in checkout-dialog">
+    {@render body()}
+  </div>
+{:else}
+  <aside class="panel block checkout" aria-labelledby="co-h">
+    {@render body()}
+  </aside>
+{/if}

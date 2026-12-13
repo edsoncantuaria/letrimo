@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { get } from '$lib/api';
   import CheckoutPanel from '$lib/components/CheckoutPanel.svelte';
+  import Dialog from '$lib/components/Dialog.svelte';
   import Empty from '$lib/components/Empty.svelte';
   import ErrorNotice from '$lib/components/ErrorNotice.svelte';
   import Info from '$lib/components/Info.svelte';
@@ -10,7 +11,7 @@
   import PlanSummary from '$lib/components/PlanSummary.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import { dateLabel } from '$lib/format';
-  import { type PlanId, brl } from '$lib/shared/plans';
+  import { type PlanId, brl, planById } from '$lib/shared/plans';
   import { matchesSearch, search } from '$lib/ui.svelte';
   import type { ReceiptDto } from '$server/services/billing';
   import '$lib/styles/pauta.css';
@@ -19,11 +20,25 @@
   let loading = $state<'loading' | 'error' | 'ready'>('loading');
   let account = $state<Parameters<typeof PlanSummary>[1]['account'] | null>(null);
   let receipts = $state<ReceiptDto[]>([]);
-  let plan = $state<PlanId>('redacao');
+  let plan = $state<PlanId | null>(null);
   let months = $state(12);
+  let checkoutOpen = $state(false);
+  let isMobile = $state(false);
   const visible = $derived(
     receipts.filter((r) => matchesSearch(r.numero, r.plano, dateLabel(r.criadoEm))),
   );
+  const selectedInfo = $derived(plan ? planById(plan) : null);
+  const showDesktopCheckout = $derived(!isMobile && Boolean(plan) && checkoutOpen);
+
+  function selectPlan(id: PlanId): void {
+    plan = id;
+    checkoutOpen = true;
+  }
+
+  function closeCheckout(): void {
+    checkoutOpen = false;
+    if (!isMobile) plan = null;
+  }
 
   async function load(): Promise<void> {
     loading = 'loading';
@@ -42,7 +57,12 @@
 
   onMount(() => {
     search.placeholder = 'Buscar recibo';
+    const mq = matchMedia('(max-width: 1100px)');
+    const sync = () => (isMobile = mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
     void load();
+    return () => mq.removeEventListener('change', sync);
   });
 </script>
 
@@ -59,15 +79,22 @@
     <div class="panel" style="padding:var(--s5)"><Skeleton rows={6} /></div>
   {:else if loading === 'error' || !account}
     <ErrorNotice
-      title="Não consegui carregar o plano."
+      title="Não foi possível carregar o plano."
       text="Nada foi cobrado. Confira a conexão e tente de novo."
       retry={load}
     />
   {:else}
     <PlanSummary {account} />
-    <div class="pl-grid">
+    <div class="pl-grid" class:collapsed={!showDesktopCheckout}>
       <div>
-        <PlanPicker bind:plan bind:months />
+        <PlanPicker bind:plan bind:months onselect={selectPlan} />
+        {#if isMobile && plan && !checkoutOpen}
+          <div class="checkout-reopen">
+            <button class="btn btn-primary" type="button" onclick={() => (checkoutOpen = true)}
+              >Continuar pagamento — {selectedInfo?.name}</button
+            >
+          </div>
+        {/if}
         <section class="panel" aria-labelledby="r-h">
           <div class="toolbar"><h2 id="r-h">Recibos</h2></div>
           {#if !receipts.length}
@@ -105,7 +132,14 @@
           {/if}
         </section>
       </div>
-      <CheckoutPanel {plan} {months} />
+      {#if showDesktopCheckout && plan}
+        <CheckoutPanel {plan} {months} onclose={closeCheckout} />
+      {/if}
     </div>
+    {#if isMobile && plan}
+      <Dialog open={checkoutOpen} titleId="co-h" drawer onclose={() => (checkoutOpen = false)}>
+        <CheckoutPanel {plan} {months} inDialog onclose={() => (checkoutOpen = false)} />
+      </Dialog>
+    {/if}
   {/if}
 </main>

@@ -4,6 +4,29 @@
   gap: var(--s5);
   align-items: start;
 }
+.pl-grid.collapsed {
+  grid-template-columns: 1fr;
+}
+.checkout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+.checkout-head h2 {
+  margin: 0;
+}
+.checkout-reopen {
+  margin: calc(var(--s3) * -1) 0 var(--s5);
+}
+.checkout-reopen .btn {
+  width: 100%;
+}
+.checkout-dialog .opt {
+  min-height: 52px;
+  padding: var(--s2) var(--s3);
+}
 .meters {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
