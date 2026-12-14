@@ -62,10 +62,10 @@
 <main id="main" class="wrap">
   <section class="hero" aria-labelledby="h1">
     <div class="hero-head">
+      <p class="cue">RSS · roteiro de 30s · Telegram</p>
       <h1 id="h1">Cada notícia, em 30 segundos de roteiro.</h1>
       <p class="lede">
-        O Vozin lê feeds RSS públicos, escreve o roteiro de cada notícia citando a fonte e aguarda
-        aprovação antes de publicar no Telegram.
+        Feeds RSS viram roteiros de 30 segundos, com a fonte citada e revisão antes de publicar.
       </p>
       <div class="cta">
         <a class="btn btn-primary" href="/criar-conta">Criar conta</a><a
@@ -91,11 +91,7 @@
   <section class="sec review" aria-labelledby="h-rev">
     <div class="copy" use:reveal>
       <h2 id="h-rev">A IA escreve. Você decide.</h2>
-      <p>
-        O roteiro nasce de uma notícia real e sempre cita de onde veio. Nada vai ao ar sem a sua
-        aprovação, e você pode editar frase por frase, conferindo cada uma com o texto original do
-        feed.
-      </p>
+      <p>Nada vai ao ar sem aprovação. Edite frase por frase, conferindo com o texto original.</p>
       <a class="btn" href="/criar-conta">Testar com fontes próprias</a>
     </div>
     <div class="mini" use:reveal>

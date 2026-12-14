@@ -60,7 +60,7 @@
   top: var(--s3);
   bottom: var(--s3);
   width: 3px;
-  background: var(--text);
+  background: var(--accent);
   opacity: 0;
   transition: opacity 320ms var(--ease);
 }
@@ -74,7 +74,7 @@
   opacity: 1;
 }
 .prompter.tocando .line.on .t {
-  color: var(--text);
+  color: var(--accent);
 }
 .prompter.carregando .roll {
   padding-top: var(--s7);
