@@ -1,6 +1,8 @@
 name = "vozin"
 main = "src/worker.ts"
 compatibility_date = "2025-09-01"
+workers_dev = true
+routes = [{ pattern = "vozin.edsondev.com.br", custom_domain = true }]
 compatibility_flags = ["nodejs_compat"]
 
 [assets]
@@ -16,11 +18,11 @@ crons = ["*/5 * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "cue-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "d565b0b4-4aa4-4422-b69b-7ebae24e3731"
 migrations_dir = "migrations"
 
 [vars]
-APP_URL = "http://127.0.0.1:8788"
+APP_URL = "https://vozin.edsondev.com.br"
 OPENROUTER_MODEL = "inclusionai/ling-3.0-flash"
 OPENROUTER_FALLBACK_MODEL = "deepseek/deepseek-v4.1-flash-1017"
 PAYMENT_PROVIDER = "mercadopago"
