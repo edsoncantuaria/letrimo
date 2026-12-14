@@ -1156,6 +1156,10 @@ dialog.modal.drawer {
   text-align: left;
   cursor: pointer;
 }
+/* Chevron de estado com morph: nao encolhe no flex do botao. */
+.pop-btn svg {
+  flex: none;
+}
 .pop-placeholder {
   color: var(--muted);
 }

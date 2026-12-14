@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MorphIcon } from 'morphicons/svelte';
   /** Data e hora próprios (calendário + hora/minuto): substitui o datetime-local nativo.
       Valor no mesmo formato: yyyy-mm-ddThh:mm (horário local). */
   let {
@@ -83,7 +84,13 @@
     }}
   >
     <span class:pop-placeholder={!parsed}>{label}</span>
-    <span aria-hidden="true">▾</span>
+    <MorphIcon
+      icon={open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}
+      size={14}
+      strokeWidth={2}
+      reducedMotion="user"
+      aria-hidden="true"
+    />
   </button>
   {#if open}
     <span
