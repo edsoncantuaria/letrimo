@@ -15,9 +15,12 @@
     "#56639B novo-ardosia",
     "#20291E vidro-da-cabine"
   ],
-  "fontes": ["Literata Variable (opsz)", "Schibsted Grotesk Variable"],
+  "fontes": [
+    "Literata Variable (opsz)",
+    "Schibsted Grotesk Variable"
+  ],
   "forma": "cartao de pauta com cantos 4px e reguas de 1px; teleprompter como unica janela escura de vidro sobre o papel",
-  "navegacao": "navbar unica no topo com marcador quadrado de 8px no item ativo; no celular o fluxo vira segmento no topo; planos no menu da conta",
+  "navegacao": "navbar unica no topo com icones de pacote e marcador do item ativo; no celular o fluxo vira segmento no topo; planos no menu da conta",
   "anti_padrao": [
     "grade de cards iguais",
     "hero centralizado com gradiente",
@@ -26,10 +29,10 @@
     "inter/cta preto/filete"
   ],
   "campo": "papel-quente claro dominante com tinta de impressao no texto e oliva-imprensa contida em acao e aprovado; publicado = tinta cheia (impresso)",
-  "layout": "Forma: cartao de pauta 4px com reguas de 1px e vidro escuro unico; Navegacao: navbar unica no topo, segmento no celular, planos na conta; Anti-padrao: grade de cards iguais, hero centralizado com gradiente, dock inferior; Campo: papel-quente + tinta + oliva-imprensa com estados em ardosia/ocre/tijolo; lê feeds RSS/Atom públicos, escreve roteiros de 30 segundos citando a fonte com lacunas [[ ]], revisão humana em teleprompter e publicação no Telegram em SvelteKit + Hono + D1; animação-assinatura: régua de 30s segmentada por frase (cada frase é dona de um bloco proporcional) e lacunas que abrem colchetes na linha de leitura, reduced-motion estático",
+  "layout": "Forma: cartao de pauta 4px com reguas de 1px e vidro escuro unico; Navegacao: navbar unica no topo, segmento no celular, planos na conta; Anti-padrao: grade de cards iguais, hero centralizado com gradiente, dock inferior; Campo: papel-quente + tinta + oliva-imprensa com estados em ardosia/ocre/tijolo; lê feeds RSS/Atom públicos, escreve roteiros de 30 segundos citando a fonte com lacunas [[ ]], revisão humana em teleprompter e publicação no Telegram em SvelteKit + Hono + D1; animação-assinatura: régua de 30s segmentada por frase (cada frase é dona de um bloco proporcional) e lacunas que abrem colchetes na linha de leitura, reduced-motion estático; landing com foto real de teleprompter de estudio licenciada e embutida (docs/creditos.md)",
   "distancia_vizinhos": {
     "velmia": "fio do dia preenchendo -> regua segmentada por frase; sálvia/Fraunces/Outfit -> papel/Literata+Schibsted",
-    "vekarо": "ticket assentando -> colchetes de lacuna; navbar única no topo",
+    "vekaro": "ticket assentando -> colchetes de lacuna; navbar única no topo",
     "habora": "ticket assentando -> regua de blocos; tipografia de leitura serifada",
     "mirton": "SplitFlapText -> nenhum flip; régua de 30s por frase",
     "lelko": "campo claro papel-quente com oliva; sem colisão",
