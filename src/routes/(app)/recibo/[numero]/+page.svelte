@@ -51,7 +51,7 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<svelte:head><title>Recibo — Vozin</title></svelte:head>
+<svelte:head><title>Recibo — Letrimo</title></svelte:head>
 
 <main class="app" id="main">
   <div class="page-head no-print"><h1>Recibo</h1></div>
@@ -85,7 +85,7 @@
             {dateLabel(receipt.criadoEm)}{receipt.metodo ? ` · ${receipt.metodo}` : ''}
           </p>
         </div>
-        <Brand href="/cabine" label="Vozin" />
+        <Brand href="/cabine" label="Letrimo" />
       </div>
       <table class="rc-tbl">
         <thead><tr><th>Descrição</th><th>Valor</th></tr></thead>
@@ -112,7 +112,7 @@
             ><span class="num">{brl(receipt.restoCents)}</span>
           </div>{/if}
       </div>
-      <p class="rc-note">Recibo emitido pelo Vozin para o titular da conta.</p>
+      <p class="rc-note">Recibo emitido pelo Letrimo para o titular da conta.</p>
     </article>
     <div class="recibo rc-act no-print">
       {#if receipt.restoCents > 0}<button

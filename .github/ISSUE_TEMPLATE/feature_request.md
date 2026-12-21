@@ -10,7 +10,7 @@ Describe the user or editorial workflow problem.
 
 ## Proposed Solution
 
-Describe how it should work in Vozin.
+Describe how it should work in Letrimo.
 
 ## Out of Scope / Constraints
 

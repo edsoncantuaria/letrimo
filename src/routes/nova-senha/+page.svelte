@@ -35,7 +35,7 @@
   }
 </script>
 
-<svelte:head><title>Nova senha — Vozin</title></svelte:head>
+<svelte:head><title>Nova senha — Letrimo</title></svelte:head>
 
 <AuthShell
   lines={['Quase lá.', 'Escolha uma senha nova.', 'E volte para a cabine.']}

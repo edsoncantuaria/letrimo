@@ -65,7 +65,7 @@ const config = (port: number): SmtpConfig => ({
   secure: 'none',
   user: 'usuario',
   pass: 'segredo',
-  from: 'Vozin <nao-responda@vozin.example>',
+  from: 'Letrimo <nao-responda@letrimo.example>',
 });
 
 describe('cliente SMTP', () => {
@@ -76,7 +76,7 @@ describe('cliente SMTP', () => {
       { to: 'ana@exemplo.com.br', subject: 'Redefinir a sua senha', text: 'Olá\n.linha com ponto' },
       open,
     );
-    expect(received).toContain('MAIL FROM:<nao-responda@vozin.example>');
+    expect(received).toContain('MAIL FROM:<nao-responda@letrimo.example>');
     expect(received).toContain('RCPT TO:<ana@exemplo.com.br>');
     expect(received).toContain('QUIT');
   });

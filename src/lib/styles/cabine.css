@@ -369,7 +369,7 @@ button.review-note:hover {
     align-items: center;
     justify-content: space-between;
     position: sticky;
-    top: 64px;
+    top: 104px;
     z-index: 15;
     padding: 0 var(--s2) 0 var(--s2);
     background: var(--surface);
@@ -444,13 +444,13 @@ button.review-note:hover {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(64px + env(safe-area-inset-bottom));
+    bottom: env(safe-area-inset-bottom);
     z-index: 25;
     gap: var(--s2);
     flex-wrap: nowrap;
     padding: var(--s2) var(--s4);
     background: var(--surface);
-    box-shadow: 0 -1px 0 var(--bg);
+    box-shadow: 0 -1px 0 var(--border);
   }
   .head-actions .btn {
     padding: 0 var(--s3);
@@ -464,10 +464,10 @@ button.review-note:hover {
     bottom: calc(100% + 4px);
   }
   .app[data-view='roteiro'] {
-    padding-bottom: 190px;
+    padding-bottom: 130px;
   }
   body:has(.app[data-view='roteiro']) .toast {
-    bottom: 150px;
+    bottom: 90px;
   }
   .stage-head {
     padding-top: var(--s3);
@@ -570,7 +570,7 @@ button.review-note:hover {
 .q-chip {
   border: 1px solid var(--line);
   background: var(--surface);
-  border-radius: 999px;
+  border-radius: var(--r);
   padding: 5px 10px;
   font: inherit;
   font-size: 12px;

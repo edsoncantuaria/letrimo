@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { MorphIcon } from 'morphicons/svelte';
   /** Data e hora próprios (calendário + hora/minuto): substitui o datetime-local nativo.
       Valor no mesmo formato: yyyy-mm-ddThh:mm (horário local). */
   let {
@@ -71,9 +70,9 @@
     type="button"
     {id}
     class="input pop-btn num"
+    class:erro={invalid}
     aria-haspopup="dialog"
     aria-expanded={open}
-    aria-invalid={invalid ? 'true' : undefined}
     aria-label={label}
     onclick={() => {
       if (parsed) view = { y: parsed[0] ?? today.getFullYear(), m: (parsed[1] ?? 1) - 1 };
@@ -84,18 +83,13 @@
     }}
   >
     <span class:pop-placeholder={!parsed}>{label}</span>
-    <MorphIcon
-      icon={open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}
-      size={14}
-      strokeWidth={2}
-      reducedMotion="user"
-      aria-hidden="true"
-    />
+    <span class="pop-chev" aria-hidden="true"></span>
   </button>
   {#if open}
     <span
       class="cal-pop"
       role="dialog"
+      tabindex="-1"
       aria-label={label}
       onkeydown={(e) => {
         if (e.key === 'Escape') open = false;

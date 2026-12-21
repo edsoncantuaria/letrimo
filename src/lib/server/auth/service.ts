@@ -1,9 +1,21 @@
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { forgotInput, loginInput, registerInput, resetInput } from '../../shared/validators';
 import { TRIAL_DAYS } from '../../shared/plans';
 import type { AppDb } from '../db/client';
-import { passwordResets, sessions, users, workspaces } from '../db/schema';
+import {
+  articles,
+  channels,
+  orders,
+  passwordResets,
+  payments,
+  publications,
+  scripts,
+  sessions,
+  sources,
+  users,
+  workspaces,
+} from '../db/schema';
 import type { Deps } from '../deps';
 import type { Env, SessionUser } from '../env';
 import { hashPassword, newId, randomToken, sha256Hex, verifyPassword } from '../lib/crypto';
@@ -84,6 +96,28 @@ export async function logout(db: AppDb, token: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.tokenHash, await sha256Hex(token)));
 }
 
+/** Exclui a conta inteira: usuário, sessões e todos os dados da workspace, na ordem das chaves. */
+export async function deleteAccount(db: AppDb, workspaceId: string): Promise<void> {
+  const orderIds = db
+    .select({ id: orders.id })
+    .from(orders)
+    .where(eq(orders.workspaceId, workspaceId));
+  const userIds = db.select({ id: users.id }).from(users).where(eq(users.workspaceId, workspaceId));
+  await db.batch([
+    db.delete(payments).where(inArray(payments.orderId, orderIds)),
+    db.delete(orders).where(eq(orders.workspaceId, workspaceId)),
+    db.delete(publications).where(eq(publications.workspaceId, workspaceId)),
+    db.delete(scripts).where(eq(scripts.workspaceId, workspaceId)),
+    db.delete(articles).where(eq(articles.workspaceId, workspaceId)),
+    db.delete(sources).where(eq(sources.workspaceId, workspaceId)),
+    db.delete(channels).where(eq(channels.workspaceId, workspaceId)),
+    db.delete(sessions).where(inArray(sessions.userId, userIds)),
+    db.delete(passwordResets).where(inArray(passwordResets.userId, userIds)),
+    db.delete(users).where(eq(users.workspaceId, workspaceId)),
+    db.delete(workspaces).where(eq(workspaces.id, workspaceId)),
+  ]);
+}
+
 export async function sessionUser(
   db: AppDb,
   token: string,
@@ -124,7 +158,7 @@ export async function requestReset(
   const link = `${env.APP_URL}/nova-senha?token=${token}`;
   const sent = await deps.mail(env, {
     to: user.email,
-    subject: 'Redefinir a sua senha do Vozin',
+    subject: 'Redefinir a sua senha do Letrimo',
     text: `Use este link para escolher uma nova senha. Ele vale por 30 minutos e só funciona uma vez:\n\n${link}\n\nSe você não pediu, ignore este e-mail.`,
   });
   return sent ? 'ok' : 'email_indisponivel';

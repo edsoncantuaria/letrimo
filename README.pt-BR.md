@@ -1,8 +1,8 @@
 <a id="readme-top"></a>
 
 <div align="center">
-  <img src="static/favicon.svg" alt="Logo do Vozin" width="88" height="88" />
-  <h1>Vozin</h1>
+  <img src="static/favicon.svg" alt="Logo do Letrimo" width="88" height="88" />
+  <h1>Letrimo</h1>
   <p><strong>Lê feeds RSS escolhidos, escreve o roteiro de 30 segundos citando a fonte, leva à revisão humana e publica no Telegram.</strong></p>
   <p>Feito para criadores independentes, redações pequenas e agências de conteúdo em Cloudflare Workers + D1.</p>
   <p>
@@ -16,23 +16,27 @@
   <p><a href="README.md">English</a> · <strong>Português (Brasil)</strong></p>
 </div>
 
+![Landing com a prova interativa do roteiro de 30 segundos e foto real de teleprompter de estúdio](docs/assets/landing-1440.png)
+
+![Letrimo](docs/assets/cabine-1440.png)
+
 > [!IMPORTANT]
-> O Vozin gera rascunhos de roteiro apenas a partir dos feeds RSS que você cadastra. Cada rascunho sinaliza fatos ausentes (`[[ ]]`) e exige revisão humana antes de ir para a publicação. Os provedores externos (OpenRouter, Telegram Bot API, Mercado Pago e SMTP) são configurados por variável de ambiente; os testes automatizados rodam localmente contra dublês determinísticos, sem rede externa.
+> O Letrimo gera rascunhos de roteiro apenas a partir dos feeds RSS que a conta cadastra. Cada rascunho sinaliza fatos ausentes (`[[ ]]`) e exige revisão humana antes de ir para a publicação. Os provedores externos (OpenRouter, Telegram Bot API, Mercado Pago e SMTP) são configurados por variável de ambiente; os testes automatizados rodam localmente contra dublês determinísticos, sem rede externa.
 
 <a id="o-que-e"></a>
 
 ## O que é
 
-O Vozin transforma feeds RSS/Atom escolhidos em roteiros de 30 segundos prontos para leitura e publicações de canal no Telegram:
+O Letrimo transforma feeds RSS/Atom escolhidos em roteiros de 30 segundos prontos para leitura e publicações de canal no Telegram:
 
 1. **Pauta (Fontes RSS)**: cadastre feeds RSS/Atom, teste a conexão, pause/retome fontes, configure a frequência de coleta e colete notícias sob demanda.
-2. **Cabine (Teleprompter e revisão humana)**: gere um roteiro de 5 frases (30 segundos) via OpenRouter (com modelo principal e reserva), leia no teleprompter com relógio de 30 s, scrubber interativo, controle de velocidade (`0,75×`–`1,5×`) e destaque cruzado no texto original do feed. Trechos não informados pela fonte aparecem como lacunas clicáveis (`[[ ]]`), e aprovar com lacuna aberta pede confirmação explícita.
-3. **Saída (Telegram e exportação)**: conecte e teste um canal do Telegram, veja a prévia real da mensagem (edite ou desative hashtags, rodapé da fonte e cartão de link), envie na hora, agende para disparo por cron, reenvie falhas ou exporte em Markdown/CSV.
+2. **Cabine (Teleprompter e revisão humana)**: gere um roteiro de 5 frases (30 segundos) via OpenRouter (com modelo principal e reserva), leia no teleprompter com relógio de 30 s, régua segmentada (um bloco por frase, proporcional ao tempo de leitura), scrubber interativo, controle de velocidade (`0,75×`–`1,5×`) e destaque cruzado no texto original do feed. Trechos não informados pela fonte aparecem como lacunas clicáveis (`[[ ]]`) cujos colchetes se abrem quando a frase chega à linha de leitura, e aprovar com lacuna aberta pede confirmação explícita.
+3. **Saída (Telegram e exportação)**: conecte e teste um canal do Telegram, veja a prévia real da mensagem (edite ou desative hashtags, rodapé da fonte e cartão de link), envie na hora, agende, remarque ou cancele o disparo por cron, reenvie falhas ou exporte em Markdown/CSV.
 4. **Planos e cobrança**: troque de plano com pagamento à vista, parcelamento de 2 a 12× ou metade agora e o restante em até 30 dias via checkout do Mercado Pago, webhook com assinatura verificada, recibos sequenciais e cópia por e-mail.
 
 ## O que não é
 
-- Não é scraper nem copiador automático: lê apenas feeds RSS/Atom públicos cadastrados por você e sempre cita a fonte original.
+- Não é scraper nem copiador automático: lê apenas feeds RSS/Atom públicos cadastrados pela conta e sempre cita a fonte original.
 - Não publica sem revisão: todo roteiro passa por `rascunho` → `revisao` → `aprovado` antes de entrar na fila de envio.
 - Não renderiza vídeo pronto: entrega o roteiro cronometrado no teleprompter, a publicação no Telegram e a exportação estruturada.
 
@@ -44,7 +48,7 @@ Requisitos: **Node.js 22+** e **npm 10+**.
 
 ```bash
 git clone <url-do-repo>
-cd vozin
+cd letrimo
 npm ci
 cp .env.example .dev.vars
 npm run db:migrate:local
@@ -62,30 +66,31 @@ npm run seed:demo
 
 ## Funcionalidades
 
-| Área                  | O que você pode verificar                                                                                                                                                           |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Autenticação          | Cadastro, entrada, saída, cookies de sessão (`HttpOnly`, `SameSite=Lax`), exclusão de conta e recuperação de senha com link de uso único via SMTP                                   |
-| Pauta (RSS)           | Cadastrar/editar/pausar/excluir feeds, proteção SSRF contra hosts privados, coleta sob demanda e registro de falha por fonte                                                        |
-| Cabine (Teleprompter) | Geração via OpenRouter com fallback, relógio de 30 s, scrubber, velocidade, destaque cruzado na matéria original, bloco clicável de lacunas, edição de frases e modal de descarte   |
-| Saída (Telegram)      | Conexão e teste de canal, prévia do Telegram, hashtags/rodapé/cartão configuráveis, envio imediato, agendamento via cron, cancelamento, reenvio de falhas e exportação Markdown/CSV |
-| Cobrança e recibos    | Checkout Mercado Pago, parcelamento 2–12×, metade agora + saldo em 30 dias, webhook HMAC-SHA256, recibos sequenciais (`YYYY-NNNNNN`) e cópia por e-mail                             |
-| Responsivo e A11y     | Validado em `390px`, `768px`, `1366px` e `1440px` com zero rolagem horizontal, alvos de toque ≥ 44 px, `prefers-reduced-motion` e zero violações WCAG 2.0 AA                        |
+| Área                  | O que você pode verificar                                                                                                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Autenticação          | Cadastro, entrada, saída, cookies de sessão (`HttpOnly`, `SameSite=Lax`), exclusão de conta (dados da workspace removidos) e recuperação de senha com link de uso único via SMTP                                                           |
+| Pauta (RSS)           | Cadastrar/editar/pausar/excluir feeds, proteção SSRF contra hosts privados, coleta sob demanda e registro de falha por fonte                                                                                                               |
+| Cabine (Teleprompter) | Geração via OpenRouter com fallback, relógio de 30 s, régua segmentada por frase, scrubber, velocidade, destaque cruzado na matéria original, bloco clicável de lacunas, edição de frases (preencher lacuna a resolve) e modal de descarte |
+| Saída (Telegram)      | Conexão e teste de canal, prévia do Telegram, hashtags/rodapé/cartão configuráveis, envio imediato, agendamento com remarcar/cancelar via cron, reenvio de falhas e exportação Markdown/CSV                                                |
+| Cobrança e recibos    | Checkout Mercado Pago, parcelamento 2–12×, metade agora + saldo em 30 dias, webhook HMAC-SHA256, recibos sequenciais (`YYYY-NNNNNN`) e cópia por e-mail                                                                                    |
+| Responsivo e A11y     | Validado em `390px`, `768px`, `1366px` e `1440px` com zero rolagem horizontal, alvos de toque ≥ 44 px, `prefers-reduced-motion` e zero violações WCAG 2.0 AA                                                                               |
 
 <a id="o-que-valida"></a>
 
 ## O que valida
 
-| Regra                     | Validação no servidor e cliente                                                                           | Testes                                                                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Cadastro e entrada        | Nome, e-mail válido, senha ≥ 10 caracteres, aceite de termos, e-mail único                                | [auth.test.ts](test/integration/auth.test.ts), [auth.spec.ts](e2e/auth.spec.ts)                                         |
-| Rate limit                | Bloqueio após 5 tentativas erradas de login; limite em cadastro, recuperação e geração de roteiro no D1   | [auth.test.ts](test/integration/auth.test.ts)                                                                           |
-| Recuperação de senha      | Token hash de uso único com validade enviado via SMTP; falha visível sem SMTP; invalidado após uso        | [auth.test.ts](test/integration/auth.test.ts), [smtp.test.ts](test/unit/smtp.test.ts), [auth.spec.ts](e2e/auth.spec.ts) |
-| URL de RSS e SSRF         | Apenas HTTP(S); bloqueia loopback e faixas privadas em produção; parser RSS 2.0 e Atom                    | [feeds.test.ts](test/unit/feeds.test.ts)                                                                                |
-| Roteiro e tempo           | 5 frases, verificação do limite de 30 s, detecção de lacunas `[[ ]]`, modelo principal + reserva          | [script.test.ts](test/unit/script.test.ts), [flow.test.ts](test/integration/flow.test.ts)                               |
-| Isolamento por dono       | Todas as consultas filtradas por `workspaceId`; acesso cruzado entre contas é bloqueado                   | [flow.test.ts](test/integration/flow.test.ts), [flow.spec.ts](e2e/flow.spec.ts)                                         |
-| Telegram e cron           | Validação de `@canal`, escape de mensagem, envio único por agendamento no cron e reenvio após falha       | [telegram.test.ts](test/unit/telegram.test.ts), [flow.test.ts](test/integration/flow.test.ts)                           |
-| Cobrança e webhook        | Plano válido, 2–12×, saldo da metade restante, verificação HMAC-SHA256 e idempotência no webhook          | [billing.test.ts](test/integration/billing.test.ts), [flow.spec.ts](e2e/flow.spec.ts)                                   |
-| Acessibilidade e larguras | Zero erro de console, zero rede externa, zero overflow, alvos ≥ 44 px, WCAG AA e `prefers-reduced-motion` | [responsive.spec.ts](e2e/responsive.spec.ts)                                                                            |
+| Regra                     | Validação no servidor e cliente                                                                                         | Testes                                                                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Cadastro e entrada        | Nome, e-mail válido, senha ≥ 10 caracteres, aceite de termos, e-mail único                                              | [auth.test.ts](test/integration/auth.test.ts), [auth.spec.ts](e2e/auth.spec.ts)                                         |
+| Exclusão de conta         | `DELETE /conta` remove usuário, sessões, fontes, notícias, roteiros, envios e cobranças; o e-mail volta a ficar livre   | [auth.test.ts](test/integration/auth.test.ts), [jornada.spec.ts](e2e/jornada.spec.ts)                                   |
+| Rate limit                | Bloqueio após 5 tentativas erradas de login; limite em cadastro, recuperação e geração de roteiro no D1                 | [auth.test.ts](test/integration/auth.test.ts)                                                                           |
+| Recuperação de senha      | Token hash de uso único com validade enviado via SMTP; falha visível sem SMTP; invalidado após uso                      | [auth.test.ts](test/integration/auth.test.ts), [smtp.test.ts](test/unit/smtp.test.ts), [auth.spec.ts](e2e/auth.spec.ts) |
+| URL de RSS e SSRF         | Apenas HTTP(S); bloqueia loopback e faixas privadas em produção; parser RSS 2.0 e Atom                                  | [feeds.test.ts](test/unit/feeds.test.ts)                                                                                |
+| Roteiro e tempo           | 5 frases, verificação do limite de 30 s, detecção de lacunas `[[ ]]`, modelo principal + reserva                        | [script.test.ts](test/unit/script.test.ts), [flow.test.ts](test/integration/flow.test.ts)                               |
+| Isolamento por dono       | Todas as consultas filtradas por `workspaceId`; acesso cruzado entre contas é bloqueado                                 | [flow.test.ts](test/integration/flow.test.ts), [flow.spec.ts](e2e/flow.spec.ts), [jornada.spec.ts](e2e/jornada.spec.ts) |
+| Telegram e cron           | Validação de `@canal`, escape de mensagem, envio único por agendamento (mesmo remarcado/cancelado) e reenvio após falha | [telegram.test.ts](test/unit/telegram.test.ts), [flow.test.ts](test/integration/flow.test.ts)                           |
+| Cobrança e webhook        | Plano válido, 2–12×, saldo da metade restante, verificação HMAC-SHA256 e idempotência no webhook                        | [billing.test.ts](test/integration/billing.test.ts), [flow.spec.ts](e2e/flow.spec.ts)                                   |
+| Acessibilidade e larguras | Zero erro de console, zero rede externa, zero overflow, alvos ≥ 44 px, WCAG AA e `prefers-reduced-motion`               | [responsive.spec.ts](e2e/responsive.spec.ts)                                                                            |
 
 <a id="como-testar"></a>
 
@@ -95,8 +100,8 @@ Os mesmos comandos rodam no [CI](.github/workflows/ci.yml) a partir de um clone 
 
 ```bash
 npm run check        # svelte-check + eslint + prettier --check
-npm run test         # 70 testes Vitest (unitários e integração em D1/Miniflare)
-npm run test:e2e     # 17 testes Playwright (fluxos, 390/768/1366/1440 e WCAG AA)
+npm run test         # 71 testes Vitest (unitários e integração em D1/Miniflare)
+npm run test:e2e     # 18 testes Playwright (fluxos, jornada, 390/768/1366/1440 e WCAG AA)
 npm run screenshots  # Capturas determinísticas em capturas/<tela>-<largura>.png
 npm run build        # Build de produção para Cloudflare Workers
 ```
@@ -116,7 +121,7 @@ npm run build        # Build de produção para Cloudflare Workers
    npx wrangler d1 create cue-db
    npx wrangler d1 migrations apply cue-db --remote
    ```
-   > **Nota:** O nome do banco D1 permanece `cue-db` para evitar migration destrutiva em instalações existentes. O nome do worker agora é `vozin` (veja `wrangler.toml`).
+   > **Nota:** O nome do banco D1 permanece `cue-db` (identificador legado de marca anterior) para evitar migration destrutiva em instalações existentes. O nome do worker agora é `letrimo` (veja `wrangler.toml`). Caminho de migração: criar banco novo com `wrangler d1 create letrimo-db`, copiar as linhas e trocar o binding.
 3. Compile e publique:
    ```bash
    npm run build
@@ -125,13 +130,13 @@ npm run build        # Build de produção para Cloudflare Workers
 
 ## Estrutura do projeto
 
-Consulte [docs/decisions.md](docs/decisions.md) para as decisões de arquitetura, referência da issue e auditoria de código limpo.
+Consulte [docs/decisions.md](docs/decisions.md) para as decisões de arquitetura e [docs/diferenciacao.md](docs/diferenciacao.md) para o registro da identidade visual.
 
 ## Contribuição e segurança
 
 - Leia [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir um pull request.
 - Relate vulnerabilidades de forma privada seguindo [SECURITY.md](SECURITY.md).
-- A participação segue o [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- A participação segue [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Licença
 

@@ -1,22 +1,44 @@
 {
-  "nome": "Vozin",
-  "slug": "vozin",
+  "nome": "Letrimo",
+  "slug": "letrimo",
   "descricao": "Lê feeds RSS escolhidos, escreve roteiros de 30 segundos citando a fonte e marcando lacunas, leva à revisão humana em teleprompter e publica no Telegram.",
   "paleta": [
-    "#15171A fundo-estudio",
-    "#1E2125 superficie",
-    "#272B30 superficie-elevada",
-    "#34383E borda",
-    "#ECEAE4 texto",
-    "#9AA0A6 texto-secundario",
-    "#35D6C2 acao-turquesa",
-    "#E0A93B aguardando-revisao-ambar-estudio",
-    "#FF6B5E falha-coral"
+    "#F4EDDE papel-quente",
+    "#FBF7EA cartao",
+    "#EFE7D2 elevado",
+    "#D8CDB4 fio",
+    "#27221A tinta",
+    "#6F6554 tinta-secundaria",
+    "#3E5A28 acao-oliva-imprensa",
+    "#8A5A10 revisao-ocre",
+    "#A6402D falha-tijolo",
+    "#56639B novo-ardosia",
+    "#20291E vidro-da-cabine"
   ],
-  "fontes": ["Atkinson Hyperlegible Next"],
-  "forma": "teleprompter sóbrio, raio 6, barra lateral de leitura de 3px e moldura 9:16",
-  "navegacao": "barra superior mínima, palavras no pé da tela, barra inferior no celular",
-  "anti_padrao": ["fundo claro genérico", "grade de cards iguais", "trio clonado"],
-  "campo": "grafite escuro neutro dominante com turquesa contida em ação e publicado; trio com ícone e rótulo",
-  "layout": "Forma: teleprompter sóbrio, raio 6, barra lateral de leitura de 3px e moldura 9:16; Navegação: barra superior mínima, palavras no pé da tela, barra inferior no celular; Anti-padrão: fundo claro genérico, grade de cards iguais, trio clonado; Campo: grafite escuro neutro dominante com turquesa contida em ação e publicado; lê feeds RSS/Atom públicos, escreve roteiros de 30 segundos citando a fonte com marcação de lacunas, revisão humana obrigatória e publicação no Telegram em SvelteKit + Hono + D1; animação-assinatura: roteiro rola e a linha de leitura acende frase a frase, reduced-motion mostra estático"
+  "fontes": ["Literata Variable (opsz)", "Schibsted Grotesk Variable"],
+  "forma": "cartao de pauta com cantos 4px e reguas de 1px; teleprompter como unica janela escura de vidro sobre o papel",
+  "navegacao": "navbar unica no topo com marcador quadrado de 8px no item ativo; no celular o fluxo vira segmento no topo; planos no menu da conta",
+  "anti_padrao": [
+    "grade de cards iguais",
+    "hero centralizado com gradiente",
+    "dock inferior",
+    "contador em aba ou navbar",
+    "inter/cta preto/filete"
+  ],
+  "campo": "papel-quente claro dominante com tinta de impressao no texto e oliva-imprensa contida em acao e aprovado; publicado = tinta cheia (impresso)",
+  "layout": "Forma: cartao de pauta 4px com reguas de 1px e vidro escuro unico; Navegacao: navbar unica no topo, segmento no celular, planos na conta; Anti-padrao: grade de cards iguais, hero centralizado com gradiente, dock inferior; Campo: papel-quente + tinta + oliva-imprensa com estados em ardosia/ocre/tijolo; lê feeds RSS/Atom públicos, escreve roteiros de 30 segundos citando a fonte com lacunas [[ ]], revisão humana em teleprompter e publicação no Telegram em SvelteKit + Hono + D1; animação-assinatura: régua de 30s segmentada por frase (cada frase é dona de um bloco proporcional) e lacunas que abrem colchetes na linha de leitura, reduced-motion estático",
+  "distancia_vizinhos": {
+    "velmia": "fio do dia preenchendo -> regua segmentada por frase; sálvia/Fraunces/Outfit -> papel/Literata+Schibsted",
+    "vekarо": "ticket assentando -> colchetes de lacuna; navbar única no topo",
+    "habora": "ticket assentando -> regua de blocos; tipografia de leitura serifada",
+    "mirton": "SplitFlapText -> nenhum flip; régua de 30s por frase",
+    "lelko": "campo claro papel-quente com oliva; sem colisão",
+    "trunva": "silhueta do nome distinta (Letrimo 3 sílabas, sem tr+vogal+n); identidade própria",
+    "tovena": "vidro escuro único em vez de campo escuro dominante",
+    "dofri": "sem selo circular nem mensagens assentando; régua linear segmentada",
+    "jovara": "sem FoldText; lacunas abrem colchetes",
+    "sazumi": "paleta oliva/tinta distinta",
+    "bivon": "sem TrueFocus; linha de leitura com barra de 3px + régua",
+    "nuncia": "sem revelação por caractere nem varredura de botão; preenchimento por bloco de frase"
+  }
 }

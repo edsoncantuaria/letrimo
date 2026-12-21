@@ -20,7 +20,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   horario_passado: 'Escolha um horário no futuro.',
   telegram_nao_configurado: 'O bot do Telegram não está configurado neste ambiente.',
   canal_invalido: 'Canal não encontrado no Telegram.',
-  sem_permissao: 'O bot do Vozin precisa ser administrador do canal, com permissão de publicar.',
+  sem_permissao: 'O bot do Letrimo precisa ser administrador do canal, com permissão de publicar.',
   telegram_indisponivel: 'Não foi possível falar com o Telegram. Nada foi enviado.',
   canal_em_uso: 'Esse canal já está conectado a outra conta.',
   pagamento_nao_configurado: 'O pagamento não está configurado neste ambiente.',

@@ -3,6 +3,7 @@
   import { REDUCED_MOTION, createReader } from '$lib/reader.svelte';
   import { formatClock } from '$lib/shared/script';
   import ScriptLines from './ScriptLines.svelte';
+  import TimeRuler from './TimeRuler.svelte';
 
   let { sentences }: { sentences: string[] } = $props();
   const reader = createReader(() => sentences, { loop: true });
@@ -43,6 +44,4 @@
     <ScriptLines {sentences} slots={reader.slots} active={reader.active} bind:lines />
   </div>
 </div>
-<div class="bar" aria-hidden="true">
-  <i style="transform:scaleX({reduced ? 1 : Math.min(1, reader.t / (reader.total || 1))})"></i>
-</div>
+<TimeRuler slots={reader.slots} t={reduced ? reader.total : reader.t} />

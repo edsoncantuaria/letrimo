@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in Vozin, please report it privately by emailing `edsoncantuaria@outlook.com` instead of opening a public issue.
+If you discover a security vulnerability in Letrimo, please report it privately by emailing `edsoncantuaria@outlook.com` instead of opening a public issue.
 
 Include:
 
@@ -14,7 +14,7 @@ You will receive an acknowledgment within 48 hours and updates as the issue is i
 
 ## Threat Model & Controls
 
-Vozin implements the following security controls in production:
+Letrimo implements the following security controls in production:
 
 - **Authentication & Sessions**: PBKDF2-SHA256 password hashing with per-user random salt, opaque session tokens stored as SHA-256 hashes in D1, `HttpOnly`, `SameSite=Lax`, and `Secure` (in HTTPS) cookies.
 - **Password Recovery**: single-use, time-limited reset tokens delivered exclusively via SMTP (never returned in HTTP responses or logs).

@@ -4,6 +4,7 @@
   import { MAX_SECONDS, countWords, formatClock, hasGap } from '$lib/shared/script';
   import ScriptLines from './ScriptLines.svelte';
   import SelectBox from './SelectBox.svelte';
+  import TimeRuler from './TimeRuler.svelte';
 
   let { sentences, onactive }: { sentences: string[]; onactive?: (index: number) => void } =
     $props();
@@ -71,7 +72,6 @@
         class="icon-btn btn-restart"
         type="button"
         aria-label="Reiniciar leitura"
-        title="Reiniciar leitura"
         onclick={reader.restart}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"
@@ -93,9 +93,7 @@
       </label>
     </div>
     <div class="scrub">
-      <div class="bar" aria-hidden="true">
-        <i style="transform:scaleX({Math.min(1, reader.t / (reader.total || 1))})"></i>
-      </div>
+      <TimeRuler slots={reader.slots} t={reader.t} />
       <div
         class="scrub-slider"
         role="slider"

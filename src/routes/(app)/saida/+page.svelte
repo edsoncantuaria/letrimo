@@ -127,7 +127,7 @@
   });
 </script>
 
-<svelte:head><title>Saída — Vozin</title></svelte:head>
+<svelte:head><title>Saída — Letrimo</title></svelte:head>
 
 <main class="app" id="main">
   <PageHead title="Saída">
@@ -145,15 +145,13 @@
               role="tab"
               type="button"
               aria-selected={tab === 'fila'}
-              onclick={() => (tab = 'fila')}
-              >Para enviar<span class="n">{data.fila.length}</span></button
+              onclick={() => (tab = 'fila')}>Para enviar</button
             >
             <button
               role="tab"
               type="button"
               aria-selected={tab === 'historico'}
-              onclick={() => (tab = 'historico')}
-              >Histórico<span class="n">{data.historico.length}</span></button
+              onclick={() => (tab = 'historico')}>Histórico</button
             >
           </div>
         </div>

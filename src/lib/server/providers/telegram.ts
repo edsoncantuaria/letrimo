@@ -80,7 +80,7 @@ export async function verifyChannel(
   if (!canPost)
     throw new TelegramError(
       'sem_permissao',
-      'O bot do Vozin precisa ser administrador do canal, com permissão de publicar.',
+      'O bot do Letrimo precisa ser administrador do canal, com permissão de publicar.',
     );
   return { chatId: String(chat.id), title: chat.title ?? handle };
 }

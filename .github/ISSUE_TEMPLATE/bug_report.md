@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible defect in Vozin
+about: Report a reproducible defect in Letrimo
 labels: bug
 ---
 

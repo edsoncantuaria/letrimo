@@ -110,6 +110,39 @@ describe('cadastro e entrada', () => {
   });
 });
 
+describe('exclusão de conta', () => {
+  it('exclui a conta com os dados, invalida a sessão e libera o e-mail', async () => {
+    const c = client();
+    c.ip = '8.8.8.8';
+    const email = 'carla@exemplo.com.br';
+    expect((await c.signUp(email)).status).toBe(201);
+    expect(
+      (
+        await c.post('/fontes', {
+          nome: 'Fonte da Carla',
+          url: 'http://127.0.0.1:9/feed.xml',
+          cadaMinutos: 60,
+        })
+      ).status,
+    ).toBe(201);
+    expect((await c.del('/conta')).status).toBe(200);
+    expect((await c.get('/me')).status).toBe(401);
+
+    // A sessão sumiu e a entrada com o mesmo e-mail falha.
+    const voltou = client();
+    voltou.ip = '8.8.8.9';
+    expect((await voltou.post('/auth/entrar', { email, senha: 'senha-de-teste-123' })).status).toBe(
+      401,
+    );
+
+    // O e-mail volta a estar livre para um cadastro novo.
+    const deNovo = client();
+    deNovo.ip = '8.8.8.10';
+    expect((await deNovo.signUp(email)).status).toBe(201);
+    expect((await deNovo.get('/fontes')).body.itens).toEqual([]);
+  });
+});
+
 describe('recuperação de senha', () => {
   const reset = async (): Promise<string> => {
     const c = client();

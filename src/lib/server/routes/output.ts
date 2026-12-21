@@ -124,7 +124,7 @@ outputRoutes.get('/exportar', async (c) => {
   return new Response(csv ? toCsv(items) : toMarkdown(items), {
     headers: {
       'content-type': csv ? 'text/csv; charset=utf-8' : 'text/markdown; charset=utf-8',
-      'content-disposition': `attachment; filename="roteiros-vozin.${csv ? 'csv' : 'md'}"`,
+      'content-disposition': `attachment; filename="roteiros-letrimo.${csv ? 'csv' : 'md'}"`,
       'cache-control': 'no-store',
     },
   });

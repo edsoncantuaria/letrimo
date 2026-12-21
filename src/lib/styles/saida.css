@@ -10,6 +10,7 @@
   flex: none;
 }
 .out-row .row-main {
+  flex: 1 1 220px;
   align-self: center;
 }
 .out-note {
@@ -145,9 +146,6 @@
   height: 1px;
   background: var(--bg);
   margin: var(--s5) 0;
-}
-dialog .input[type='datetime-local'] {
-  color-scheme: dark;
 }
 .out-row[aria-current='true'] {
   background: var(--elev);

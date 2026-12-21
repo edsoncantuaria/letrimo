@@ -1,5 +1,4 @@
 <script lang="ts" generics="T extends string | number">
-  import { MorphIcon } from 'morphicons/svelte';
   /** Seletor próprio (listbox acessível): substitui o <select> nativo. */
   let {
     id,
@@ -65,13 +64,7 @@
     }}
   >
     <span>{selected?.label ?? ''}</span>
-    <MorphIcon
-      icon={open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}
-      size={14}
-      strokeWidth={2}
-      reducedMotion="user"
-      aria-hidden="true"
-    />
+    <span class="pop-chev" aria-hidden="true"></span>
   </button>
   {#if open}
     <span class="sel-pop" role="listbox" aria-label={label}>

@@ -2,8 +2,8 @@
 // Popula o D1 local com uma conta de demonstração, fontes RSS fictícias e roteiros de exemplo.
 import { getPlatformProxy } from 'wrangler';
 
-const EMAIL = 'demo@vozin.test';
-const PASSWORD = 'demo-vozin-2026-local';
+const EMAIL = 'demo@letrimo.test';
+const PASSWORD = 'demo-letrimo-2026-local';
 const ITERATIONS = 100_000;
 
 const toHex = (bytes) =>

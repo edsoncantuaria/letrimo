@@ -46,9 +46,9 @@ test('cadastro → fonte → roteiro → aprovação → Telegram → histórico
   // Saída: conecta o canal e envia.
   await page.getByRole('link', { name: 'Saída', exact: true }).click();
   await page.getByRole('button', { name: 'Conectar canal' }).click();
-  await page.locator('#canal-in').fill('@vozin_e2e');
+  await page.locator('#canal-in').fill('@letrimo_e2e');
   await page.getByRole('dialog').getByRole('button', { name: 'Conectar canal' }).click();
-  await expect(page.getByText('@vozin_e2e').first()).toBeVisible();
+  await expect(page.getByText('@letrimo_e2e').first()).toBeVisible();
   await page.getByRole('button', { name: 'Enviar agora' }).first().click();
   await page.getByRole('tab', { name: /Histórico/ }).click();
   await expect(page.getByText(/ciclovia/i).first()).toBeVisible();
