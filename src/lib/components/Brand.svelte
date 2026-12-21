@@ -1,16 +1,31 @@
 <script lang="ts">
   let {
     href = '/cabine',
-    label = 'Vozin, ir para a Cabine',
+    label = 'Letrimo, ir para a Cabine',
     showName = true,
   }: { href?: string; label?: string; showName?: boolean } = $props();
 </script>
 
 <a class="brand" {href} aria-label={label}>
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="2" y="3" width="14" height="3.4" rx="1" fill="#ECEAE4" opacity=".35" />
-    <rect x="2" y="10.3" width="20" height="3.4" rx="1" fill="#35D6C2" />
-    <rect x="2" y="17.6" width="11" height="3.4" rx="1" fill="#ECEAE4" opacity=".35" />
+  <!-- Marca: folha de pauta com o marcador de leitura (seta da margem) -->
+  <svg viewBox="0 0 26 26" aria-hidden="true">
+    <rect
+      x="2.5"
+      y="2.5"
+      width="21"
+      height="21"
+      rx="3"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+    />
+    <path
+      d="M7 9.5h9M7 13h12M7 16.5h7"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <path d="M4.6 11.2 2 13l2.6 1.8Z" fill="#3e5a28" />
   </svg>
-  {#if showName}<span>Vozin</span>{/if}
+  {#if showName}<span>Letrimo</span>{/if}
 </a>

@@ -87,8 +87,8 @@
       <div class="prompter">
         <div class="blank">
           <p>
-            Esta notícia ainda não tem roteiro. O Vozin lê a matéria na fonte e escreve cinco frases
-            para 30 segundos, citando a fonte e marcando o que ela não informa.
+            Esta notícia ainda não tem roteiro. O Letrimo lê a matéria na fonte e escreve cinco
+            frases para 30 segundos, citando a fonte e marcando o que ela não informa.
           </p>
           <button
             class="btn btn-primary"

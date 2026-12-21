@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { MAX_SECONDS, totalSeconds } from '../../shared/script';
+import { MAX_SECONDS, pieces, totalSeconds } from '../../shared/script';
 import { PROMPT_VERSION } from '../ai/prompt';
 import { generateScript } from '../ai/openrouter';
 import type { AppDb } from '../db/client';
@@ -101,10 +101,17 @@ export async function editSentences(
   if (!script) return 'nao_encontrada';
   if (script.status === 'publicado') return 'estado_invalido';
   await dequeue(db, script.id);
+  // Preencher ou apagar uma frase resolve as lacunas dela: a lista guarda só o que continua ausente.
+  const gaps = sentences.flatMap((sentence) =>
+    pieces(sentence)
+      .filter((piece) => piece.gap)
+      .map((piece) => piece.text),
+  );
   await db
     .update(scripts)
     .set({
       sentences: JSON.stringify(sentences),
+      gaps: JSON.stringify(gaps),
       status: script.status === 'aprovado' ? 'revisao' : script.status,
       updatedAt: now,
     })

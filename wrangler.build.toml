@@ -1,7 +1,7 @@
 # Usado só pelo adapter do SvelteKit durante `vite build`: ele grava o bundle em `main`.
 # O worker publicado é o de wrangler.toml (src/worker.ts), que importa este bundle e
 # acrescenta o cron.
-name = "vozin"
+name = "letrimo"
 main = ".svelte-kit/cloudflare-kit/_worker.js"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]

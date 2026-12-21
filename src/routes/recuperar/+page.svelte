@@ -40,7 +40,7 @@
   }
 </script>
 
-<svelte:head><title>Recuperar senha — Vozin</title></svelte:head>
+<svelte:head><title>Recuperar senha — Letrimo</title></svelte:head>
 
 <AuthShell
   lines={['Acontece.', 'Hora de refazer a senha.', 'Link de uso único.']}

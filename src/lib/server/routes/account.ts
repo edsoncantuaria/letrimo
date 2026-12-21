@@ -1,7 +1,10 @@
 import { Hono } from 'hono';
+import { deleteCookie } from 'hono/cookie';
 import { planById } from '../../shared/plans';
 import { settingsInput } from '../../shared/validators';
 import { getDb } from '../db/client';
+import { deleteAccount } from '../auth/service';
+import { SESSION_COOKIE } from '../auth/middleware';
 import { workspaces } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import type { AppBindings } from '../env';
@@ -40,5 +43,12 @@ accountRoutes.put('/config', async (c) => {
     .update(workspaces)
     .set({ tone: body.data.tom })
     .where(eq(workspaces.id, c.var.user.workspaceId));
+  return c.json({ ok: true });
+});
+
+/** Exclui a conta: todos os dados da workspace somem e a sessão é invalidada. */
+accountRoutes.delete('/conta', async (c) => {
+  await deleteAccount(getDb(c.env.DB), c.var.user.workspaceId);
+  deleteCookie(c, SESSION_COOKIE, { path: '/' });
   return c.json({ ok: true });
 });

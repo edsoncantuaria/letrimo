@@ -43,8 +43,8 @@
   <form class="modal-in" onsubmit={submit} novalidate>
     <h2 id="mc-t">Conectar canal do Telegram</h2>
     <p>
-      Adicione o bot do Vozin como administrador do canal, com permissão de publicar, e informe o @
-      do canal.
+      Adicione o bot do Letrimo como administrador do canal, com permissão de publicar, e informe o
+      @ do canal.
     </p>
     <div class="field" class:has-err={!!error}>
       <label for="canal-in">Canal</label>

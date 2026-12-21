@@ -1,6 +1,6 @@
-# Contributing to Vozin
+# Contributing to Letrimo
 
-Thank you for your interest in contributing to Vozin.
+Thank you for your interest in contributing to Letrimo.
 
 ## Local Setup
 
@@ -11,7 +11,7 @@ Requirements:
 
 ```bash
 git clone <repo-url>
-cd vozin
+cd letrimo
 npm ci
 cp .env.example .dev.vars
 npm run db:migrate:local

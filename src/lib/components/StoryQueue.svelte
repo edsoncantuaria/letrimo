@@ -116,8 +116,7 @@
           >
             <span class="q-title">{story.titulo}</span>
             <span class="q-meta"
-              ><Pill status={story.status} /><span class="src" title={story.fonteNome}
-                >{shortName(story.fonteNome)}</span
+              ><Pill status={story.status} /><span class="src">{shortName(story.fonteNome)}</span
               ><span>{whenLabel(story.hora)}</span></span
             >
           </button>

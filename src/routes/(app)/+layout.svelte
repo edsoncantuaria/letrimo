@@ -1,7 +1,6 @@
 <script lang="ts">
   import { afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
-  import Dock from '$lib/components/Dock.svelte';
   import TopBar from '$lib/components/TopBar.svelte';
   import { search } from '$lib/ui.svelte';
 
@@ -16,4 +15,3 @@
 
 <TopBar {current} name={data.user?.name ?? ''} />
 {@render children()}
-<Dock {current} />

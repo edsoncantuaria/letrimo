@@ -22,5 +22,5 @@ export function receiptMail(to: string, receipt: ReceiptDto, appUrl: string): Ma
     );
   }
   lines.push('', `Ver o recibo: ${appUrl}/recibo/${receipt.numero}`);
-  return { to, subject: `Recibo ${receipt.numero} — Vozin`, text: lines.join('\n') };
+  return { to, subject: `Recibo ${receipt.numero} — Letrimo`, text: lines.join('\n') };
 }

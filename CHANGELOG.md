@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-21
+
+### Changed
+
+- **Rebrand**: Vozin → Letrimo across UI, landing, metadata/OG, logo/favicon, emails, READMEs (EN/PT), docs, package.json, wrangler configs, cookie/session name (`letrimo_session`), export filenames (`roteiros-letrimo.*`), and feed user agent.
+- **New visual identity**: warm paper field (#F4EDDE) with ink text and press-olive accent, Literata (reading) + Schibsted Grotesk (interface) self-hosted variable fonts, 4 px ruled-card surfaces, single top navbar with state marker, no bottom dock, no counters in tabs.
+- **Teleprompter as dark glass**: the Cabine stage is the only dark surface, with a segmented 30-second ruler (one block per sentence, proportional to reading time) and `[[ ]]` gaps that open brackets when the sentence reaches the read line. Replaces the global scaleX progress bar and the per-line scroll glow of 1.1.0.
+- **Landing rebuilt**: interactive proof (feed item → script using real timing/gap logic → review → output), editorial plan comparison table, accessible FAQ accordion (no native `<details>`), single primary CTA per section.
+- **Controls**: custom checkbox/radio, custom state chevron (morphicons removed), native `title` tooltip removed, `datetime-local` leftover style removed.
+- **Database note**: D1 database name remains `cue-db` to avoid destructive migration on existing installs. Worker name is now `letrimo` (see `wrangler.toml`).
+
 ## [1.1.0] - 2026-12-12
 
 ### Changed

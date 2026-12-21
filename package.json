@@ -1,8 +1,8 @@
 {
-  "name": "vozin",
+  "name": "letrimo",
   "version": "1.0.0",
   "private": true,
-  "description": "Vozin — lê feeds RSS, escreve o roteiro de 30 segundos de cada notícia citando a fonte, leva à revisão humana e publica no Telegram. SvelteKit + Hono em Cloudflare Workers + D1.",
+  "description": "Letrimo — lê feeds RSS, escreve o roteiro de 30 segundos de cada notícia citando a fonte, leva à revisão humana e publica no Telegram. SvelteKit + Hono em Cloudflare Workers + D1.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -23,10 +23,12 @@
     "e2e:prepare": "node scripts/prepare-e2e.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@lucide/svelte": "^1.94.0",
     "drizzle-orm": "^0.44.0",
     "fast-xml-parser": "^5.2.0",
     "hono": "^4.8.0",
-    "morphicons": "2.0.2",
     "zod": "^3.25.0"
   },
   "devDependencies": {

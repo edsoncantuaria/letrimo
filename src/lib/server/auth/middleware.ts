@@ -4,7 +4,7 @@ import type { AppBindings } from '../env';
 import { getDb } from '../db/client';
 import { sessionUser } from './service';
 
-export const SESSION_COOKIE = 'vozin_session';
+export const SESSION_COOKIE = 'letrimo_session';
 
 /** Exige sessão válida; coloca o usuário (e, portanto, a workspace) no contexto. */
 export const requireSession = createMiddleware<AppBindings>(async (c, next) => {

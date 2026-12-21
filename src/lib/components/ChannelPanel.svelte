@@ -63,7 +63,8 @@
   <div class="aside-h">
     <h2 id="c-h">Canal do Telegram</h2>
     <Info id="i-canal-p"
-      >O Vozin envia como o bot do canal. O bot precisa ser administrador com permissão de publicar.</Info
+      >O Letrimo envia como o bot do canal. O bot precisa ser administrador com permissão de
+      publicar.</Info
     >
   </div>
   {#if !configured}

@@ -274,7 +274,7 @@ describe('saída: Telegram, agenda, histórico e exportação', () => {
     expect(all.text.trim().split('\r\n')).toHaveLength(3);
     const one = (await output()).historico[0]?.id ?? '';
     const md = await ana.call('GET', `/exportar?formato=md&escopo=item&item=${one}`);
-    expect(md.text).toContain('# Roteiros do Vozin');
+    expect(md.text).toContain('# Roteiros do Letrimo');
     expect(md.text.match(/^## /gm)).toHaveLength(1);
     expect((await ana.call('GET', '/exportar?formato=pdf&escopo=todos')).status).toBe(400);
   });

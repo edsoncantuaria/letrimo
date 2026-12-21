@@ -29,7 +29,7 @@ export class Client {
     headers: Record<string, string> = {},
   ): Promise<Reply<T>> {
     const response = await this.app.request(
-      `http://vozin.test/api${path}`,
+      `http://letrimo.test/api${path}`,
       {
         method,
         headers: {
@@ -43,7 +43,7 @@ export class Client {
       this.env,
     );
     const set = response.headers.get('set-cookie');
-    if (set?.startsWith('vozin_session=')) this.cookie = set.split(';')[0] ?? '';
+    if (set?.startsWith('letrimo_session=')) this.cookie = set.split(';')[0] ?? '';
     const text = await response.text();
     let parsed: unknown = {};
     try {

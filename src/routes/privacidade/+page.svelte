@@ -13,7 +13,7 @@
     O título e o texto de cada notícia são enviados ao provedor de inteligência artificial
     configurado (OpenRouter) para escrever o roteiro. O texto aprovado é enviado ao Telegram quando
     você manda publicar. O pagamento é feito no Mercado Pago, que recebe os dados do cartão
-    diretamente; o Vozin recebe só a confirmação. E-mails de recuperação de senha e de recibo saem
+    diretamente; o Letrimo recebe só a confirmação. E-mails de recuperação de senha e de recibo saem
     por SMTP.
   </p>
   <h2>Seus dados</h2>

@@ -1,13 +1,32 @@
-/* Teleprompter compartilhado: Cabine e landing */
+/* Teleprompter compartilhado (Cabine e landing): vidro escuro encaixado no papel,
+   régua de 30 s segmentada por frase e lacunas que abrem colchetes. */
 .prompter {
   position: relative;
   margin: 0 var(--s5);
   height: clamp(300px, 42vh, 400px);
   overflow: hidden;
-  background: var(--bg);
+  background: var(--vidro);
   border-radius: var(--r);
-  -webkit-mask-image: linear-gradient(transparent, #000 64px, #000 calc(100% - 72px), transparent);
-  mask-image: linear-gradient(transparent, #000 64px, #000 calc(100% - 72px), transparent);
+  box-shadow: inset 0 0 0 1px var(--vidro-2);
+}
+.prompter::before,
+.prompter::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.prompter::before {
+  top: 0;
+  height: 36px;
+  background: linear-gradient(var(--vidro), transparent);
+}
+.prompter::after {
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(transparent, var(--vidro));
 }
 .roll {
   padding: var(--s6) var(--s5) var(--s7);
@@ -20,10 +39,12 @@
   grid-template-columns: 56px 1fr;
   gap: var(--s3);
   padding: var(--s3) 0 var(--s3) var(--s4);
+  font-family: var(--font-read);
   font-size: clamp(1.375rem, 2.1vw, 1.9rem);
   line-height: 1.32;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.005em;
+  color: var(--no-vidro);
 }
 .line .t {
   justify-self: start;
@@ -34,9 +55,10 @@
   border: 0;
   background: none;
   font: 500 var(--fs-sm)/1 var(--font);
-  color: var(--muted);
+  color: var(--vidro-dim);
   text-align: left;
   cursor: default;
+  font-variant-numeric: tabular-nums;
 }
 .work .line .t {
   cursor: pointer;
@@ -45,13 +67,37 @@
   text-decoration-color: transparent;
 }
 .work .line .t:hover {
-  color: var(--text);
+  color: var(--no-vidro);
   text-decoration-color: currentColor;
 }
 .line .gap {
   text-decoration: underline dotted;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 2px;
+  text-decoration-color: var(--ocre-vidro);
+}
+/* lacunas que abrem colchetes quando a frase entra na linha de leitura */
+.line .gap::before,
+.line .gap::after {
+  content: '';
+  display: inline-block;
+  width: 0.28em;
+  height: 0.9em;
+  margin: 0 0.12em;
+  vertical-align: -0.12em;
+  border: 2px solid var(--ocre-vidro);
+  opacity: 0;
+  transform: translateX(0.35em);
+  transition:
+    opacity 320ms var(--ease),
+    transform 320ms var(--ease);
+}
+.line .gap::before {
+  border-right: 0;
+  transform: translateX(-0.35em);
+}
+.line .gap::after {
+  border-left: 0;
 }
 .line::before {
   content: '';
@@ -60,21 +106,26 @@
   top: var(--s3);
   bottom: var(--s3);
   width: 3px;
-  background: var(--accent);
+  background: var(--oliva-vivo);
   opacity: 0;
   transition: opacity 320ms var(--ease);
 }
 .prompter.tocando .line {
-  color: var(--dim);
+  color: var(--vidro-dim);
 }
 .prompter.tocando .line.on {
-  color: var(--text);
+  color: var(--no-vidro);
 }
 .prompter.tocando .line.on::before {
   opacity: 1;
 }
 .prompter.tocando .line.on .t {
-  color: var(--accent);
+  color: var(--oliva-vivo);
+}
+.prompter.tocando .line.on .gap::before,
+.prompter.tocando .line.on .gap::after {
+  opacity: 1;
+  transform: none;
 }
 .prompter.carregando .roll {
   padding-top: var(--s7);
@@ -86,10 +137,6 @@
   justify-content: space-between;
   gap: var(--s2) var(--s4);
   padding: var(--s3) var(--s5) var(--s3);
-}
-.clock .bar {
-  flex: 0 0 100%;
-  order: 3;
 }
 .ctrl {
   display: flex;
@@ -115,8 +162,43 @@
   color: var(--muted);
   font-weight: 500;
 }
+
+/* Régua de 30 s: blocos proporcionais, um por frase */
+.ruler {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  display: flex;
+  gap: 3px;
+  height: 8px;
+}
+.seg-b {
+  flex: 1 1 0;
+  background: var(--elev);
+  border-radius: 2px;
+  overflow: hidden;
+  min-width: 8px;
+}
+.seg-b i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 120ms linear;
+}
 @media (prefers-reduced-motion: reduce) {
   .roll {
     transition: none !important;
+  }
+  .seg-b i {
+    transition: none !important;
+  }
+  .line .gap::before,
+  .line .gap::after {
+    transition: none !important;
+    opacity: 1;
+    transform: none;
   }
 }

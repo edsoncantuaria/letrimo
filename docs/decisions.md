@@ -16,7 +16,7 @@
 
 Issue #6 names `n8n-io/n8n` as the structural reference for workflow automation repositories.
 
-| Reference    | Principle mirrored                                                         | Where in Vozin                                                                                                              | Divergence                                                                                                                                                                     |
+| Reference    | Principle mirrored                                                         | Where in Letrimo                                                                                                            | Divergence                                                                                                                                                                     |
 | ------------ | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `n8n-io/n8n` | Pipeline as first-class deterministic artifact tested with RSS fixtures    | `src/lib/server/services/feeds/`, `src/lib/shared/prompt-version.ts`, `test/unit/feeds.test.ts`, `test/unit/script.test.ts` | Delivered as a full multi-tenant web application (SvelteKit + Hono + D1) rather than a standalone n8n JSON canvas export, covering human review, auth, and billing end to end. |
 | `n8n-io/n8n` | CI quality gates separating static checks, unit/integration tests, and E2E | `.github/workflows/ci.yml` (`check-and-unit` + `e2e`)                                                                       | Uses npm workspaces-free single package on Cloudflare Workers instead of pnpm monorepo.                                                                                        |
@@ -41,4 +41,4 @@ Measured against production code in `src/`:
 | Debug logs (`console.log`)         | 0      | 0                 |
 | `TODO` / `FIXME`                   | 0      | 0                 |
 
-Stylesheets in `src/lib/styles/` are split by domain (`vozin.css`, `landing.css`, `auth.css`, `pauta.css`, `cabine.css`, `prompter.css`, `saida.css`, `planos.css`, `recibo.css`) using a single token palette and typography family (`Atkinson Hyperlegible Next`, self-hosted woff2).
+Stylesheets in `src/lib/styles/` are split by domain (`letrimo.css`, `landing.css`, `auth.css`, `pauta.css`, `cabine.css`, `prompter.css`, `saida.css`, `planos.css`, `recibo.css`) using a single token palette and two self-hosted variable fonts (Literata for reading surfaces, Schibsted Grotesk for interface).

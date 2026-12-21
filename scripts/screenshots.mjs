@@ -14,7 +14,7 @@ const WIDTHS = [
 
 const BAD_TEXT = /\b(lorem ipsum|undefined|NaN)\b|\[object Object\]/i;
 const ORIGIN = { origin: APP_URL };
-const EMAIL = 'capturas@vozin.test';
+const EMAIL = 'capturas@letrimo.test';
 const PASS = 'senha-capturas-2026';
 
 async function waitForUrl(url, timeoutMs = 120_000) {
