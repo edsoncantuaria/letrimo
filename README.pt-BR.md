@@ -13,7 +13,7 @@
     <a href="#configuracao-e-deploy">Deploy</a> ·
     <a href="LICENSE">Licença</a>
   </p>
-  <p><a href="README.md">English</a> · <strong>Português (Brasil)</strong></p>
+  <p><a href="README.md">English</a> · <strong><a href="README.pt-BR.md">Português</a></strong> · <a href="README.es.md">Español</a></p>
 </div>
 
 ![Landing com a prova interativa do roteiro de 30 segundos e foto real de teleprompter de estúdio](docs/assets/landing-1440.png)
@@ -116,6 +116,7 @@ npm run build        # Build de produção para Cloudflare Workers
    - `TELEGRAM_BOT_TOKEN`
    - `PAYMENT_PROVIDER=mercadopago`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` (`starttls` | `tls` | `none`), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+   - Opcionais (rede interna e testes automatizados): `FEED_ALLOW_PRIVATE`, `OPENROUTER_API_BASE`, `TELEGRAM_API_BASE`, `MERCADOPAGO_API_BASE`
 2. Crie o banco D1 na Cloudflare e atualize o `database_id` em `wrangler.toml`:
    ```bash
    npx wrangler d1 create cue-db
@@ -129,6 +130,28 @@ npm run build        # Build de produção para Cloudflare Workers
    ```
 
 ## Estrutura do projeto
+
+```text
+src/
+  lib/
+    shared/          # Validadores puros, lógica de tempo/lacunas do roteiro, planos, prompt versionado
+    server/
+      ai/            # Cliente OpenRouter + construtor de prompt
+      auth/          # Middleware de sessão + serviço de autenticação (incl. exclusão de conta)
+      db/            # Schema Drizzle + cliente D1
+      http/          # Parser de corpo, rate limit, auxiliares de resposta
+      providers/     # Telegram, Mercado Pago, mailer SMTP
+      routes/        # Rotas de API Hono (auth, fontes, notícias, saída, cobrança, conta)
+      services/      # Serviços de domínio (feeds, notícias, publicação, cobrança, exportação)
+    components/      # Componentes de UI Svelte 5 (Prompter, TimeRuler, StoryQueue, TelegramPreview, …)
+    styles/          # Tokens CSS modulares e folhas de estilo por tela (Literata + Schibsted Grotesk, self-hosted)
+  routes/            # Páginas públicas SvelteKit e rotas autenticadas (app)
+migrations/          # Migrations SQL versionadas do D1
+test/                # Testes unitários e de integração Vitest + Miniflare
+e2e/                 # Specs E2E Playwright + servidor de dublês local dos provedores
+scripts/             # Preparação de E2E, gerador de capturas determinísticas, seed opcional de demonstração
+docs/                # Arquitetura, decisões de engenharia e diferenciação visual
+```
 
 Consulte [docs/decisions.md](docs/decisions.md) para as decisões de arquitetura e [docs/diferenciacao.md](docs/diferenciacao.md) para o registro da identidade visual.
 

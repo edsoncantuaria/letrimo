@@ -13,7 +13,7 @@
     <a href="#configuration--deploy">Deploy</a> ·
     <a href="LICENSE">License</a>
   </p>
-  <p><strong>English</strong> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
+  <p><strong><a href="README.md">English</a></strong> · <a href="README.pt-BR.md">Português</a> · <a href="README.es.md">Español</a></p>
 </div>
 
 ![Landing page with the interactive 30-second script proof and a real studio teleprompter photo](docs/assets/landing-1440.png)
@@ -106,6 +106,7 @@ npm run build        # Production Cloudflare Worker bundle
    - `TELEGRAM_BOT_TOKEN`
    - `PAYMENT_PROVIDER=mercadopago`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` (`starttls` | `tls` | `none`), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+   - Optional (internal network and automated tests): `FEED_ALLOW_PRIVATE`, `OPENROUTER_API_BASE`, `TELEGRAM_API_BASE`, `MERCADOPAGO_API_BASE`
 2. Create the D1 database in Cloudflare and update `database_id` in `wrangler.toml`:
    ```bash
    npx wrangler d1 create cue-db
