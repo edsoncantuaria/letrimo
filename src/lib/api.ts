@@ -17,11 +17,28 @@ interface ErrorBody {
   campos?: Record<string, string>;
 }
 
+/** Uma leitura por vez: cada chamada cancela a anterior, e a resposta antiga não vence a nova. */
+export function latest(): () => AbortSignal {
+  let controller: AbortController | undefined;
+  return () => {
+    controller?.abort();
+    controller = new AbortController();
+    return controller.signal;
+  };
+}
+
+/** Leitura substituída por outra mais recente: não é erro para mostrar. */
+export const isAbort = (error: unknown): boolean =>
+  error instanceof ApiError && error.code === 'cancelada';
+
+const aborted = (): ApiError => new ApiError('cancelada', 'Leitura substituída por outra.');
+
 /** Chama a API do Letrimo. Em erro lança ApiError com código, mensagem humana e erros por campo. */
 export async function api<T = Record<string, unknown>>(
   method: string,
   path: string,
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   let response: Response;
   try {
@@ -29,8 +46,10 @@ export async function api<T = Record<string, unknown>>(
       method,
       headers: body === undefined ? undefined : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     });
   } catch {
+    if (signal?.aborted) throw aborted();
     throw new ApiError(
       'sem_conexao',
       'Sem conexão com o servidor. Confira a internet e tente de novo.',
@@ -41,6 +60,7 @@ export async function api<T = Record<string, unknown>>(
     throw new ApiError('nao_autenticado', messageFor('nao_autenticado'), {}, 401);
   }
   const data = (await response.json().catch(() => ({}))) as T & ErrorBody;
+  if (signal?.aborted) throw aborted();
   if (!response.ok) {
     const code = data.erro ?? 'erro_interno';
     throw new ApiError(code, data.mensagem ?? messageFor(code), data.campos ?? {}, response.status);
@@ -48,7 +68,8 @@ export async function api<T = Record<string, unknown>>(
   return data;
 }
 
-export const get = <T>(path: string): Promise<T> => api<T>('GET', path);
+export const get = <T>(path: string, signal?: AbortSignal): Promise<T> =>
+  api<T>('GET', path, undefined, signal);
 export const post = <T = Record<string, unknown>>(path: string, body: unknown = {}): Promise<T> =>
   api<T>('POST', path, body);
 export const put = <T = Record<string, unknown>>(path: string, body: unknown): Promise<T> =>

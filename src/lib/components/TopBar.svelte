@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { Newspaper, ScrollText, Search, Send } from '@lucide/svelte';
   import { post, del, errorMessage } from '$lib/api';
-  import { confirmar, search, toast } from '$lib/ui.svelte';
+  import { confirmar, search, toastError } from '$lib/ui.svelte';
   import Brand from './Brand.svelte';
+  import Icon from './Icon.svelte';
   import Menu from './Menu.svelte';
 
   const SECTIONS = [
-    ['pauta', 'Pauta', Newspaper],
-    ['cabine', 'Cabine', ScrollText],
-    ['saida', 'Saída', Send],
+    ['pauta', 'Pauta', 'file-text'],
+    ['cabine', 'Cabine', 'monitor'],
+    ['saida', 'Saída', 'send'],
   ] as const;
 
   let { current, name }: { current: string; name: string } = $props();
@@ -31,7 +31,7 @@
       await del('/conta');
       window.location.assign('/');
     } catch (error) {
-      toast(errorMessage(error));
+      toastError(errorMessage(error));
     }
   }
 </script>
@@ -40,9 +40,9 @@
 <header class="topbar">
   <Brand />
   <nav class="topnav" aria-label="Seções">
-    {#each SECTIONS as [path, label, Icon] (path)}
+    {#each SECTIONS as [path, label, icon] (path)}
       <a href="/{path}" aria-current={current === path ? 'page' : undefined}>
-        <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+        <Icon name={icon} size={16} />
         <span>{label}</span>
       </a>
     {/each}
@@ -50,7 +50,7 @@
   {#if search.placeholder}
     <label class="search">
       <span class="sr">Buscar</span>
-      <Search size={18} strokeWidth={1.8} aria-hidden="true" />
+      <Icon name="search" />
       <input
         type="text"
         inputmode="search"
@@ -66,8 +66,8 @@
     items={[
       { label: 'Plano e cobrança', href: '/planos' },
       { sep: true, label: '' },
-      { label: 'Excluir conta', danger: true, onselect: apagar },
-      { label: 'Sair', onselect: leave },
+      { label: 'Excluir conta', icon: 'trash-2', danger: true, onselect: apagar },
+      { label: 'Sair', icon: 'log-out', onselect: leave },
     ]}
   />
 </header>

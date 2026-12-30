@@ -1,16 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { del, errorMessage, get, patch, post } from '$lib/api';
+  import { del, errorMessage, get, isAbort, latest, patch, post } from '$lib/api';
   import Empty from '$lib/components/Empty.svelte';
   import ErrorNotice from '$lib/components/ErrorNotice.svelte';
   import Info from '$lib/components/Info.svelte';
+  import NewsList from '$lib/components/NewsList.svelte';
   import PageHead from '$lib/components/PageHead.svelte';
   import PromptPanel from '$lib/components/PromptPanel.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import SourceDialog from '$lib/components/SourceDialog.svelte';
   import SourceRow from '$lib/components/SourceRow.svelte';
   import { plural, shortName } from '$lib/format';
-  import { confirmar, matchesSearch, search, toast } from '$lib/ui.svelte';
+  import { confirmar, matchesSearch, search, toast, toastError } from '$lib/ui.svelte';
   import type { SourceDto } from '$server/services/sources';
   import '$lib/styles/pauta.css';
 
@@ -24,33 +25,39 @@
   let me = $state<Me | null>(null);
   let adding = $state(false);
   let busyId = $state('');
+  let tab = $state<'fontes' | 'pauta'>('fontes');
+  const nextRead = latest();
   const visible = $derived(sources.filter((s) => matchesSearch(s.nome, s.url)));
 
   async function load(): Promise<void> {
     status = 'loading';
+    const signal = nextRead();
     try {
       const [list, account] = await Promise.all([
-        get<{ itens: SourceDto[] }>('/fontes'),
-        get<Me>('/me'),
+        get<{ itens: SourceDto[] }>('/fontes', signal),
+        get<Me>('/me', signal),
       ]);
       sources = list.itens;
       me = account;
       status = 'ready';
-    } catch {
-      status = 'error';
+    } catch (error) {
+      if (!isAbort(error)) status = 'error';
     }
   }
 
-  const refresh = async (): Promise<void> =>
-    void (sources = (await get<{ itens: SourceDto[] }>('/fontes')).itens);
+  async function refresh(): Promise<void> {
+    try {
+      sources = (await get<{ itens: SourceDto[] }>('/fontes', nextRead())).itens;
+    } catch (error) {
+      if (!isAbort(error)) toastError(errorMessage(error));
+    }
+  }
 
   function created(result: { fonte: SourceDto | null; novas: number; erro: string | null }): void {
     void refresh();
-    toast(
-      result.erro
-        ? 'Fonte adicionada, mas o primeiro teste falhou. Veja o aviso na lista.'
-        : `Fonte adicionada. ${result.novas} notícias na fila.`,
-    );
+    if (result.erro)
+      toastError('Fonte adicionada, mas o primeiro teste falhou. Veja o aviso na lista.');
+    else toast(`Fonte adicionada. ${result.novas} notícias na fila.`);
   }
 
   async function toggle(source: SourceDto, ativa: boolean): Promise<void> {
@@ -59,7 +66,7 @@
       source.ativa = ativa;
       toast(ativa ? 'Coleta ligada.' : 'Coleta pausada.');
     } catch (error) {
-      toast(errorMessage(error));
+      toastError(errorMessage(error));
     }
   }
 
@@ -69,14 +76,11 @@
       const result = await post<{ novas: number; erro: string | null }>(
         `/fontes/${source.id}/coletar`,
       );
-      toast(
-        result.erro
-          ? 'Ainda fora do ar. Nova tentativa no próximo ciclo.'
-          : `Coleta concluída: ${result.novas} novas.`,
-      );
+      if (result.erro) toastError('Ainda fora do ar. Nova tentativa no próximo ciclo.');
+      else toast(`Coleta concluída: ${result.novas} novas.`);
       await refresh();
     } catch (error) {
-      toast(errorMessage(error));
+      toastError(errorMessage(error));
     } finally {
       busyId = '';
     }
@@ -95,7 +99,7 @@
       sources = sources.filter((s) => s.id !== source.id);
       toast('Fonte removida.');
     } catch (error) {
-      toast(errorMessage(error));
+      toastError(errorMessage(error));
     }
   }
 
@@ -114,61 +118,78 @@
       Cabine.</Info
     >
   </PageHead>
+  <div class="seg pauta-tabs" role="tablist" aria-label="Pauta">
+    <button
+      role="tab"
+      type="button"
+      aria-selected={tab === 'fontes'}
+      onclick={() => (tab = 'fontes')}>Fontes</button
+    >
+    <button role="tab" type="button" aria-selected={tab === 'pauta'} onclick={() => (tab = 'pauta')}
+      >Pauta</button
+    >
+  </div>
   <div class="two">
-    <section class="panel" aria-labelledby="f-h">
-      <div class="toolbar">
-        <div class="toolbar-head">
-          <h2 id="f-h">Fontes RSS</h2>
-          {#if status === 'ready'}
-            <p class="muted num discrete-meta">
-              {sources.length
-                ? plural(sources.length, 'fonte cadastrada', 'fontes cadastradas')
-                : 'Nenhuma fonte cadastrada'}
-            </p>
-          {/if}
-        </div>
-        <button class="btn btn-primary btn-sm" type="button" onclick={() => (adding = true)}
-          >Adicionar fonte</button
-        >
-      </div>
-      {#if status === 'loading'}
-        <div style="padding:var(--s4)"><Skeleton rows={6} /></div>
-      {:else if status === 'error'}
-        <div style="margin:var(--s4)">
-          <ErrorNotice
-            title="Não foi possível listar as fontes."
-            text="Verifique a conexão e tente de novo."
-            retry={load}
-          />
-        </div>
-      {:else if !sources.length}
-        <Empty
-          title="Nenhuma fonte ainda"
-          text="Cole o endereço de um feed RSS e o Letrimo começa a trazer as notícias para a Cabine."
-        >
+    {#if tab === 'pauta'}
+      <section class="panel" aria-label="Notícias">
+        <NewsList />
+      </section>
+    {:else}
+      <section class="panel" aria-labelledby="f-h">
+        <div class="toolbar">
+          <div class="toolbar-head">
+            <h2 id="f-h">Fontes RSS</h2>
+            {#if status === 'ready'}
+              <p class="muted num discrete-meta">
+                {sources.length
+                  ? plural(sources.length, 'fonte cadastrada', 'fontes cadastradas')
+                  : 'Nenhuma fonte cadastrada'}
+              </p>
+            {/if}
+          </div>
           <button class="btn btn-primary btn-sm" type="button" onclick={() => (adding = true)}
-            >Adicionar a primeira fonte</button
+            >Adicionar fonte</button
           >
-        </Empty>
-      {:else if !visible.length}
-        <Empty
-          title="Nenhuma fonte com “{search.q}”"
-          text="Confira o nome ou o endereço do feed, ou limpe a busca."
-        />
-      {:else}
-        <ul class="list">
-          {#each visible as source (source.id)}
-            <SourceRow
-              {source}
-              busy={busyId === source.id}
-              ontoggle={(on) => toggle(source, on)}
-              oncollect={() => collect(source)}
-              onremove={() => remove(source)}
+        </div>
+        {#if status === 'loading'}
+          <div style="padding:var(--s4)"><Skeleton rows={6} /></div>
+        {:else if status === 'error'}
+          <div style="margin:var(--s4)">
+            <ErrorNotice
+              title="Não foi possível listar as fontes."
+              text="Verifique a conexão e tente de novo."
+              retry={load}
             />
-          {/each}
-        </ul>
-      {/if}
-    </section>
+          </div>
+        {:else if !sources.length}
+          <Empty
+            title="Nenhuma fonte ainda"
+            text="Cole o endereço de um feed RSS e o Letrimo começa a trazer as notícias para a Cabine."
+          >
+            <button class="btn btn-primary btn-sm" type="button" onclick={() => (adding = true)}
+              >Adicionar a primeira fonte</button
+            >
+          </Empty>
+        {:else if !visible.length}
+          <Empty
+            title="Nenhuma fonte com “{search.q}”"
+            text="Confira o nome ou o endereço do feed, ou limpe a busca."
+          />
+        {:else}
+          <ul class="list">
+            {#each visible as source (source.id)}
+              <SourceRow
+                {source}
+                busy={busyId === source.id}
+                ontoggle={(on) => toggle(source, on)}
+                oncollect={() => collect(source)}
+                onremove={() => remove(source)}
+              />
+            {/each}
+          </ul>
+        {/if}
+      </section>
+    {/if}
     {#if me}
       <PromptPanel
         tone={me.tom}

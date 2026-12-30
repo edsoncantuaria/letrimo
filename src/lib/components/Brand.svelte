@@ -7,25 +7,10 @@
 </script>
 
 <a class="brand" {href} aria-label={label}>
-  <!-- Marca: folha de pauta com o marcador de leitura (seta da margem) -->
-  <svg viewBox="0 0 26 26" aria-hidden="true">
-    <rect
-      x="2.5"
-      y="2.5"
-      width="21"
-      height="21"
-      rx="3"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-    />
-    <path
-      d="M7 9.5h9M7 13h12M7 16.5h7"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-    />
-    <path d="M4.6 11.2 2 13l2.6 1.8Z" fill="#3e5a28" />
+  <!-- Selo quadrado em castanho-estúdio com o L -->
+  <svg viewBox="0 0 28 28" aria-hidden="true">
+    <rect width="28" height="28" rx="4" fill="var(--acento)" />
+    <path d="M10 7v14h9" fill="none" stroke="var(--sobre-acento)" stroke-width="3" />
   </svg>
   {#if showName}<span>Letrimo</span>{/if}
 </a>

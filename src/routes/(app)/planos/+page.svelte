@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { get } from '$lib/api';
+  import { get, isAbort, latest } from '$lib/api';
   import CheckoutPanel from '$lib/components/CheckoutPanel.svelte';
   import Dialog from '$lib/components/Dialog.svelte';
   import Empty from '$lib/components/Empty.svelte';
@@ -18,7 +18,10 @@
   import '$lib/styles/planos.css';
 
   let loading = $state<'loading' | 'error' | 'ready'>('loading');
-  let account = $state<Parameters<typeof PlanSummary>[1]['account'] | null>(null);
+  type Account = Parameters<typeof PlanSummary>[1]['account'] & { pagamentoTeste: boolean };
+
+  let account = $state<Account | null>(null);
+  const nextRead = latest();
   let receipts = $state<ReceiptDto[]>([]);
   let plan = $state<PlanId | null>(null);
   let months = $state(12);
@@ -42,22 +45,23 @@
 
   async function load(): Promise<void> {
     loading = 'loading';
+    const signal = nextRead();
     try {
       const [me, list] = await Promise.all([
-        get<NonNullable<typeof account>>('/me'),
-        get<{ itens: ReceiptDto[] }>('/recibos'),
+        get<Account>('/me', signal),
+        get<{ itens: ReceiptDto[] }>('/recibos', signal),
       ]);
       account = me;
       receipts = list.itens;
       loading = 'ready';
-    } catch {
-      loading = 'error';
+    } catch (error) {
+      if (!isAbort(error)) loading = 'error';
     }
   }
 
   onMount(() => {
     search.placeholder = 'Buscar recibo';
-    const mq = matchMedia('(max-width: 1100px)');
+    const mq = matchMedia('(max-width: 1023px)');
     const sync = () => (isMobile = mq.matches);
     sync();
     mq.addEventListener('change', sync);
@@ -133,12 +137,18 @@
         </section>
       </div>
       {#if showDesktopCheckout && plan}
-        <CheckoutPanel {plan} {months} onclose={closeCheckout} />
+        <CheckoutPanel {plan} {months} testMode={account.pagamentoTeste} onclose={closeCheckout} />
       {/if}
     </div>
     {#if isMobile && plan}
       <Dialog open={checkoutOpen} titleId="co-h" drawer onclose={() => (checkoutOpen = false)}>
-        <CheckoutPanel {plan} {months} inDialog onclose={() => (checkoutOpen = false)} />
+        <CheckoutPanel
+          {plan}
+          {months}
+          testMode={account.pagamentoTeste}
+          inDialog
+          onclose={() => (checkoutOpen = false)}
+        />
       </Dialog>
     {/if}
   {/if}

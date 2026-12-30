@@ -37,10 +37,7 @@
 
 <svelte:head><title>Nova senha — Letrimo</title></svelte:head>
 
-<AuthShell
-  lines={['Quase lá.', 'Escolha uma senha nova.', 'E volte para a cabine.']}
-  note="Depois de salvar, o link usado deixa de funcionar."
->
+<AuthShell note="Depois de salvar, o link usado deixa de funcionar.">
   <h1>Nova senha</h1>
   {#if invalid || !token}
     <div class="notice notice-bad banner" role="alert">

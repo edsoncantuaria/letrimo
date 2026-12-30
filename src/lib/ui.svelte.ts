@@ -1,12 +1,26 @@
 /** Estado global da casca: toast, modal de confirmação e busca da página. */
-export const toastState = $state({ message: '', on: false });
+export const toastState = $state({ message: '', on: false, error: false });
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-export function toast(message: string): void {
-  toastState.message = message;
-  toastState.on = true;
+function show(message: string, error: boolean): void {
   clearTimeout(toastTimer);
+  toastState.message = message;
+  toastState.error = error;
+  toastState.on = true;
+}
+
+export function toast(message: string): void {
+  show(message, false);
   toastTimer = setTimeout(() => (toastState.on = false), 3600);
+}
+
+/** Erro fica na tela até a pessoa fechar. */
+export function toastError(message: string): void {
+  show(message, true);
+}
+
+export function dismissToast(): void {
+  toastState.on = false;
 }
 
 export interface ConfirmOptions {

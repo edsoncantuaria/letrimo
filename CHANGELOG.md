@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-30
+
+### Added
+
+- Aviso "Pagamento de demonstração" antes do checkout quando o provedor está em modo de teste (token `TEST-` ou stub local), com os dados do cartão de teste; inclui o pagamento do saldo. Em produção o clique segue direto.
+- Pauta com abas Fontes e Pauta (notícias com "Gerar roteiro").
+- Cancelamento de leituras antigas e "Tentar novamente" em falha de rede, sem encerrar a sessão.
+
+### Changed
+
+- New visual identity: cool cream field, studio walnut accent, Source Serif 4 + Schibsted Grotesk, Feather Icons, white surfaces and a single dark teleprompter window.
+- Landing rebuilt around the interactive teleprompter; the external studio photo was removed.
+- Error toasts stay until dismissed; dialogs lock page scroll and restore focus.
+- Client IP falls back to the right-most `x-forwarded-for` entry when `cf-connecting-ip` is absent.
+
 ## [1.2.0] - 2026-12-21
 
 ### Changed

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { splitOriginal } from '$lib/shared/script';
+  import Icon from './Icon.svelte';
   import Info from './Info.svelte';
 
   let { text, link, highlight = -1 }: { text: string; link: string; highlight?: number } = $props();
@@ -25,9 +26,7 @@
   </blockquote>
   <a class="orig-link" href={link} target="_blank" rel="noopener noreferrer">
     <span>{host}</span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"
-      ><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg
-    >
+    <Icon name="external-link" size={16} />
     <span class="sr">Abrir a matéria na fonte (nova aba)</span>
   </a>
 </aside>

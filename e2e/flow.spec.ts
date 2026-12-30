@@ -61,13 +61,25 @@ test('cadastro → fonte → roteiro → aprovação → Telegram → histórico
   await page.getByLabel(/Redação/).check();
   await expect(page.getByRole('heading', { name: 'Como pagar' })).toBeVisible();
   await page.getByLabel(/Metade agora/).check();
+  // Checkout de teste: o aviso abre antes; Cancelar não inicia pagamento.
+  const payCalls: string[] = [];
+  page.on('request', (r) => r.url().includes('/api/plano/pagar') && payCalls.push(r.url()));
+  const demo = page.getByRole('dialog', { name: 'Pagamento de demonstração' });
   await page.getByRole('button', { name: /^Pagar R\$/ }).click();
+  await expect(demo).toBeVisible();
+  await expect(demo).toContainText('5031 4332 1540 6351');
+  await demo.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(demo).toBeHidden();
+  expect(payCalls).toEqual([]);
+  await page.getByRole('button', { name: /^Pagar R\$/ }).click();
+  await demo.getByRole('button', { name: 'Continuar para o pagamento' }).click();
   await page.getByRole('button', { name: 'Pagar', exact: true }).click();
   await expect(page).toHaveURL(/\/recibo\/2026-\d{6}/);
   await expect(page.getByRole('heading', { name: /Recibo 2026-\d{6}/ })).toBeVisible();
 
   // Saldo da metade restante: segundo pagamento pelo mesmo checkout.
   await page.getByRole('button', { name: /Pagar saldo de/ }).click();
+  await demo.getByRole('button', { name: 'Continuar para o pagamento' }).click();
   await page.getByRole('button', { name: 'Pagar', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Recibo 2026-\d{6}/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Pagar saldo de/ })).toHaveCount(0);
@@ -120,7 +132,9 @@ test('clean UX: badge de cota perto do limite, sem lacunas junto ao título e ch
   const drawer = page.getByRole('dialog');
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole('heading', { name: 'Como pagar' })).toBeVisible();
+  await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
   await drawer.getByRole('button', { name: 'Fechar pagamento' }).click();
   await expect(drawer).toBeHidden();
+  await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
   await expect(page.getByRole('button', { name: /Continuar pagamento/ })).toBeVisible();
 });

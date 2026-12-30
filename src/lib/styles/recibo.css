@@ -21,13 +21,13 @@
 .rc-tbl th {
   text-align: left;
   font-size: var(--fs-sm);
-  color: var(--muted);
+  color: var(--tinta-2);
   font-weight: 600;
   padding: var(--s2) 0;
 }
 .rc-tbl td {
   padding: var(--s3) 0;
-  box-shadow: inset 0 1px 0 var(--bg);
+  box-shadow: inset 0 1px 0 var(--fundo);
   vertical-align: top;
 }
 .rc-tbl td:last-child,
@@ -62,9 +62,9 @@
 .rc-note {
   margin-top: var(--s5);
   padding-top: var(--s4);
-  box-shadow: inset 0 1px 0 var(--bg);
+  box-shadow: inset 0 1px 0 var(--fundo);
   font-size: var(--fs-sm);
-  color: var(--muted);
+  color: var(--tinta-2);
 }
 .rc-ok {
   display: flex;
@@ -77,13 +77,19 @@
     max-width: none;
   }
   .panel {
-    background: #fff !important;
+    background: var(--superficie) !important;
   }
   .muted,
   .rc-tbl th {
-    color: #444 !important;
+    color: var(--tinta-2) !important;
   }
   .pill {
-    color: #000 !important;
+    color: var(--tinta) !important;
   }
+}
+.demo-list {
+  margin: 0 0 var(--s4);
+  padding-left: var(--s5);
+  display: grid;
+  gap: var(--s2);
 }

@@ -23,11 +23,11 @@
     "e2e:prepare": "node scripts/prepare-e2e.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/literata": "^5.3.1",
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
-    "@lucide/svelte": "^1.94.0",
+    "@fontsource-variable/source-serif-4": "^6.0.2",
     "drizzle-orm": "^0.44.0",
     "fast-xml-parser": "^5.2.0",
+    "feather-icons": "^4.29.2",
     "hono": "^4.8.0",
     "zod": "^3.25.0"
   },

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { fitViewport, popIn, popOut } from '$lib/motion';
+  import Icon from './Icon.svelte';
+
   /** Data e hora próprios (calendário + hora/minuto): substitui o datetime-local nativo.
       Valor no mesmo formato: yyyy-mm-ddThh:mm (horário local). */
   let {
@@ -83,7 +86,7 @@
     }}
   >
     <span class:pop-placeholder={!parsed}>{label}</span>
-    <span class="pop-chev" aria-hidden="true"></span>
+    <span class="pop-chev"><Icon name="chevron-down" size={16} /></span>
   </button>
   {#if open}
     <span
@@ -91,17 +94,20 @@
       role="dialog"
       tabindex="-1"
       aria-label={label}
+      use:fitViewport
+      in:popIn
+      out:popOut
       onkeydown={(e) => {
         if (e.key === 'Escape') open = false;
       }}
     >
       <span class="cal-head">
         <button type="button" class="cal-nav" aria-label="Mês anterior" onclick={() => move(-1)}
-          >‹</button
+          ><Icon name="chevron-left" size={16} /></button
         >
         <b>{MONTHS[view.m]} {view.y}</b>
         <button type="button" class="cal-nav" aria-label="Próximo mês" onclick={() => move(1)}
-          >›</button
+          ><Icon name="chevron-right" size={16} /></button
         >
       </span>
       <span class="cal-grid" aria-hidden="true">

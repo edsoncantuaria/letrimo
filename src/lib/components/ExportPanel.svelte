@@ -28,7 +28,7 @@
           { value: 'todos', label: `Todos os roteiros (${counts.todos})` },
           {
             value: 'aba',
-            label: `Só a aba ${tab === 'fila' ? 'Para enviar' : 'Histórico'} (${counts.aba})`,
+            label: `Só a aba ${tab === 'fila' ? 'Agendar' : 'Histórico'} (${counts.aba})`,
           },
           { value: 'item', label: `Só o item selecionado (${counts.item})` },
         ]}

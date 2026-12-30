@@ -42,10 +42,7 @@
 
 <svelte:head><title>Recuperar senha — Letrimo</title></svelte:head>
 
-<AuthShell
-  lines={['Acontece.', 'Hora de refazer a senha.', 'Link de uso único.']}
-  note="O link chega por e-mail, vale por 30 minutos e só funciona uma vez."
->
+<AuthShell note="O link chega por e-mail, vale por 30 minutos e só funciona uma vez.">
   <h1>{sent ? 'Confira seu e-mail' : 'Recuperar senha'}</h1>
   {#if sent}
     <div role="status">

@@ -77,9 +77,13 @@
     >
   </div>
   <Dialog bind:open={detailsOpen} titleId="story-details-title">
-    <h2 id="story-details-title">Detalhes do roteiro</h2>
-    <StoryDetails {story} />
-    <button class="btn" type="button" onclick={() => (detailsOpen = false)}>Fechar</button>
+    <div class="modal-in">
+      <h2 id="story-details-title">Detalhes do roteiro</h2>
+      <StoryDetails {story} />
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick={() => (detailsOpen = false)}>Fechar</button>
+      </div>
+    </div>
   </Dialog>
 {:else}
   <div class="work" data-mostra="roteiro">

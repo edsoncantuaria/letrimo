@@ -9,6 +9,7 @@ import { workspaces } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import type { AppBindings } from '../env';
 import { readBody } from '../http/body';
+import { isTestPayment } from '../providers/mercadopago';
 import { getWorkspace, hasAccess, limitsOf, planName, usageOf } from '../services/entitlement';
 
 export const accountRoutes = new Hono<AppBindings>();
@@ -33,6 +34,7 @@ accountRoutes.get('/me', async (c) => {
     uso: { roteiros: usage.scripts, fontes: usage.sources },
     limites: { roteiros: limits.scripts, fontes: limits.sources },
     ia: Boolean(c.env.OPENROUTER_API_KEY && c.env.OPENROUTER_MODEL),
+    pagamentoTeste: isTestPayment(c.env),
   });
 });
 

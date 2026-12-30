@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { REDUCED_MOTION, createReader } from '$lib/reader.svelte';
   import { MAX_SECONDS, countWords, formatClock, hasGap } from '$lib/shared/script';
+  import Icon from './Icon.svelte';
   import ScriptLines from './ScriptLines.svelte';
   import SelectBox from './SelectBox.svelte';
   import TimeRuler from './TimeRuler.svelte';
@@ -74,9 +75,7 @@
         aria-label="Reiniciar leitura"
         onclick={reader.restart}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"
-          ><path d="M4 5v5h5M4.6 14a8 8 0 1 0 1.9-8.3L4 10" /></svg
-        >
+        <Icon name="rotate-ccw" />
       </button>
       <label class="speed">
         <span class="sr">Velocidade da leitura</span>

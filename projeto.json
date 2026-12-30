@@ -3,23 +3,22 @@
   "slug": "letrimo",
   "descricao": "Lê feeds RSS escolhidos, escreve roteiros de 30 segundos citando a fonte e marcando lacunas, leva à revisão humana em teleprompter e publica no Telegram.",
   "paleta": [
-    "#F4EDDE papel-quente",
-    "#FBF7EA cartao",
-    "#EFE7D2 elevado",
-    "#D8CDB4 fio",
-    "#27221A tinta",
-    "#6F6554 tinta-secundaria",
-    "#3E5A28 acao-oliva-imprensa",
-    "#8A5A10 revisao-ocre",
-    "#A6402D falha-tijolo",
-    "#56639B novo-ardosia",
-    "#20291E vidro-da-cabine"
+    "#F8F7F5 fundo",
+    "#FFFFFF superficie",
+    "#F1EFEA superficie-sutil",
+    "#1A1715 tinta",
+    "#58504A tinta-2",
+    "#6B4226 castanho-estudio",
+    "#52311B castanho-forte",
+    "#F5EDE6 acento-suave",
+    "#141619 vidro",
+    "#F4C96B vidro-sinal",
+    "#1F6B3A ok",
+    "#8A5A00 aguardando",
+    "#A3321C falha"
   ],
-  "fontes": [
-    "Literata Variable (opsz)",
-    "Schibsted Grotesk Variable"
-  ],
-  "forma": "cartao de pauta com cantos 4px e reguas de 1px; teleprompter como unica janela escura de vidro sobre o papel",
+  "fontes": ["Source Serif 4 Variable", "Schibsted Grotesk Variable"],
+  "forma": "raio 3px em controles e 4px em paineis, fios de 1px, teleprompter como unica janela escura",
   "navegacao": "navbar unica no topo com icones de pacote e marcador do item ativo; no celular o fluxo vira segmento no topo; planos no menu da conta",
   "anti_padrao": [
     "grade de cards iguais",
@@ -28,19 +27,19 @@
     "contador em aba ou navbar",
     "inter/cta preto/filete"
   ],
-  "campo": "papel-quente claro dominante com tinta de impressao no texto e oliva-imprensa contida em acao e aprovado; publicado = tinta cheia (impresso)",
-  "layout": "Forma: cartao de pauta 4px com reguas de 1px e vidro escuro unico; Navegacao: navbar unica no topo, segmento no celular, planos na conta; Anti-padrao: grade de cards iguais, hero centralizado com gradiente, dock inferior; Campo: papel-quente + tinta + oliva-imprensa com estados em ardosia/ocre/tijolo; lê feeds RSS/Atom públicos, escreve roteiros de 30 segundos citando a fonte com lacunas [[ ]], revisão humana em teleprompter e publicação no Telegram em SvelteKit + Hono + D1; animação-assinatura: régua de 30s segmentada por frase (cada frase é dona de um bloco proporcional) e lacunas que abrem colchetes na linha de leitura, reduced-motion estático; landing com foto real de teleprompter de estudio licenciada e embutida (docs/creditos.md)",
+  "campo": "creme-frio claro com superficies brancas e castanho-estudio contido em acao e item ativo",
+  "layout": "Cabine-First: hero assimetrico com teleprompter interativo, fluxo em tres colunas por fios, regras de verificacao, planos em grade tabular; navbar unica no topo; animacao-assinatura: regua de 30s segmentada por frase e colchetes de lacuna; sem foto externa",
   "distancia_vizinhos": {
-    "velmia": "fio do dia preenchendo -> regua segmentada por frase; sálvia/Fraunces/Outfit -> papel/Literata+Schibsted",
+    "velmia": "fio do dia preenchendo -> regua segmentada por frase; sálvia/Fraunces/Outfit -> creme-frio/castanho e Source Serif 4",
     "vekaro": "ticket assentando -> colchetes de lacuna; navbar única no topo",
     "habora": "ticket assentando -> regua de blocos; tipografia de leitura serifada",
     "mirton": "SplitFlapText -> nenhum flip; régua de 30s por frase",
-    "lelko": "campo claro papel-quente com oliva; sem colisão",
+    "lelko": "creme-frio com castanho-estudio; sem colisão",
     "trunva": "silhueta do nome distinta (Letrimo 3 sílabas, sem tr+vogal+n); identidade própria",
     "tovena": "vidro escuro único em vez de campo escuro dominante",
     "dofri": "sem selo circular nem mensagens assentando; régua linear segmentada",
     "jovara": "sem FoldText; lacunas abrem colchetes",
-    "sazumi": "paleta oliva/tinta distinta",
+    "sazumi": "paleta castanho/tinta distinta",
     "bivon": "sem TrueFocus; linha de leitura com barra de 3px + régua",
     "nuncia": "sem revelação por caractere nem varredura de botão; preenchimento por bloco de frase"
   }

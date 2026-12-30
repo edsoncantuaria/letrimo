@@ -86,6 +86,7 @@ async function seedDemoFlow(page) {
   await page.getByLabel(/Redação/).check();
   await page.getByLabel(/Metade agora/).check();
   await page.getByRole('button', { name: /^Pagar R\$/ }).click();
+  await page.getByRole('button', { name: 'Continuar para o pagamento' }).click();
   await page.getByRole('button', { name: 'Pagar', exact: true }).click();
   await page.waitForURL(/\/recibo\/2026-\d{6}/);
   return new URL(page.url()).pathname;

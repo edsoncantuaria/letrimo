@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { del, errorMessage, get, post } from '$lib/api';
+  import { del, errorMessage, get, isAbort, latest, post } from '$lib/api';
   import ChannelDialog from '$lib/components/ChannelDialog.svelte';
   import ChannelPanel from '$lib/components/ChannelPanel.svelte';
   import Empty from '$lib/components/Empty.svelte';
@@ -11,7 +11,7 @@
   import PageHead from '$lib/components/PageHead.svelte';
   import ScheduleDialog from '$lib/components/ScheduleDialog.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
-  import { confirmar, matchesSearch, search, toast } from '$lib/ui.svelte';
+  import { confirmar, matchesSearch, search, toast, toastError } from '$lib/ui.svelte';
   import type { ChannelDto } from '$server/services/channel';
   import type { OutputItem } from '$server/services/publishing';
   import '$lib/styles/pauta.css';
@@ -38,12 +38,14 @@
     [...data.fila, ...data.historico].find((i) => i.id === selectedId) ?? items[0],
   );
 
+  const nextRead = latest();
+
   async function load(): Promise<void> {
     try {
-      data = await get<Output>('/saida');
+      data = await get<Output>('/saida', nextRead());
       loading = 'ready';
-    } catch {
-      loading = 'error';
+    } catch (error) {
+      if (!isAbort(error)) loading = 'error';
     }
   }
 
@@ -53,7 +55,7 @@
       await task();
       await load();
     } catch (error) {
-      toast(errorMessage(error));
+      toastError(errorMessage(error));
     } finally {
       busyId = '';
     }
@@ -65,11 +67,8 @@
       const result = await post<{ resultado: 'ok' | 'falha' }>(`/saida/${item.id}/enviar`);
       tab = 'historico';
       selectedId = item.id;
-      toast(
-        result.resultado === 'ok'
-          ? `Enviado para ${data.canal?.canal}.`
-          : 'O Telegram recusou o envio. Veja o motivo no histórico.',
-      );
+      if (result.resultado === 'ok') toast(`Enviado para ${data.canal?.canal}.`);
+      else toastError('O Telegram recusou o envio. Veja o motivo no histórico.');
     });
   }
 
@@ -145,7 +144,7 @@
               role="tab"
               type="button"
               aria-selected={tab === 'fila'}
-              onclick={() => (tab = 'fila')}>Para enviar</button
+              onclick={() => (tab = 'fila')}>Agendar</button
             >
             <button
               role="tab"

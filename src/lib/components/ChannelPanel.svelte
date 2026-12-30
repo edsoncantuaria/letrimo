@@ -1,6 +1,6 @@
 <script lang="ts">
   import { errorMessage, patch, post, put } from '$lib/api';
-  import { toast } from '$lib/ui.svelte';
+  import { toast, toastError } from '$lib/ui.svelte';
   import type { ChannelDto } from '$server/services/channel';
   import type { OutputItem } from '$server/services/publishing';
   import Info from './Info.svelte';
@@ -31,7 +31,7 @@
     try {
       channel = await patch<ChannelDto>('/canal/preferencias', { [key]: value });
     } catch (error) {
-      toast(errorMessage(error));
+      toastError(errorMessage(error));
     }
   }
 
@@ -41,7 +41,7 @@
       await post('/canal/testar');
       toast(`Conexão com ${channel?.canal} funcionando.`);
     } catch (error) {
-      toast(errorMessage(error));
+      toastError(errorMessage(error));
     } finally {
       testing = false;
     }
@@ -54,7 +54,7 @@
       onhashtags(tags.trim());
       toast('Hashtags salvas para este roteiro.');
     } catch (error) {
-      toast(errorMessage(error));
+      toastError(errorMessage(error));
     }
   }
 </script>

@@ -39,10 +39,7 @@
 
 <svelte:head><title>Entrar — Letrimo</title></svelte:head>
 
-<AuthShell
-  lines={['A pauta já está na fila.', 'Abra a cabine.', 'Leia antes de ir ao ar.']}
-  note="Cada roteiro cita a fonte e passa por revisão humana antes de publicar."
->
+<AuthShell note="Cada roteiro cita a fonte e passa por revisão humana antes de publicar.">
   <h1>Entrar</h1>
   <p class="lead">Volte para a sua fila de roteiros.</p>
   {#if reset}

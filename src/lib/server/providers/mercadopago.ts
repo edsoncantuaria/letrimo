@@ -37,6 +37,16 @@ export interface ProviderPayment {
 
 const base = (env: Env): string => env.MERCADOPAGO_API_BASE ?? DEFAULT_BASE;
 
+const LOCAL_HOSTS = ['127.0.0.1', 'localhost'];
+
+/** Checkout de teste (token TEST- ou stub local). Só este booleano vai ao navegador. */
+export function isTestPayment(env: Env): boolean {
+  const token = env.MERCADOPAGO_ACCESS_TOKEN;
+  if (!token) return false;
+  if (token.startsWith('TEST-')) return true;
+  return URL.canParse(base(env)) && LOCAL_HOSTS.includes(new URL(base(env)).hostname);
+}
+
 async function request<T>(
   fetchFn: typeof fetch,
   env: Env,

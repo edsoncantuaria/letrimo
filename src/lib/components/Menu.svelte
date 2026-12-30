@@ -1,5 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { fitViewport, popIn, popOut } from '$lib/motion';
+  import Icon, { type IconName } from './Icon.svelte';
 
   export interface MenuItem {
     label: string;
@@ -8,6 +10,7 @@
     danger?: boolean;
     sep?: boolean;
     class?: string;
+    icon?: IconName;
   }
 
   let {
@@ -54,37 +57,25 @@
     aria-label={label}
     onclick={toggle}
   >
-    {#if icon === 'user'}
-      <svg viewBox="0 0 24 24"
-        ><circle cx="12" cy="8.5" r="3.6" /><path
-          d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"
-        /></svg
-      >
-    {:else}
-      <svg viewBox="0 0 24 24"
-        ><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle
-          cx="19"
-          cy="12"
-          r="1.2"
-        /></svg
-      >
-    {/if}
+    <Icon name={icon === 'user' ? 'user' : 'more-horizontal'} />
   </button>
   {#if open}
-    <div class="menu" class:up role="menu">
+    <div class="menu" class:up role="menu" use:fitViewport in:popIn out:popOut>
       {#each items as item, i (i)}
         {#if item.sep}
           <hr />
         {:else if item.href}
-          <a role="menuitem" href={item.href} class={item.class} onclick={() => close()}
-            >{item.label}</a
+          <a role="menuitem" href={item.href} class={item.class} onclick={() => close()}>
+            {#if item.icon}<Icon name={item.icon} size={16} />{/if}{item.label}</a
           >
         {:else}
           <button
             role="menuitem"
             type="button"
             class="{item.danger ? 'danger' : ''} {item.class ?? ''}"
-            onclick={() => choose(item)}>{item.label}</button
+            onclick={() => choose(item)}
+          >
+            {#if item.icon}<Icon name={item.icon} size={16} />{/if}{item.label}</button
           >
         {/if}
       {/each}

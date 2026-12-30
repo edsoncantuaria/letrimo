@@ -1,37 +1,18 @@
-/* Teleprompter compartilhado (Cabine e landing): vidro escuro encaixado no papel,
+/* Teleprompter compartilhado (Cabine e landing): a única janela escura da interface,
    régua de 30 s segmentada por frase e lacunas que abrem colchetes. */
 .prompter {
   position: relative;
   margin: 0 var(--s5);
   height: clamp(300px, 42vh, 400px);
   overflow: hidden;
+  overscroll-behavior: contain;
   background: var(--vidro);
-  border-radius: var(--r);
-  box-shadow: inset 0 0 0 1px var(--vidro-2);
-}
-.prompter::before,
-.prompter::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-.prompter::before {
-  top: 0;
-  height: 36px;
-  background: linear-gradient(var(--vidro), transparent);
-}
-.prompter::after {
-  bottom: 0;
-  height: 44px;
-  background: linear-gradient(transparent, var(--vidro));
+  border-radius: var(--r-controle);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vidro-tinta) 14%, transparent);
 }
 .roll {
   padding: var(--s6) var(--s5) var(--s7);
-  will-change: transform;
-  transition: transform 450ms var(--ease);
+  transition: transform 240ms var(--ease-entrada);
 }
 .line {
   position: relative;
@@ -39,12 +20,12 @@
   grid-template-columns: 56px 1fr;
   gap: var(--s3);
   padding: var(--s3) 0 var(--s3) var(--s4);
-  font-family: var(--font-read);
+  font-family: var(--f-display);
   font-size: clamp(1.375rem, 2.1vw, 1.9rem);
   line-height: 1.32;
   font-weight: 500;
   letter-spacing: -0.005em;
-  color: var(--no-vidro);
+  color: var(--vidro-tinta);
 }
 .line .t {
   justify-self: start;
@@ -54,8 +35,8 @@
   padding: 0.6em 0 0;
   border: 0;
   background: none;
-  font: 500 var(--fs-sm)/1 var(--font);
-  color: var(--vidro-dim);
+  font: 500 var(--fs-sm)/1 var(--f-ui);
+  color: color-mix(in srgb, var(--vidro-tinta) 62%, var(--vidro));
   text-align: left;
   cursor: default;
   font-variant-numeric: tabular-nums;
@@ -66,15 +47,21 @@
   text-underline-offset: 0.25em;
   text-decoration-color: transparent;
 }
-.work .line .t:hover {
-  color: var(--no-vidro);
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .work .line .t:hover {
+    color: var(--vidro-tinta);
+    text-decoration-color: currentColor;
+  }
 }
 .line .gap {
+  color: var(--vidro-sinal);
   text-decoration: underline dotted;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 2px;
-  text-decoration-color: var(--ocre-vidro);
+  text-decoration-color: var(--vidro-sinal);
+}
+.prompter .t:focus-visible {
+  outline-color: var(--vidro-sinal);
 }
 /* lacunas que abrem colchetes quando a frase entra na linha de leitura */
 .line .gap::before,
@@ -85,16 +72,12 @@
   height: 0.9em;
   margin: 0 0.12em;
   vertical-align: -0.12em;
-  border: 2px solid var(--ocre-vidro);
-  opacity: 0;
-  transform: translateX(0.35em);
-  transition:
-    opacity 320ms var(--ease),
-    transform 320ms var(--ease);
+  border: 2px solid var(--vidro-sinal);
+  opacity: 0.65;
+  transition: opacity 140ms var(--ease-entrada);
 }
 .line .gap::before {
   border-right: 0;
-  transform: translateX(-0.35em);
 }
 .line .gap::after {
   border-left: 0;
@@ -106,26 +89,25 @@
   top: var(--s3);
   bottom: var(--s3);
   width: 3px;
-  background: var(--oliva-vivo);
+  background: var(--vidro-sinal);
   opacity: 0;
-  transition: opacity 320ms var(--ease);
 }
 .prompter.tocando .line {
-  color: var(--vidro-dim);
+  color: color-mix(in srgb, var(--vidro-tinta) 62%, var(--vidro));
 }
 .prompter.tocando .line.on {
-  color: var(--no-vidro);
+  color: var(--vidro-tinta);
 }
 .prompter.tocando .line.on::before {
   opacity: 1;
 }
 .prompter.tocando .line.on .t {
-  color: var(--oliva-vivo);
+  color: var(--vidro-sinal);
 }
 .prompter.tocando .line.on .gap::before,
 .prompter.tocando .line.on .gap::after {
   opacity: 1;
-  transform: none;
+  transition-duration: 240ms;
 }
 .prompter.carregando .roll {
   padding-top: var(--s7);
@@ -159,7 +141,7 @@
   min-width: 7.5ch;
 }
 .clock .time span {
-  color: var(--muted);
+  color: var(--tinta-2);
   font-weight: 500;
 }
 
@@ -175,30 +157,28 @@
 }
 .seg-b {
   flex: 1 1 0;
-  background: var(--elev);
-  border-radius: 2px;
+  background: var(--superficie-sutil);
+  border-radius: var(--r-controle);
   overflow: hidden;
   min-width: 8px;
 }
 .seg-b i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--acento);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 120ms linear;
+  transition: transform 240ms var(--ease-entrada);
 }
 @media (prefers-reduced-motion: reduce) {
-  .roll {
-    transition: none !important;
-  }
-  .seg-b i {
+  .roll,
+  .seg-b i,
+  .line .gap::before,
+  .line .gap::after {
     transition: none !important;
   }
   .line .gap::before,
   .line .gap::after {
-    transition: none !important;
     opacity: 1;
-    transform: none;
   }
 }

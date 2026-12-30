@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { page } from '$app/state';
-  import { errorMessage, get, post } from '$lib/api';
+  import { errorMessage, get, isAbort, latest, post } from '$lib/api';
   import Brand from '$lib/components/Brand.svelte';
+  import DemoPaymentDialog from '$lib/components/DemoPaymentDialog.svelte';
   import ErrorNotice from '$lib/components/ErrorNotice.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import { dateLabel } from '$lib/format';
   import { brl, installmentCents } from '$lib/shared/plans';
-  import { toast } from '$lib/ui.svelte';
+  import { toastError } from '$lib/ui.svelte';
   import type { ReceiptDto } from '$server/services/billing';
   import '$lib/styles/recibo.css';
 
@@ -15,6 +16,9 @@
   let failed = $state(false);
   let waiting = $state(false);
   let busy = $state(false);
+  let testMode = $state(false);
+  let warning = $state(false);
+  const nextRead = latest();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const fresh = $derived(page.url.searchParams.get('novo') === '1');
   const way = $derived(
@@ -28,13 +32,21 @@
   );
 
   async function load(attempt = 0): Promise<void> {
+    const signal = nextRead();
     try {
-      receipt = await get<ReceiptDto>(`/recibos/${page.params.numero}`);
+      // o aviso de teste precisa ser conhecido antes de o botão de pagar aparecer
+      testMode = (await get<{ pagamentoTeste: boolean }>('/me', signal)).pagamentoTeste;
+      receipt = await get<ReceiptDto>(`/recibos/${page.params.numero}`, signal);
       waiting = fresh && receipt.pagoCents === 0 && attempt < 15;
       if (waiting) timer = setTimeout(() => load(attempt + 1), 2000);
-    } catch {
-      failed = true;
+    } catch (error) {
+      if (!isAbort(error)) failed = true;
     }
+  }
+
+  function confirmBalance(): void {
+    if (testMode) warning = true;
+    else void payBalance();
   }
 
   async function payBalance(): Promise<void> {
@@ -42,7 +54,7 @@
     try {
       window.location.assign((await post<{ url: string }>(`/plano/saldo/${receipt?.numero}`)).url);
     } catch (error) {
-      toast(errorMessage(error));
+      toastError(errorMessage(error));
       busy = false;
     }
   }
@@ -57,8 +69,8 @@
   <div class="page-head no-print"><h1>Recibo</h1></div>
   {#if failed}
     <ErrorNotice
-      title="Recibo não encontrado."
-      text="Ele pode pertencer a outra conta ou ter sido digitado errado."
+      title="Não foi possível abrir o recibo."
+      text="Confira a conexão. Se persistir, o recibo pode ser de outra conta ou o número está errado."
       retry={() => ((failed = false), load())}
     />
   {:else if !receipt}
@@ -119,7 +131,7 @@
           class="btn btn-primary"
           type="button"
           class:is-loading={busy}
-          onclick={payBalance}
+          onclick={confirmBalance}
           ><span class="btn-label">Pagar saldo de {brl(receipt.restoCents)}</span></button
         >{/if}
       <button class="btn" type="button" onclick={() => window.print()}
@@ -128,4 +140,5 @@
       <a class="btn btn-quiet" href="/planos">Voltar para plano e cobrança</a>
     </div>
   {/if}
+  <DemoPaymentDialog bind:open={warning} onproceed={payBalance} />
 </main>

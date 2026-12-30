@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { page } from '$app/state';
-  import { del, errorMessage, get, post, put } from '$lib/api';
+  import { del, errorMessage, get, isAbort, latest, post, put } from '$lib/api';
   import { visibleStories } from '$lib/cabine';
   import CabineStage from '$lib/components/CabineStage.svelte';
   import Empty from '$lib/components/Empty.svelte';
@@ -12,7 +12,7 @@
   import StoryQueue from '$lib/components/StoryQueue.svelte';
   import { plural } from '$lib/format';
   import { stripMarks } from '$lib/shared/script';
-  import { confirmar, search, toast } from '$lib/ui.svelte';
+  import { confirmar, search, toast, toastError } from '$lib/ui.svelte';
   import type { StoryDto } from '$server/services/stories';
   import '$lib/styles/cabine.css';
 
@@ -30,8 +30,12 @@
   const visible = $derived(visibleStories(stories, filter, order, search.q));
   const position = $derived(visible.findIndex((s) => s.id === selectedId) + 1);
 
+  let detailFailed = $state(false);
+  const nextDetail = latest();
+  const nextList = latest();
+
   async function loadDetail(id: string): Promise<void> {
-    const loaded = await get<StoryDto>(`/noticias/${id}`);
+    const loaded = await get<StoryDto>(`/noticias/${id}`, nextDetail());
     if (id !== selectedId) return;
     detail = loaded;
     const index = stories.findIndex((s) => s.id === id);
@@ -43,24 +47,25 @@
     editing = false;
     if (mobileView) view = 'roteiro';
     detail = stories.find((s) => s.id === id) ?? null;
+    detailFailed = false;
     try {
       await loadDetail(id);
     } catch (error) {
-      toast(errorMessage(error));
+      if (!isAbort(error)) detailFailed = true;
     }
   }
 
   async function load(): Promise<void> {
     loading = 'loading';
     try {
-      stories = (await get<{ itens: StoryDto[] }>('/noticias')).itens;
+      stories = (await get<{ itens: StoryDto[] }>('/noticias', nextList())).itens;
       loading = 'ready';
       const wanted = page.url.searchParams.get('noticia');
       const first =
         stories.find((s) => s.id === wanted) ?? visibleStories(stories, 'todos', 'recentes', '')[0];
       if (first) await select(first.id, Boolean(wanted));
-    } catch {
-      loading = 'error';
+    } catch (error) {
+      if (!isAbort(error)) loading = 'error';
     }
   }
 
@@ -69,7 +74,7 @@
     try {
       await task();
     } catch (error) {
-      toast(errorMessage(error));
+      if (!isAbort(error)) toastError(errorMessage(error));
     } finally {
       busy = false;
     }
@@ -87,7 +92,7 @@
       await tick();
       stage?.startReading();
     } catch (error) {
-      toast(errorMessage(error));
+      if (!isAbort(error)) toastError(errorMessage(error));
     } finally {
       generating = false;
     }
@@ -168,7 +173,7 @@
       await navigator.clipboard.writeText(text);
       toast('Roteiro copiado.');
     } catch {
-      toast('Não foi possível copiar. Selecione o texto e copie manualmente.');
+      toastError('Não foi possível copiar. Selecione o texto e copie manualmente.');
     }
   }
 
@@ -243,6 +248,13 @@
         onselect={(id) => select(id)}
       />
       <section class="panel stage" aria-live="polite">
+        {#if detailFailed}
+          <ErrorNotice
+            title="Não foi possível abrir a notícia."
+            text="A conexão falhou. Nada foi perdido."
+            retry={() => select(selectedId)}
+          />
+        {/if}
         {#if detail}
           <CabineStage
             bind:this={stage}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import Icon from '$lib/components/Icon.svelte';
 </script>
 
 <svelte:head
@@ -9,13 +10,9 @@
 
 <main
   id="main"
-  style="min-height:100vh;display:grid;place-content:center;justify-items:start;gap:var(--s4);padding:var(--s5)"
+  style="min-height:100dvh;display:grid;place-content:center;justify-items:start;gap:var(--s4);padding:var(--s5)"
 >
-  <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
-    <rect x="2" y="3" width="14" height="3.4" rx="1" fill="#1A1D21" opacity=".35" />
-    <rect x="2" y="10.3" width="20" height="3.4" rx="1" fill="#1A1D21" opacity=".15" />
-    <rect x="2" y="17.6" width="11" height="3.4" rx="1" fill="#1A1D21" opacity=".35" />
-  </svg>
+  <Icon name="alert-triangle" size={40} />
   {#if page.status === 404}
     <h1>Esta linha ficou sem roteiro.</h1>
     <p class="muted" style="max-width:44ch">

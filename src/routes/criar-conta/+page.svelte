@@ -40,10 +40,7 @@
 
 <svelte:head><title>Criar conta — Letrimo</title></svelte:head>
 
-<AuthShell
-  lines={['Escolha as fontes.', 'Deixe o roteiro com a gente.', 'Aprove e publique.']}
-  note="Teste por 7 dias, sem cartão. Depois você escolhe um plano."
->
+<AuthShell note="Teste por 7 dias, sem cartão. Depois você escolhe um plano.">
   <h1>Criar conta</h1>
   <p class="lead">Sete dias para testar com as suas fontes, sem cartão.</p>
   {#if failure}<div class="notice notice-bad banner" role="alert">

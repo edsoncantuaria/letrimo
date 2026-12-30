@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { popIn, popOut } from '$lib/motion';
+  import Icon from './Icon.svelte';
+
   let {
     id,
     children,
@@ -44,10 +47,16 @@
   aria-controls={id}
   onclick={toggle}
 >
-  <span aria-hidden="true">i</span>
+  <Icon name="info" />
 </button>
 {#if open}
-  <span class="pop" {id} role="tooltip" bind:this={box} style="left:{pos.left}px;top:{pos.top}px"
-    >{@render children()}</span
+  <span
+    class="pop"
+    {id}
+    role="tooltip"
+    bind:this={box}
+    style="left:{pos.left}px;top:{pos.top}px"
+    in:popIn
+    out:popOut>{@render children()}</span
   >
 {/if}

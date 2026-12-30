@@ -3,6 +3,7 @@
   import { PROMPT_VERSION } from '$lib/shared/prompt-version';
   import { toast } from '$lib/ui.svelte';
   import Dialog from './Dialog.svelte';
+  import Icon from './Icon.svelte';
   import SelectBox from './SelectBox.svelte';
 
   let {
@@ -40,7 +41,7 @@
       aria-expanded={rulesOpen}
       onclick={() => (rulesOpen = true)}
     >
-      <span aria-hidden="true">i</span>
+      <Icon name="info" />
     </button>
   </div>
   <div class="field tone-field">
@@ -78,7 +79,7 @@
         aria-label="Fechar regras do roteiro"
         onclick={() => (rulesOpen = false)}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12" /></svg>
+        <Icon name="x" />
       </button>
     </div>
     <p class="drawer-note">
@@ -87,11 +88,7 @@
     </p>
     <section class="grp grp-fixed" aria-labelledby="g-fix">
       <h3 id="g-fix">
-        <svg viewBox="0 0 24 24" aria-hidden="true"
-          ><rect x="5" y="11" width="14" height="9" rx="2" /><path
-            d="M8 11V8a4 4 0 0 1 8 0v3"
-          /></svg
-        >Fixo no sistema
+        <Icon name="lock" size={16} />Fixo no sistema
       </h3>
       <dl class="spec">
         <div>

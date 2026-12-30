@@ -1,4 +1,7 @@
 <script lang="ts" generics="T extends string | number">
+  import { fitViewport, popIn, popOut } from '$lib/motion';
+  import Icon from './Icon.svelte';
+
   /** Seletor próprio (listbox acessível): substitui o <select> nativo. */
   let {
     id,
@@ -64,10 +67,10 @@
     }}
   >
     <span>{selected?.label ?? ''}</span>
-    <span class="pop-chev" aria-hidden="true"></span>
+    <span class="pop-chev"><Icon name="chevron-down" size={16} /></span>
   </button>
   {#if open}
-    <span class="sel-pop" role="listbox" aria-label={label}>
+    <span class="sel-pop" role="listbox" aria-label={label} use:fitViewport in:popIn out:popOut>
       {#each options as o, i (o.value)}
         <button
           type="button"
@@ -79,7 +82,7 @@
           onclick={() => pick(o.value)}
         >
           <span>{o.label}</span>
-          {#if o.value === value}<span aria-hidden="true">✓</span>{/if}
+          {#if o.value === value}<Icon name="check" size={16} />{/if}
         </button>
       {/each}
     </span>

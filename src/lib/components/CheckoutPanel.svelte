@@ -1,5 +1,7 @@
 <script lang="ts">
   import { ApiError, post } from '$lib/api';
+  import DemoPaymentDialog from './DemoPaymentDialog.svelte';
+  import Icon from './Icon.svelte';
   import SelectBox from './SelectBox.svelte';
   import {
     BALANCE_DAYS,
@@ -17,9 +19,17 @@
   let {
     plan,
     months,
+    testMode,
     inDialog = false,
     onclose,
-  }: { plan: PlanId; months: number; inDialog?: boolean; onclose?: () => void } = $props();
+  }: {
+    plan: PlanId;
+    months: number;
+    testMode: boolean;
+    inDialog?: boolean;
+    onclose?: () => void;
+  } = $props();
+  let warning = $state(false);
   let mode = $state<PayMode>('metade');
   let installments = $state(6);
   let busy = $state(false);
@@ -40,6 +50,11 @@
     ['parcelas', 'Parcelar no cartão'],
     ['metade', `Metade agora, o resto em ${BALANCE_DAYS} dias`],
   ];
+
+  function confirmPay(): void {
+    if (testMode) warning = true;
+    else void pay();
+  }
 
   async function pay(): Promise<void> {
     busy = true;
@@ -64,7 +79,7 @@
     <h2 id="co-h">Como pagar</h2>
     {#if onclose}
       <button type="button" class="icon-btn" aria-label="Fechar pagamento" onclick={onclose}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12" /></svg>
+        <Icon name="x" />
       </button>
     {/if}
   </div>
@@ -74,7 +89,7 @@
       <label class="opt">
         <input type="radio" name="modo" value={id} bind:group={mode} />
         <span><b>{label}</b></span>
-        <span class="price" style="font-weight:500;color:var(--muted)"
+        <span class="price" style="font-weight:500;color:var(--tinta-2)"
           >{id === 'tudo'
             ? brl(total)
             : id === 'parcelas'
@@ -120,7 +135,7 @@
     style="width:100%"
     type="button"
     class:is-loading={busy}
-    onclick={pay}
+    onclick={confirmPay}
     ><span class="btn-label">Pagar {brl(mode === 'parcelas' ? total : now)}</span></button
   >
   <p class="muted" style="font-size:var(--fs-sm);margin-top:var(--s3)">
@@ -128,6 +143,8 @@
     número ou o código do cartão.
   </p>
 {/snippet}
+
+<DemoPaymentDialog bind:open={warning} onproceed={pay} />
 
 {#if inDialog}
   <div class="modal-in checkout-dialog">

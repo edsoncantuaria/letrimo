@@ -1,6 +1,7 @@
 <script lang="ts">
   import { shortName, whenLabel } from '$lib/format';
   import type { StoryDto } from '$server/services/stories';
+  import Icon from './Icon.svelte';
   import Info from './Info.svelte';
   import Pill from './Pill.svelte';
 
@@ -27,10 +28,7 @@
 
 <nav class="stage-nav" aria-label="Fila de notícias">
   <button type="button" class="back" onclick={onback}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Fila · {position >
-    0
-      ? `${position}/${total}`
-      : total}
+    <Icon name="chevron-left" />Fila · {position > 0 ? `${position}/${total}` : total}
   </button>
   <span class="nav-pn">
     <button
@@ -38,16 +36,14 @@
       class="icon-btn"
       aria-label="Notícia anterior"
       disabled={position <= 1}
-      onclick={() => onstep(-1)}
-      ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg></button
+      onclick={() => onstep(-1)}><Icon name="chevron-up" /></button
     >
     <button
       type="button"
       class="icon-btn"
       aria-label="Próxima notícia"
       disabled={position < 1 || position >= total}
-      onclick={() => onstep(1)}
-      ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button
+      onclick={() => onstep(1)}><Icon name="chevron-down" /></button
     >
   </span>
 </nav>

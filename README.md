@@ -16,7 +16,7 @@
   <p><strong><a href="README.md">English</a></strong> · <a href="README.pt-BR.md">Português</a> · <a href="README.es.md">Español</a></p>
 </div>
 
-![Landing page with the interactive 30-second script proof and a real studio teleprompter photo](docs/assets/landing-1440.png)
+![Landing page with the interactive 30-second teleprompter booth](docs/assets/landing-1440.png)
 
 ![Letrimo](docs/assets/cabine-1440.png)
 
@@ -92,7 +92,7 @@ The same commands run in [CI](.github/workflows/ci.yml) on a clean clone with ze
 
 ```bash
 npm run check        # svelte-check + eslint + prettier --check
-npm run test         # 71 Vitest unit & integration tests (Miniflare D1)
+npm run test         # 80 Vitest unit & integration tests (Miniflare D1)
 npm run test:e2e     # 18 Playwright E2E (flows, journey, responsive 390/768/1366/1440 & WCAG AA)
 npm run screenshots  # Deterministic screenshots in capturas/<screen>-<width>.png
 npm run build        # Production Cloudflare Worker bundle
@@ -134,7 +134,7 @@ src/
       routes/        # Hono API routes (auth, sources, stories, output, billing, account)
       services/      # Domain services (feeds, stories, publishing, billing, export)
     components/      # Svelte 5 UI components (Prompter, TimeRuler, StoryQueue, TelegramPreview, …)
-    styles/          # Modular CSS tokens and screen stylesheets (Literata + Schibsted Grotesk, self-hosted)
+    styles/          # Modular CSS tokens and screen stylesheets (Source Serif 4 + Schibsted Grotesk, self-hosted)
   routes/            # SvelteKit public pages and authenticated (app) routes
 migrations/          # Versioned D1 SQL migrations
 test/                # Vitest unit & Miniflare integration tests

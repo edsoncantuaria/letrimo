@@ -41,4 +41,4 @@ Measured against production code in `src/`:
 | Debug logs (`console.log`)         | 0      | 0                 |
 | `TODO` / `FIXME`                   | 0      | 0                 |
 
-Stylesheets in `src/lib/styles/` are split by domain (`letrimo.css`, `landing.css`, `auth.css`, `pauta.css`, `cabine.css`, `prompter.css`, `saida.css`, `planos.css`, `recibo.css`) using a single token palette and two self-hosted variable fonts (Literata for reading surfaces, Schibsted Grotesk for interface).
+Stylesheets in `src/lib/styles/` are split by domain (`letrimo.css`, `landing.css`, `auth.css`, `pauta.css`, `cabine.css`, `prompter.css`, `saida.css`, `planos.css`, `recibo.css`) using a single token palette and two self-hosted variable fonts (Source Serif 4 for reading surfaces, Schibsted Grotesk for interface) and Feather Icons.

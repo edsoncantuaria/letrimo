@@ -16,7 +16,7 @@
   <p><a href="README.md">English</a> · <strong><a href="README.pt-BR.md">Português</a></strong> · <a href="README.es.md">Español</a></p>
 </div>
 
-![Landing com a prova interativa do roteiro de 30 segundos e foto real de teleprompter de estúdio](docs/assets/landing-1440.png)
+![Landing com a cabine de teleprompter interativa de 30 segundos](docs/assets/landing-1440.png)
 
 ![Letrimo](docs/assets/cabine-1440.png)
 
@@ -100,7 +100,7 @@ Os mesmos comandos rodam no [CI](.github/workflows/ci.yml) a partir de um clone 
 
 ```bash
 npm run check        # svelte-check + eslint + prettier --check
-npm run test         # 71 testes Vitest (unitários e integração em D1/Miniflare)
+npm run test         # 80 testes Vitest (unitários e integração em D1/Miniflare)
 npm run test:e2e     # 18 testes Playwright (fluxos, jornada, 390/768/1366/1440 e WCAG AA)
 npm run screenshots  # Capturas determinísticas em capturas/<tela>-<largura>.png
 npm run build        # Build de produção para Cloudflare Workers
@@ -144,7 +144,7 @@ src/
       routes/        # Rotas de API Hono (auth, fontes, notícias, saída, cobrança, conta)
       services/      # Serviços de domínio (feeds, notícias, publicação, cobrança, exportação)
     components/      # Componentes de UI Svelte 5 (Prompter, TimeRuler, StoryQueue, TelegramPreview, …)
-    styles/          # Tokens CSS modulares e folhas de estilo por tela (Literata + Schibsted Grotesk, self-hosted)
+    styles/          # Tokens CSS modulares e folhas de estilo por tela (Source Serif 4 + Schibsted Grotesk, self-hosted)
   routes/            # Páginas públicas SvelteKit e rotas autenticadas (app)
 migrations/          # Migrations SQL versionadas do D1
 test/                # Testes unitários e de integração Vitest + Miniflare
