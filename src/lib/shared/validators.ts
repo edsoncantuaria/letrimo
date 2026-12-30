@@ -1,28 +1,28 @@
 import { z } from 'zod';
+import validation from '../i18n/messages/errors';
+import { MIN_PASSWORD } from './limits';
 import { MAX_INSTALLMENTS, MIN_INSTALLMENTS, PERIODS, PLANS } from './plans';
 
-export const MIN_PASSWORD = 10;
+export { MIN_PASSWORD };
 
-const email = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .email('Digite um e-mail válido, como nome@empresa.com.br.')
-  .max(120);
+/** O schema fala pt-BR (contrato da API); a tela traduz pelo texto (`fieldMessage`). */
+const PT = validation['pt-BR'];
+
+const email = z.string().trim().toLowerCase().email(PT['valid.email']).max(120);
 const password = z
   .string()
-  .min(MIN_PASSWORD, `Use pelo menos ${MIN_PASSWORD} caracteres.`)
-  .max(200, 'A senha pode ter no máximo 200 caracteres.');
+  .min(MIN_PASSWORD, PT['valid.passwordMin'].replace('{min}', String(MIN_PASSWORD)))
+  .max(200, PT['valid.passwordMax']);
 
 export const registerInput = z.object({
-  nome: z.string().trim().min(2, 'Informe seu nome.').max(60),
+  nome: z.string().trim().min(2, PT['valid.name']).max(60),
   email,
   senha: password,
-  termos: z.literal(true, { errorMap: () => ({ message: 'Aceite os termos para continuar.' }) }),
+  termos: z.literal(true, { errorMap: () => ({ message: PT['valid.terms'] }) }),
 });
 export const loginInput = z.object({
   email,
-  senha: z.string().min(1, 'Digite a sua senha.').max(200),
+  senha: z.string().min(1, PT['valid.passwordRequired']).max(200),
 });
 export const forgotInput = z.object({ email });
 export const resetInput = z.object({ token: z.string().min(20).max(200), senha: password });
@@ -30,23 +30,17 @@ export const resetInput = z.object({ token: z.string().min(20).max(200), senha: 
 export const FEED_INTERVALS = [30, 60, 120, 360] as const;
 
 export const sourceInput = z.object({
-  nome: z.string().trim().min(2, 'Dê um nome para reconhecer a fonte na fila.').max(120),
+  nome: z.string().trim().min(2, PT['valid.sourceName']).max(120),
   url: z
     .string()
     .trim()
     .max(500)
-    .url('Use um endereço completo, com http:// ou https://')
-    .refine(
-      (value) => /^https?:\/\//i.test(value),
-      'Use um endereço completo, com http:// ou https://',
-    ),
+    .url(PT['valid.url'])
+    .refine((value) => /^https?:\/\//i.test(value), PT['valid.url']),
   cadaMinutos: z
     .number()
     .int()
-    .refine(
-      (value) => (FEED_INTERVALS as readonly number[]).includes(value),
-      'Escolha um intervalo da lista.',
-    ),
+    .refine((value) => (FEED_INTERVALS as readonly number[]).includes(value), PT['valid.interval']),
 });
 export const sourcePatch = z.object({ ativa: z.boolean() });
 
@@ -54,11 +48,9 @@ export const settingsInput = z.object({ tom: z.enum(['neutro', 'direto', 'leve']
 
 export const sentencesInput = z.object({
   frases: z
-    .array(
-      z.string().trim().min(1, 'Nenhuma frase pode ficar vazia.').max(400, 'Frase longa demais.'),
-    )
-    .min(3, 'O roteiro precisa de pelo menos 3 frases.')
-    .max(8, 'O roteiro pode ter no máximo 8 frases.'),
+    .array(z.string().trim().min(1, PT['valid.sentenceEmpty']).max(400, PT['valid.sentenceLong']))
+    .min(3, PT['valid.sentencesMin'])
+    .max(8, PT['valid.sentencesMax']),
 });
 
 const TAG = /^#[\p{L}\p{N}_]{1,40}$/u;
@@ -73,34 +65,31 @@ export const hashtagsInput = z.object({
           .split(/\s+/)
           .filter(Boolean)
           .every((tag) => TAG.test(tag)),
-      'Cada hashtag começa com # e usa só letras, números ou _.',
+      PT['valid.hashtag'],
     ),
 });
 
 export const CHANNEL_HANDLE = /^@[A-Za-z][A-Za-z0-9_]{4,31}$/;
 export const channelInput = z.object({
-  canal: z
-    .string()
-    .trim()
-    .regex(CHANNEL_HANDLE, 'Use o @ do canal, com 5 a 32 letras, números ou _.'),
+  canal: z.string().trim().regex(CHANNEL_HANDLE, PT['valid.channel']),
 });
 export const channelPrefsInput = z
   .object({ linkPreview: z.boolean(), hashtagsOn: z.boolean(), footerOn: z.boolean() })
   .partial();
 
 export const scheduleInput = z.object({
-  quando: z.number().int().positive('Escolha um horário no futuro.'),
+  quando: z.number().int().positive(PT['valid.future']),
 });
 
 export const checkoutInput = z
   .object({
     plano: z.enum(PLANS.map((p) => p.id) as [string, ...string[]]),
-    meses: z.number().refine((m) => PERIODS.some((p) => p.months === m), 'Período inválido.'),
+    meses: z.number().refine((m) => PERIODS.some((p) => p.months === m), PT['valid.period']),
     modo: z.enum(['tudo', 'parcelas', 'metade']),
     parcelas: z.number().int().min(MIN_INSTALLMENTS).max(MAX_INSTALLMENTS).optional(),
   })
   .refine((v) => v.modo !== 'parcelas' || v.parcelas !== undefined, {
-    message: 'Escolha de 2 a 12 parcelas.',
+    message: PT['valid.installments'],
     path: ['parcelas'],
   });
 

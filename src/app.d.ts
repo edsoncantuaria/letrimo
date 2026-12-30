@@ -5,6 +5,7 @@ declare global {
   namespace App {
     interface Locals {
       user: SessionUser | null;
+      lang: import('$lib/i18n').Locale;
     }
     interface Platform {
       env: Env;

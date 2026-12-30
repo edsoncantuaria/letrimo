@@ -5,6 +5,7 @@
   import AuthShell from '$lib/components/AuthShell.svelte';
   import PasswordField from '$lib/components/PasswordField.svelte';
   import { type Errors, validate } from '$lib/forms';
+  import { t } from '$lib/i18n';
   import { resetInput } from '$lib/shared/validators';
 
   let senha = $state('');
@@ -18,7 +19,7 @@
     event.preventDefault();
     const parsed = validate(resetInput, { token: token || 'x'.repeat(20), senha });
     errors = 'errors' in parsed ? { senha: parsed.errors.senha ?? '' } : {};
-    if (senha !== senha2) errors = { ...errors, senha2: 'As senhas não são iguais.' };
+    if (senha !== senha2) errors = { ...errors, senha2: t('valid.passwordMatch') };
     if (Object.values(errors).some(Boolean))
       return document.getElementById(errors.senha ? 'senha' : 'senha2')?.focus();
     busy = true;
@@ -28,33 +29,41 @@
     } catch (error) {
       invalid = error instanceof ApiError && error.code === 'token_invalido';
       if (!invalid)
-        errors = { senha: error instanceof ApiError ? error.message : 'Não foi possível salvar.' };
+        errors = { senha: error instanceof ApiError ? error.message : t('reset.failed') };
     } finally {
       busy = false;
     }
   }
 </script>
 
-<svelte:head><title>Nova senha — Letrimo</title></svelte:head>
+<svelte:head><title>{t('auth.newPassword')} — Letrimo</title></svelte:head>
 
-<AuthShell note="Depois de salvar, o link usado deixa de funcionar.">
-  <h1>Nova senha</h1>
+<AuthShell note={t('reset.note')}>
+  <h1>{t('auth.newPassword')}</h1>
   {#if invalid || !token}
     <div class="notice notice-bad banner" role="alert">
       <div>
-        <strong>Este link expirou ou já foi usado.</strong><span class="muted"
-          >Peça um novo link para criar a senha.</span
-        >
+        <strong>{t('reset.expired')}</strong><span class="muted">{t('reset.expiredText')}</span>
       </div>
     </div>
-    <a class="btn btn-primary" style="width:100%" href="/recuperar">Pedir novo link</a>
+    <a class="btn btn-primary" style="width:100%" href="/recuperar">{t('reset.requestNew')}</a>
   {:else}
-    <p class="lead">Escolha uma senha que você não usa em outros lugares.</p>
+    <p class="lead">{t('reset.lead')}</p>
     <form onsubmit={submit} novalidate>
-      <PasswordField label="Senha nova" bind:value={senha} error={errors.senha} showStrength />
-      <PasswordField id="senha2" label="Repita a senha" bind:value={senha2} error={errors.senha2} />
+      <PasswordField
+        label={t('auth.newPassword')}
+        bind:value={senha}
+        error={errors.senha}
+        showStrength
+      />
+      <PasswordField
+        id="senha2"
+        label={t('auth.repeatPassword')}
+        bind:value={senha2}
+        error={errors.senha2}
+      />
       <button class="btn btn-primary" type="submit" class:is-loading={busy}
-        ><span class="btn-label">Salvar senha</span></button
+        ><span class="btn-label">{t('reset.save')}</span></button
       >
     </form>
   {/if}

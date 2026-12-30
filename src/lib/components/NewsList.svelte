@@ -3,6 +3,7 @@
   import { goto } from '$app/navigation';
   import { errorMessage, get, isAbort, latest, post } from '$lib/api';
   import { shortName, whenLabel } from '$lib/format';
+  import { t } from '$lib/i18n';
   import { matchesSearch, search, toastError } from '$lib/ui.svelte';
   import type { StoryDto } from '$server/services/stories';
   import Empty from './Empty.svelte';
@@ -45,19 +46,12 @@
   <div style="padding:var(--s4)"><Skeleton rows={6} /></div>
 {:else if status === 'error'}
   <div style="margin:var(--s4)">
-    <ErrorNotice
-      title="Não foi possível listar as notícias."
-      text="Verifique a conexão e tente de novo."
-      retry={load}
-    />
+    <ErrorNotice title={t('news.listFail')} text={t('pauta.checkConnection')} retry={load} />
   </div>
 {:else if !stories.length}
-  <Empty
-    title="A fila está limpa"
-    text="Quando uma fonte publicar algo novo, a notícia aparece aqui para virar roteiro."
-  />
+  <Empty title={t('cabine.emptyTitle')} text={t('news.emptyText')} />
 {:else if !visible.length}
-  <Empty title="Nada com “{search.q}”" text="Limpe a busca para ver todas as notícias." />
+  <Empty title={t('news.noMatch', { q: search.q })} text={t('news.clear')} />
 {:else}
   <ul class="list">
     {#each visible as story (story.id)}
@@ -74,10 +68,11 @@
             class="btn"
             type="button"
             class:is-loading={busyId === story.id}
-            onclick={() => generate(story.id)}><span class="btn-label">Gerar roteiro</span></button
+            onclick={() => generate(story.id)}
+            ><span class="btn-label">{t('stage.generate')}</span></button
           >
         {:else}
-          <a class="btn" href="/cabine?noticia={story.id}">Abrir na Cabine</a>
+          <a class="btn" href="/cabine?noticia={story.id}">{t('news.open')}</a>
         {/if}
       </li>
     {/each}

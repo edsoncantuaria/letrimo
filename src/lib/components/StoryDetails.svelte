@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import type { StoryDto } from '$server/services/stories';
   import Info from './Info.svelte';
 
@@ -12,40 +13,35 @@
     <dl>
       <div>
         <dt>
-          Resumo <Info id="i-resumo"
-            >Gerado a partir do texto da fonte e pode errar. Compare com a matéria antes de aprovar.</Info
-          >
+          {t('details.summary')}
+          <Info id="i-resumo">{t('details.summaryInfo')}</Info>
         </dt>
         <dd>{script.resumo}</dd>
       </div>
       {#if !reviewing}
         <div>
           <dt>
-            Lacunas <Info id="i-lacunas"
-              >Quando o texto da fonte não sustenta uma informação, o roteiro escreve “não
-              informado” em vez de inventar.</Info
-            >
+            {t('details.gaps')}
+            <Info id="i-lacunas">{t('details.gapsInfo')}</Info>
           </dt>
           <dd>
             <ul class="list">
               {#each script.lacunas as gap (gap)}<li>
-                  <span class="gap">não informado</span> · {gap}
-                </li>{:else}<li class="muted">
-                  Nenhuma. Todas as afirmações têm base no texto da fonte.
-                </li>{/each}
+                  <span class="gap">{t('details.notStated')}</span> · {gap}
+                </li>{:else}<li class="muted">{t('details.noGaps')}</li>{/each}
             </ul>
           </dd>
         </div>
       {/if}
       <div>
-        <dt>Fonte citada no roteiro</dt>
+        <dt>{t('details.source')}</dt>
         <dd>{story.fonteNome}</dd>
       </div>
       <div>
         <dt>Hashtags</dt>
         <dd class="tags">
           {#each script.hashtags as tag (tag)}<span class="chip">{tag}</span>{:else}<span
-              class="muted">Nenhuma</span
+              class="muted">{t('details.none')}</span
             >{/each}
         </dd>
       </div>

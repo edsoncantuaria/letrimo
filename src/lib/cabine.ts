@@ -1,4 +1,5 @@
 import type { StoryDto, StoryStatus } from '$server/services/stories';
+import { intlLocale } from './i18n';
 
 export const STATUS_RANK: StoryStatus[] = [
   'falha',
@@ -12,7 +13,7 @@ export const STATUS_RANK: StoryStatus[] = [
 const SORTERS: Record<string, (a: StoryDto, b: StoryDto) => number> = {
   recentes: (a, b) => b.hora - a.hora,
   antigas: (a, b) => a.hora - b.hora,
-  titulo: (a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'),
+  titulo: (a, b) => a.titulo.localeCompare(b.titulo, intlLocale()),
   status: (a, b) =>
     STATUS_RANK.indexOf(a.status) - STATUS_RANK.indexOf(b.status) || b.hora - a.hora,
 };

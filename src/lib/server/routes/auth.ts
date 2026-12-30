@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
+import { LANG_COOKIE, asLocale } from '../../i18n';
 import { forgotInput, loginInput, registerInput, resetInput } from '../../shared/validators';
 import { SESSION_COOKIE } from '../auth/middleware';
 import {
@@ -57,7 +58,14 @@ authRoutes.post('/sair', async (c) => {
 authRoutes.post('/esqueci', async (c) => {
   const body = await readBody(c, forgotInput);
   if ('response' in body) return body.response;
-  const result = await requestReset(getDb(c.env.DB), c.env, c.var.deps, body.data, clientIp(c));
+  const result = await requestReset(
+    getDb(c.env.DB),
+    c.env,
+    c.var.deps,
+    body.data,
+    clientIp(c),
+    asLocale(getCookie(c, LANG_COOKIE)),
+  );
   if (result === 'ok') return c.json({ ok: true });
   return c.json({ erro: result }, result === 'muitas_tentativas' ? 429 : 503);
 });

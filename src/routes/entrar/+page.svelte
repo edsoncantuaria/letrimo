@@ -6,6 +6,7 @@
   import Field from '$lib/components/Field.svelte';
   import PasswordField from '$lib/components/PasswordField.svelte';
   import { type Errors, safeNext, validate } from '$lib/forms';
+  import { t } from '$lib/i18n';
   import { loginInput } from '$lib/shared/validators';
 
   let email = $state('');
@@ -29,23 +30,23 @@
     } catch (error) {
       const blocked = error instanceof ApiError && error.code === 'muitas_tentativas';
       banner = blocked
-        ? { title: 'Muitas tentativas.', text: 'Espere alguns minutos ou recupere a senha.' }
-        : { title: 'E-mail ou senha incorretos.', text: 'Confira os dados ou recupere a senha.' };
+        ? { title: t('login.blocked'), text: t('login.blockedText') }
+        : { title: t('login.wrong'), text: t('login.wrongText') };
     } finally {
       busy = false;
     }
   }
 </script>
 
-<svelte:head><title>Entrar — Letrimo</title></svelte:head>
+<svelte:head><title>{t('auth.signIn')} — Letrimo</title></svelte:head>
 
-<AuthShell note="Cada roteiro cita a fonte e passa por revisão humana antes de publicar.">
-  <h1>Entrar</h1>
-  <p class="lead">Volte para a sua fila de roteiros.</p>
+<AuthShell note={t('login.note')}>
+  <h1>{t('auth.signIn')}</h1>
+  <p class="lead">{t('login.lead')}</p>
   {#if reset}
     <div class="notice banner" role="status">
       <div>
-        <strong>Senha atualizada.</strong><span class="muted">Entre com a senha nova.</span>
+        <strong>{t('login.updated')}</strong><span class="muted">{t('login.updatedText')}</span>
       </div>
     </div>
   {/if}
@@ -57,7 +58,7 @@
   <form onsubmit={submit} novalidate>
     <Field
       id="email"
-      label="E-mail"
+      label={t('auth.email')}
       type="email"
       autocomplete="email"
       inputmode="email"
@@ -65,15 +66,15 @@
       error={errors.email}
     />
     <PasswordField
-      label="Senha"
+      label={t('auth.password')}
       autocomplete="current-password"
       bind:value={senha}
       error={errors.senha}
     />
-    <div class="row-links"><span></span><a href="/recuperar">Recuperar senha</a></div>
+    <div class="row-links"><span></span><a href="/recuperar">{t('login.recover')}</a></div>
     <button class="btn btn-primary" type="submit" class:is-loading={busy}
-      ><span class="btn-label">Entrar</span></button
+      ><span class="btn-label">{t('auth.signIn')}</span></button
     >
   </form>
-  <p class="alt">Ainda não tem conta? <a href="/criar-conta">Criar conta</a></p>
+  <p class="alt">{t('login.noAccount')} <a href="/criar-conta">{t('auth.signUp')}</a></p>
 </AuthShell>

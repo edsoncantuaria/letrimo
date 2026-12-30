@@ -1,5 +1,6 @@
 <script lang="ts">
   import { put } from '$lib/api';
+  import { t } from '$lib/i18n';
   import { PROMPT_VERSION } from '$lib/shared/prompt-version';
   import { toast } from '$lib/ui.svelte';
   import Dialog from './Dialog.svelte';
@@ -23,20 +24,20 @@
   async function save(): Promise<void> {
     try {
       await put('/config', { tom: current });
-      toast('Tom salvo para os próximos roteiros.');
+      toast(t('tone.saved'));
     } catch (error) {
-      onerror(error instanceof Error ? error.message : 'Não foi possível salvar o tom.');
+      onerror(error instanceof Error ? error.message : t('tone.saveFail'));
     }
   }
 </script>
 
 <aside class="panel panel-pad" aria-labelledby="a-h">
   <div class="aside-h">
-    <h2 id="a-h">Tom da locução</h2>
+    <h2 id="a-h">{t('tone.title')}</h2>
     <button
       type="button"
       class="info"
-      aria-label="Como o roteiro é escrito"
+      aria-label={t('tone.about')}
       aria-haspopup="dialog"
       aria-expanded={rulesOpen}
       onclick={() => (rulesOpen = true)}
@@ -45,26 +46,26 @@
     </button>
   </div>
   <div class="field tone-field">
-    <label for="tom" class="sr">Tom da locução</label>
+    <label for="tom" class="sr">{t('tone.title')}</label>
     <SelectBox
       id="tom"
-      label="Tom da locução"
+      label={t('tone.title')}
       bind:value={current}
       onchange={save}
       options={[
-        { value: 'neutro', label: 'Neutro, de telejornal' },
-        { value: 'direto', label: 'Direto, para Shorts' },
-        { value: 'leve', label: 'Leve, para redes sociais' },
+        { value: 'neutro', label: t('tone.neutro') },
+        { value: 'direto', label: t('tone.direto') },
+        { value: 'leve', label: t('tone.leve') },
       ]}
     />
-    <span class="hint">Vale para os próximos roteiros. Os já escritos não mudam.</span>
+    <span class="hint">{t('tone.hint')}</span>
   </div>
   {#if nearLimit}
     <a class="quota-badge" class:at-limit={atLimit} href="/planos">
       <span class="pill {atLimit ? 'pill-bad' : 'pill-wait'} num">
-        {usedSources} de {maxSources} fontes no plano
+        {t('tone.quota', { used: usedSources, max: maxSources })}
       </span>
-      <span class="qb-go">Ver planos</span>
+      <span class="qb-go">{t('tone.viewPlans')}</span>
     </a>
   {/if}
 </aside>
@@ -72,53 +73,52 @@
 <Dialog bind:open={rulesOpen} titleId="rules-drawer-title" drawer>
   <div class="modal-in">
     <div class="drawer-head">
-      <h2 id="rules-drawer-title">Como o roteiro é escrito</h2>
+      <h2 id="rules-drawer-title">{t('tone.about')}</h2>
       <button
         type="button"
         class="icon-btn"
-        aria-label="Fechar regras do roteiro"
+        aria-label={t('rules.close')}
         onclick={() => (rulesOpen = false)}
       >
         <Icon name="x" />
       </button>
     </div>
-    <p class="drawer-note">
-      O prompt é versionado: cada roteiro guarda a versão que o escreveu. Citar a fonte e marcar
-      lacunas permanecem ativos em todos os roteiros.
-    </p>
+    <p class="drawer-note">{t('rules.note')}</p>
     <section class="grp grp-fixed" aria-labelledby="g-fix">
       <h3 id="g-fix">
-        <Icon name="lock" size={16} />Fixo no sistema
+        <Icon name="lock" size={16} />{t('rules.fixed')}
       </h3>
       <dl class="spec">
         <div>
-          <dt>Duração</dt>
-          <dd>até 30 s</dd>
+          <dt>{t('rules.duration')}</dt>
+          <dd>{t('rules.durationValue')}</dd>
         </div>
         <div>
-          <dt>Idioma</dt>
-          <dd>Português (Brasil)</dd>
+          <dt>{t('rules.language')}</dt>
+          <dd>{t('rules.languageValue')}</dd>
         </div>
         <div>
-          <dt>Fonte no roteiro</dt>
-          <dd>sempre citada</dd>
+          <dt>{t('rules.source')}</dt>
+          <dd>{t('rules.sourceValue')}</dd>
         </div>
         <div>
-          <dt>Quando falta dado</dt>
-          <dd>“não informado”</dd>
+          <dt>{t('rules.missing')}</dt>
+          <dd>{t('rules.missingValue')}</dd>
         </div>
         <div>
-          <dt>Revisão humana</dt>
-          <dd>obrigatória</dd>
+          <dt>{t('rules.review')}</dt>
+          <dd>{t('rules.reviewValue')}</dd>
         </div>
         <div>
-          <dt>Versão do prompt</dt>
+          <dt>{t('rules.version')}</dt>
           <dd>{PROMPT_VERSION}</dd>
         </div>
       </dl>
     </section>
     <div class="modal-actions" style="margin-top:var(--s5)">
-      <button class="btn" type="button" onclick={() => (rulesOpen = false)}>Fechar</button>
+      <button class="btn" type="button" onclick={() => (rulesOpen = false)}
+        >{t('action.close')}</button
+      >
     </div>
   </div>
 </Dialog>

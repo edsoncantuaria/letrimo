@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { t } from '$lib/i18n';
   import { REDUCED_MOTION, createReader } from '$lib/reader.svelte';
   import { formatClock } from '$lib/shared/script';
   import ScriptLines from './ScriptLines.svelte';
@@ -31,7 +32,7 @@
 
 <div class="demo">
   <div class="demo-head">
-    <span>Cabine · roteiro de exemplo</span>
+    <span>{t('demo.label')}</span>
     <span class="time">{formatClock(reader.t)} / 00:30</span>
   </div>
   <div class="demo-ruler">
@@ -45,7 +46,7 @@
     style={reduced ? 'overflow:auto' : undefined}
     tabindex="0"
     role="region"
-    aria-label="Roteiro de exemplo"
+    aria-label={t('demo.region')}
   >
     <div class="roll" style="transform:translateY({offset}px)">
       <ScriptLines
@@ -61,9 +62,9 @@
   <div class="demo-ctrl">
     {#if !reduced}
       <button type="button" class="btn" onclick={reader.playing ? reader.pause : reader.play}
-        >{reader.playing ? 'Pausar' : 'Ler em ritmo real'}</button
+        >{reader.playing ? t('prompter.pause') : t('prompter.play')}</button
       >
     {/if}
-    <button type="button" class="btn" onclick={next}>Próxima frase</button>
+    <button type="button" class="btn" onclick={next}>{t('demo.next')}</button>
   </div>
 </div>

@@ -1363,3 +1363,64 @@ dialog.modal.drawer {
     box-shadow: inset 0 -2px 0 var(--acento);
   }
 }
+
+.menu-heading {
+  padding: var(--s2) var(--s3);
+  color: var(--tinta-2);
+  font-size: var(--fs-sm);
+}
+
+/* Seletor de idioma (landing, acesso e páginas legais). */
+.lang {
+  display: inline-flex;
+  border: 1px solid var(--fio);
+  border-radius: 4px;
+  overflow: hidden;
+  flex: none;
+}
+
+.lang button {
+  min-width: 36px;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--tinta-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.lang button[aria-pressed='true'] {
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+
+@media (max-width: 1023px) {
+  .lang button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .l-top {
+    flex-wrap: wrap;
+    row-gap: var(--s2);
+    padding-block: var(--s2);
+  }
+
+  /* A navegação ocupa a segunda linha: idioma à esquerda, entrar e criar conta à direita. */
+  .l-top nav {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 100%;
+  }
+
+  .l-top nav .lang {
+    margin-right: auto;
+  }
+}
+
+.l-top > .lang {
+  margin-left: auto;
+}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { type Slot, formatClock, pieces } from '$lib/shared/script';
 
   let {
@@ -24,7 +25,7 @@
       <button
         type="button"
         class="t"
-        aria-label="Ir para {formatClock(slots[i]?.start ?? 0)}: frase {i + 1}"
+        aria-label={t('prompter.goto', { time: formatClock(slots[i]?.start ?? 0), n: i + 1 })}
         onclick={() => onseek?.(i)}>{formatClock(slots[i]?.start ?? 0)}</button
       >
     {:else}

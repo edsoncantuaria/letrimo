@@ -1,4 +1,6 @@
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
+import { getCookie } from 'hono/cookie';
+import { LANG_COOKIE, asLocale } from '../../i18n';
 import { checkoutInput } from '../../shared/validators';
 import { getDb } from '../db/client';
 import type { AppBindings } from '../env';
@@ -15,6 +17,8 @@ import { verifyWebhook } from '../providers/mercadopago';
 
 export const billingRoutes = new Hono<AppBindings>();
 
+const localeOf = (c: Context) => asLocale(getCookie(c, LANG_COOKIE));
+
 billingRoutes.get('/recibos', async (c) =>
   c.json({ itens: await listReceipts(getDb(c.env.DB), c.var.user.workspaceId) }),
 );
@@ -28,7 +32,14 @@ billingRoutes.post('/plano/pagar', async (c) => {
   const body = await readBody(c, checkoutInput);
   if ('response' in body) return body.response;
   try {
-    const result = await startCheckout(getDb(c.env.DB), c.env, c.var.deps, c.var.user, body.data);
+    const result = await startCheckout(
+      getDb(c.env.DB),
+      c.env,
+      c.var.deps,
+      c.var.user,
+      body.data,
+      localeOf(c),
+    );
     return typeof result === 'string' ? fail(c, result) : c.json(result, 201);
   } catch (error) {
     return failFrom(c, error);
@@ -43,6 +54,7 @@ billingRoutes.post('/plano/saldo/:numero', async (c) => {
       c.var.deps,
       c.var.user,
       c.req.param('numero'),
+      localeOf(c),
     );
     return typeof result === 'string' ? fail(c, result) : c.json(result);
   } catch (error) {

@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { popIn, popOut } from '$lib/motion';
   import Icon from './Icon.svelte';
 
   let {
     id,
     children,
-    label = 'Explicação',
+    label = t('info.label'),
   }: { id: string; children: import('svelte').Snippet; label?: string } = $props();
   let open = $state(false);
   let button: HTMLButtonElement | undefined = $state();

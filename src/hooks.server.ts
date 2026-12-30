@@ -1,4 +1,5 @@
 import { redirect, type Handle } from '@sveltejs/kit';
+import { LANG_COOKIE, asLocale } from '$lib/i18n';
 import { createApp } from '$server/app';
 import { SESSION_COOKIE } from '$server/auth/middleware';
 import { sessionUser } from '$server/auth/service';
@@ -24,7 +25,10 @@ export const handle: Handle = async ({ event, resolve }) => {
     redirect(303, `/entrar?voltar=${encodeURIComponent(path)}`);
   if (event.locals.user && startsWithAny(path, GUEST_ONLY)) redirect(303, '/cabine');
 
-  const response = await resolve(event);
+  event.locals.lang = asLocale(event.cookies.get(LANG_COOKIE));
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) => html.replace('%letrimo.lang%', event.locals.lang),
+  });
   response.headers.set('x-content-type-options', 'nosniff');
   response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
   response.headers.set('x-frame-options', 'DENY');

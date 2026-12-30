@@ -1,10 +1,12 @@
 <script lang="ts">
   import { page } from '$app/state';
   import Icon from '$lib/components/Icon.svelte';
+  import LangSwitch from '$lib/components/LangSwitch.svelte';
+  import { t } from '$lib/i18n';
 </script>
 
 <svelte:head
-  ><title>{page.status === 404 ? 'Página não encontrada' : 'Algo deu errado'} — Letrimo</title
+  ><title>{page.status === 404 ? t('notfound.title') : t('crash.title')} — Letrimo</title
   ></svelte:head
 >
 
@@ -14,13 +16,12 @@
 >
   <Icon name="alert-triangle" size={40} />
   {#if page.status === 404}
-    <h1>Esta linha ficou sem roteiro.</h1>
-    <p class="muted" style="max-width:44ch">
-      A página que você procura não existe ou mudou de lugar.
-    </p>
+    <h1>{t('notfound.heading')}</h1>
+    <p class="muted" style="max-width:44ch">{t('notfound.text')}</p>
   {:else}
-    <h1>Algo deu errado.</h1>
-    <p class="muted" style="max-width:44ch">Nada foi perdido. Tente de novo em instantes.</p>
+    <h1>{t('crash.heading')}</h1>
+    <p class="muted" style="max-width:44ch">{t('crash.text')}</p>
   {/if}
-  <a class="btn btn-primary" href="/">Voltar ao início</a>
+  <a class="btn btn-primary" href="/">{t('action.backHome')}</a>
+  <LangSwitch />
 </main>

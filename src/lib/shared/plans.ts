@@ -1,10 +1,11 @@
+import { intlLocale } from '../i18n';
+
 export type PlanId = 'solo' | 'redacao' | 'agencia';
 export type PayMode = 'tudo' | 'parcelas' | 'metade';
 
 export interface PlanInfo {
   id: PlanId;
   name: string;
-  forWho: string;
   monthlyCents: number;
   scripts: number;
   sources: number;
@@ -14,7 +15,6 @@ export const PLANS: PlanInfo[] = [
   {
     id: 'solo',
     name: 'Solo',
-    forWho: 'Criador individual',
     monthlyCents: 4900,
     scripts: 100,
     sources: 3,
@@ -22,7 +22,6 @@ export const PLANS: PlanInfo[] = [
   {
     id: 'redacao',
     name: 'Redação',
-    forWho: 'Redação pequena',
     monthlyCents: 14900,
     scripts: 300,
     sources: 10,
@@ -30,7 +29,6 @@ export const PLANS: PlanInfo[] = [
   {
     id: 'agencia',
     name: 'Agência',
-    forWho: 'Agência com vários clientes',
     monthlyCents: 39900,
     scripts: 1000,
     sources: 40,
@@ -40,13 +38,12 @@ export const PLANS: PlanInfo[] = [
 export interface PeriodInfo {
   months: number;
   factor: number;
-  label: string;
 }
 
 export const PERIODS: PeriodInfo[] = [
-  { months: 3, factor: 3, label: '3 meses' },
-  { months: 6, factor: 5.7, label: '6 meses · 5% a menos' },
-  { months: 12, factor: 10, label: '12 meses · 2 meses grátis' },
+  { months: 3, factor: 3 },
+  { months: 6, factor: 5.7 },
+  { months: 12, factor: 10 },
 ];
 
 export const TRIAL_DAYS = 7;
@@ -71,6 +68,6 @@ export const dueNowCents = (total: number, mode: PayMode): number =>
 export const installmentCents = (total: number, installments: number): number =>
   Math.ceil(total / installments);
 
-export function brl(cents: number): string {
-  return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+export function brl(cents: number, locale: string = intlLocale()): string {
+  return (cents / 100).toLocaleString(locale, { style: 'currency', currency: 'BRL' });
 }

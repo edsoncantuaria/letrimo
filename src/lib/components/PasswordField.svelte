@@ -1,9 +1,10 @@
 <script lang="ts">
   import { passwordStrength } from '$lib/forms';
+  import { t } from '$lib/i18n';
 
   let {
     id = 'senha',
-    label = 'Senha',
+    label = t('auth.password'),
     value = $bindable(''),
     error = '',
     autocomplete = 'new-password',
@@ -35,8 +36,8 @@
     <button
       type="button"
       aria-pressed={visible}
-      aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
-      onclick={() => (visible = !visible)}>{visible ? 'Ocultar' : 'Mostrar'}</button
+      aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
+      onclick={() => (visible = !visible)}>{visible ? t('auth.hide') : t('auth.show')}</button
     >
   </div>
   <span class="err" id="{id}-err" role={error ? 'alert' : undefined}>{error}</span>

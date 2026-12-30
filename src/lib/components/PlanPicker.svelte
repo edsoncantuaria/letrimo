@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { type Key, t } from '$lib/i18n';
   import { PERIODS, PLANS, type PlanId, brl, totalCents } from '$lib/shared/plans';
   import Info from './Info.svelte';
 
@@ -12,15 +13,13 @@
 
 <section class="panel" style="margin-bottom:var(--s5)" aria-labelledby="pl-h">
   <div class="block" style="padding-bottom:var(--s2)">
-    <h2 id="pl-h">Trocar de plano ou renovar</h2>
+    <h2 id="pl-h">{t('picker.title')}</h2>
     {#if !plan}
-      <p class="muted" style="font-size:var(--fs-sm)">
-        Selecione um plano para escolher o período e concluir o pagamento.
-      </p>
+      <p class="muted" style="font-size:var(--fs-sm)">{t('picker.hint')}</p>
     {/if}
   </div>
   <fieldset style="border:0;padding:0">
-    <legend class="sr">Plano</legend>
+    <legend class="sr">{t('picker.plan')}</legend>
     {#each PLANS as item (item.id)}
       <label class="opt">
         <input
@@ -31,29 +30,30 @@
           onchange={() => onselect?.(item.id)}
         />
         <span
-          ><b>{item.name}</b><br /><span class="muted" style="font-size:var(--fs-sm)"
-            >{item.forWho} · {item.scripts} roteiros, {item.sources} fontes</span
+          ><b>{t(`plan.${item.id}`)}</b><br /><span class="muted" style="font-size:var(--fs-sm)"
+            >{t(`plan.${item.id}.for`)} · {t('picker.limits', {
+              scripts: item.scripts,
+              sources: item.sources,
+            })}</span
           ></span
         >
-        <span class="price">{brl(item.monthlyCents)}<small>por mês</small></span>
+        <span class="price">{brl(item.monthlyCents)}<small>{t('landing.perMonth')}</small></span>
       </label>
     {/each}
   </fieldset>
   {#if current}
     <div class="block" style="padding-bottom:var(--s2)">
       <h2>
-        Período pago adiantado <Info id="i-per-p"
-          >Quanto maior o período, menor o valor por mês. O plano vale a partir do primeiro
-          pagamento.</Info
-        >
+        {t('picker.advance')}
+        <Info id="i-per-p">{t('picker.advanceInfo')}</Info>
       </h2>
     </div>
     <fieldset style="border:0;padding:0">
-      <legend class="sr">Período</legend>
+      <legend class="sr">{t('picker.period')}</legend>
       {#each PERIODS as period (period.months)}
         <label class="opt">
           <input type="radio" name="periodo" value={period.months} bind:group={months} />
-          <span><b>{period.label}</b></span>
+          <span><b>{t(`period.${period.months}` as Key)}</b></span>
           <span class="price">{brl(totalCents(current, period.months))}</span>
         </label>
       {/each}

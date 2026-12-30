@@ -1,5 +1,6 @@
 <script lang="ts">
   import { shortName, whenLabel } from '$lib/format';
+  import { t } from '$lib/i18n';
   import type { StoryDto } from '$server/services/stories';
   import Icon from './Icon.svelte';
   import Info from './Info.svelte';
@@ -26,22 +27,22 @@
   );
 </script>
 
-<nav class="stage-nav" aria-label="Fila de notícias">
+<nav class="stage-nav" aria-label={t('queue.title')}>
   <button type="button" class="back" onclick={onback}>
-    <Icon name="chevron-left" />Fila · {position > 0 ? `${position}/${total}` : total}
+    <Icon name="chevron-left" />{t('stage.queue')} · {position > 0 ? `${position}/${total}` : total}
   </button>
   <span class="nav-pn">
     <button
       type="button"
       class="icon-btn"
-      aria-label="Notícia anterior"
+      aria-label={t('stage.prev')}
       disabled={position <= 1}
       onclick={() => onstep(-1)}><Icon name="chevron-up" /></button
     >
     <button
       type="button"
       class="icon-btn"
-      aria-label="Próxima notícia"
+      aria-label={t('stage.next')}
       disabled={position < 1 || position >= total}
       onclick={() => onstep(1)}><Icon name="chevron-down" /></button
     >
@@ -53,11 +54,8 @@
       <h2>{story.titulo}</h2>
       {#if noGaps}
         <span class="gap-ok-badge">
-          <span class="pill pill-ok">Sem lacunas</span>
-          <Info id="i-sem-lacunas" label="Conferência sem lacunas"
-            >Sem lacunas sinalizadas no roteiro. Confira as frases com o texto original antes de
-            aprovar.</Info
-          >
+          <span class="pill pill-ok">{t('stage.noGaps')}</span>
+          <Info id="i-sem-lacunas" label={t('stage.noGapsLabel')}>{t('stage.noGapsText')}</Info>
         </span>
       {/if}
     </div>

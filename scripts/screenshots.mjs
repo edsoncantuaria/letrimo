@@ -131,11 +131,14 @@ try {
 
   const browser = await chromium.launch();
   try {
+    // As capturas seguem em pt-BR (os seletores abaixo usam esses textos).
+    const portuguese = [{ name: 'letrimo_lang', value: 'pt-BR', url: APP_URL }];
     const setupCtx = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       locale: 'pt-BR',
       reducedMotion: 'reduce',
     });
+    await setupCtx.addCookies(portuguese);
     const setupPage = await setupCtx.newPage();
     const receiptPath = await seedDemoFlow(setupPage);
     const storageState = await setupCtx.storageState();
@@ -159,6 +162,7 @@ try {
         locale: 'pt-BR',
         reducedMotion: 'reduce',
       });
+      await pubCtx.addCookies(portuguese);
       const pubPage = await pubCtx.newPage();
       for (const [name, path] of publicScreens) {
         await pubPage.goto(`${APP_URL}${path}`);

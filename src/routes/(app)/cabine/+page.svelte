@@ -10,7 +10,7 @@
   import PageHead from '$lib/components/PageHead.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import StoryQueue from '$lib/components/StoryQueue.svelte';
-  import { plural } from '$lib/format';
+  import { t, tn } from '$lib/i18n';
   import { stripMarks } from '$lib/shared/script';
   import { confirmar, search, toast, toastError } from '$lib/ui.svelte';
   import type { StoryDto } from '$server/services/stories';
@@ -87,7 +87,7 @@
       detail = await post<StoryDto>(`/noticias/${id}/roteiro`);
       editing = false;
       await loadDetail(id);
-      toast('Roteiro gerado. Leia e confira a fonte antes de aprovar.');
+      toast(t('cabine.generated'));
       generating = false;
       await tick();
       stage?.startReading();
@@ -101,9 +101,9 @@
   async function regenerate(): Promise<void> {
     const queued = detail?.status === 'aprovado';
     const ok = await confirmar({
-      titulo: 'Gerar o roteiro de novo?',
-      texto: `O roteiro atual e as suas edições serão substituídos por um roteiro novo.${queued ? ' Como ele já foi aprovado, sai da fila de envio e volta para a revisão.' : ''} O texto original da fonte não muda.`,
-      acao: 'Gerar de novo',
+      titulo: t('cabine.regenTitle'),
+      texto: t(queued ? 'cabine.regenQueued' : 'cabine.regenText'),
+      acao: t('cabine.regenerate'),
       perigo: false,
     });
     if (ok) await generate();
@@ -120,23 +120,22 @@
     const gaps = detail?.roteiro?.lacunas ?? [];
     if (gaps.length) {
       const ok = await confirmar({
-        titulo: `Aprovar com ${plural(gaps.length, 'lacuna pendente', 'lacunas pendentes')}?`,
-        texto: `O roteiro diz “não informado” para: ${gaps.join('; ')}. Se aprovar assim, ele segue para a Saída com essa marca. Você pode voltar e editar antes.`,
-        acao: 'Aprovar mesmo assim',
+        titulo: tn('cabine.approveGaps', gaps.length),
+        texto: t('cabine.approveGapsText', { gaps: gaps.join('; ') }),
+        acao: t('cabine.approveAnyway'),
         perigo: false,
       });
       if (!ok) return;
     }
-    await advance('aprovar', 'Roteiro aprovado. Pronto na Saída.');
+    await advance('aprovar', t('cabine.approved'));
   }
 
   async function startEdit(): Promise<void> {
     if (detail?.status === 'aprovado') {
       const ok = await confirmar({
-        titulo: 'Editar um roteiro aprovado?',
-        texto:
-          'Ao editar, o roteiro sai da fila de envio e volta para a revisão. Você aprova de novo quando terminar.',
-        acao: 'Editar frases',
+        titulo: t('cabine.editApprovedTitle'),
+        texto: t('cabine.editApprovedText'),
+        acao: t('stage.edit'),
         perigo: false,
       });
       if (!ok) return;
@@ -149,21 +148,20 @@
       await put(`/noticias/${selectedId}/roteiro`, { frases });
       editing = false;
       await loadDetail(selectedId);
-      toast('Edição salva.');
+      toast(t('cabine.saved'));
     });
 
   async function discard(): Promise<void> {
     const ok = await confirmar({
-      titulo: 'Descartar este roteiro?',
-      texto:
-        'O roteiro e as edições desta notícia serão apagados. A notícia continua na fila para você gerar outro.',
-      acao: 'Descartar roteiro',
+      titulo: t('cabine.discardTitle'),
+      texto: t('cabine.discardText'),
+      acao: t('cabine.discard'),
     });
     if (!ok) return;
     await run(async () => {
       await del(`/noticias/${selectedId}/roteiro`);
       await loadDetail(selectedId);
-      toast('Roteiro descartado.');
+      toast(t('cabine.discarded'));
     });
   }
 
@@ -171,9 +169,9 @@
     const text = (detail?.roteiro?.frases ?? []).map(stripMarks).join(' ');
     try {
       await navigator.clipboard.writeText(text);
-      toast('Roteiro copiado.');
+      toast(t('cabine.copied'));
     } catch {
-      toastError('Não foi possível copiar. Selecione o texto e copie manualmente.');
+      toastError(t('cabine.copyFail'));
     }
   }
 
@@ -183,7 +181,7 @@
   }
 
   const handlers = {
-    review: () => advance('revisao', 'Enviado para revisão.'),
+    review: () => advance('revisao', t('cabine.sentReview')),
     approve,
     edit: startEdit,
     regenerate,
@@ -197,44 +195,36 @@
   };
 
   onMount(() => {
-    search.placeholder = 'Buscar notícia ou fonte';
+    search.placeholder = t('cabine.search');
     void load();
   });
 </script>
 
-<svelte:head><title>Cabine — Letrimo</title></svelte:head>
+<svelte:head><title>{t('nav.cabine')} — Letrimo</title></svelte:head>
 
 <main class="app" id="main" data-view={view}>
-  <PageHead title="Cabine">
-    <Info id="i-cab-p"
-      >Leia, ajuste e aprove cada roteiro antes de ir ao ar. Nada é publicado sem a sua aprovação.</Info
-    >
+  <PageHead title={t('nav.cabine')}>
+    <Info id="i-cab-p">{t('cabine.info')}</Info>
   </PageHead>
-  <div class="seg views" role="tablist" aria-label="Painel">
+  <div class="seg views" role="tablist" aria-label={t('cabine.panel')}>
     <button role="tab" type="button" aria-selected={view === 'fila'} onclick={() => (view = 'fila')}
-      >Fila<span class="n">{stories.length}</span></button
+      >{t('cabine.queueTab')}<span class="n">{stories.length}</span></button
     >
     <button
       role="tab"
       type="button"
       aria-selected={view === 'roteiro'}
-      onclick={() => (view = 'roteiro')}>Roteiro</button
+      onclick={() => (view = 'roteiro')}>{t('cabine.scriptTab')}</button
     >
   </div>
   {#if loading === 'loading'}
     <div class="panel" style="padding:var(--s5)"><Skeleton rows={6} /></div>
   {:else if loading === 'error'}
-    <ErrorNotice
-      title="Não foi possível carregar a fila."
-      text="A conexão caiu antes de a coleta terminar. Nada foi perdido."
-      retry={load}
-    />
+    <ErrorNotice title={t('cabine.loadFail')} text={t('cabine.loadFailText')} retry={load} />
   {:else if !stories.length}
     <div class="panel">
-      <Empty
-        title="A fila está limpa"
-        text="Quando uma fonte da Pauta publicar algo novo, a notícia aparece aqui para você escrever o roteiro."
-        ><a class="btn btn-sm" href="/pauta">Ver fontes</a></Empty
+      <Empty title={t('cabine.emptyTitle')} text={t('cabine.emptyText')}
+        ><a class="btn btn-sm" href="/pauta">{t('cabine.viewSources')}</a></Empty
       >
     </div>
   {:else}
@@ -250,8 +240,8 @@
       <section class="panel stage" aria-live="polite">
         {#if detailFailed}
           <ErrorNotice
-            title="Não foi possível abrir a notícia."
-            text="A conexão falhou. Nada foi perdido."
+            title={t('cabine.openFail')}
+            text={t('cabine.openFailText')}
             retry={() => select(selectedId)}
           />
         {/if}
@@ -267,10 +257,7 @@
             on={handlers}
           />
         {:else}
-          <Empty
-            title="Nenhuma notícia selecionada"
-            text="Escolha uma notícia na fila para escrever o roteiro de 30 segundos."
-          />
+          <Empty title={t('cabine.noneTitle')} text={t('cabine.noneText')} />
         {/if}
       </section>
     </div>

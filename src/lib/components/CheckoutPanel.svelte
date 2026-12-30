@@ -1,5 +1,7 @@
 <script lang="ts">
   import { ApiError, post } from '$lib/api';
+  import { dateLabel } from '$lib/format';
+  import { t } from '$lib/i18n';
   import DemoPaymentDialog from './DemoPaymentDialog.svelte';
   import Icon from './Icon.svelte';
   import SelectBox from './SelectBox.svelte';
@@ -40,16 +42,12 @@
   const parts = $derived(
     Array.from({ length: MAX_INSTALLMENTS - MIN_INSTALLMENTS + 1 }, (_, i) => i + MIN_INSTALLMENTS),
   );
-  const dueDate = $derived(
-    new Date(Date.now() + BALANCE_DAYS * 86_400_000)
-      .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
-      .replace('.', ''),
-  );
-  const MODES: [PayMode, string][] = [
-    ['tudo', 'Pagar tudo agora'],
-    ['parcelas', 'Parcelar no cartão'],
-    ['metade', `Metade agora, o resto em ${BALANCE_DAYS} dias`],
-  ];
+  const dueDate = $derived(dateLabel(Date.now() + BALANCE_DAYS * 86_400_000));
+  const MODES: [PayMode, string][] = $derived([
+    ['tudo', t('checkout.full')],
+    ['parcelas', t('checkout.split')],
+    ['metade', t('checkout.half', { days: BALANCE_DAYS })],
+  ]);
 
   function confirmPay(): void {
     if (testMode) warning = true;
@@ -68,7 +66,7 @@
       });
       window.location.assign(reply.url);
     } catch (error) {
-      failure = error instanceof ApiError ? error.message : 'Não foi possível iniciar o pagamento.';
+      failure = error instanceof ApiError ? error.message : t('checkout.failed');
       busy = false;
     }
   }
@@ -76,15 +74,15 @@
 
 {#snippet body()}
   <div class="checkout-head">
-    <h2 id="co-h">Como pagar</h2>
+    <h2 id="co-h">{t('checkout.title')}</h2>
     {#if onclose}
-      <button type="button" class="icon-btn" aria-label="Fechar pagamento" onclick={onclose}>
+      <button type="button" class="icon-btn" aria-label={t('checkout.close')} onclick={onclose}>
         <Icon name="x" />
       </button>
     {/if}
   </div>
   <fieldset style="border:0;padding:0;margin-bottom:var(--s4)">
-    <legend class="sr">Forma de pagamento</legend>
+    <legend class="sr">{t('checkout.method')}</legend>
     {#each MODES as [id, label] (id)}
       <label class="opt">
         <input type="radio" name="modo" value={id} bind:group={mode} />
@@ -93,38 +91,44 @@
           >{id === 'tudo'
             ? brl(total)
             : id === 'parcelas'
-              ? '2 a 12x'
-              : `${brl(dueNowCents(total, 'metade'))} hoje`}</span
+              ? t('checkout.range')
+              : t('checkout.today', { amount: brl(dueNowCents(total, 'metade')) })}</span
         >
       </label>
     {/each}
   </fieldset>
   {#if mode === 'parcelas'}
     <div class="field">
-      <label for="parc">Parcelas no cartão</label>
+      <label for="parc">{t('checkout.installments')}</label>
       <SelectBox
         id="parc"
-        label="Parcelas no cartão"
+        label={t('checkout.installments')}
         bind:value={installments}
         options={parts.map((n) => ({
           value: n,
-          label: `${n}x de ${brl(installmentCents(total, n))}`,
+          label: t('checkout.times', { n, amount: brl(installmentCents(total, n)) }),
         }))}
       />
     </div>
   {/if}
   <div class="sumry" aria-live="polite">
-    <div><span class="muted">{info?.name}, {months} meses</span><span>{brl(total)}</span></div>
+    <div>
+      <span class="muted"
+        >{info ? t(`plan.${info.id}`) : ''}, {t('billing.months', { n: months })}</span
+      ><span>{brl(total)}</span>
+    </div>
     {#if mode === 'metade'}<div>
-        <span class="muted">Resto até {dueDate}</span><span>{brl(total - now)}</span>
+        <span class="muted">{t('checkout.rest', { date: dueDate })}</span><span
+          >{brl(total - now)}</span
+        >
       </div>{/if}
     {#if mode === 'parcelas'}<div>
-        <span class="muted">{installments} parcelas mensais no cartão</span><span
+        <span class="muted">{t('checkout.monthly', { n: installments })}</span><span
           >{brl(installmentCents(total, installments))}</span
         >
       </div>{/if}
     <div class="tot">
-      <span>Cobrado hoje</span><span>{brl(mode === 'parcelas' ? total : now)}</span>
+      <span>{t('checkout.chargedToday')}</span><span>{brl(mode === 'parcelas' ? total : now)}</span>
     </div>
   </div>
   {#if failure}<div class="notice notice-bad" role="alert" style="margin-bottom:var(--s3)">
@@ -136,12 +140,11 @@
     type="button"
     class:is-loading={busy}
     onclick={confirmPay}
-    ><span class="btn-label">Pagar {brl(mode === 'parcelas' ? total : now)}</span></button
+    ><span class="btn-label"
+      >{t('checkout.pay', { amount: brl(mode === 'parcelas' ? total : now) })}</span
+    ></button
   >
-  <p class="muted" style="font-size:var(--fs-sm);margin-top:var(--s3)">
-    O pagamento é concluído no ambiente seguro do Mercado Pago. O Letrimo nunca vê nem guarda o
-    número ou o código do cartão.
-  </p>
+  <p class="muted" style="font-size:var(--fs-sm);margin-top:var(--s3)">{t('checkout.secure')}</p>
 {/snippet}
 
 <DemoPaymentDialog bind:open={warning} onproceed={pay} />

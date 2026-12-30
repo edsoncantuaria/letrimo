@@ -5,6 +5,7 @@
   import Field from '$lib/components/Field.svelte';
   import PasswordField from '$lib/components/PasswordField.svelte';
   import { type Errors, validate } from '$lib/forms';
+  import { t } from '$lib/i18n';
   import { registerInput } from '$lib/shared/validators';
 
   let nome = $state('');
@@ -31,26 +32,32 @@
     } catch (error) {
       if (error instanceof ApiError && error.code === 'email_em_uso')
         errors = { email: error.message };
-      else failure = error instanceof ApiError ? error.message : 'Não foi possível criar a conta.';
+      else failure = error instanceof ApiError ? error.message : t('signup.failed');
     } finally {
       busy = false;
     }
   }
 </script>
 
-<svelte:head><title>Criar conta — Letrimo</title></svelte:head>
+<svelte:head><title>{t('auth.signUp')} — Letrimo</title></svelte:head>
 
-<AuthShell note="Teste por 7 dias, sem cartão. Depois você escolhe um plano.">
-  <h1>Criar conta</h1>
-  <p class="lead">Sete dias para testar com as suas fontes, sem cartão.</p>
+<AuthShell note={t('signup.note')}>
+  <h1>{t('auth.signUp')}</h1>
+  <p class="lead">{t('signup.lead')}</p>
   {#if failure}<div class="notice notice-bad banner" role="alert">
       <div><strong>{failure}</strong></div>
     </div>{/if}
   <form onsubmit={submit} novalidate>
-    <Field id="nome" label="Seu nome" autocomplete="name" bind:value={nome} error={errors.nome} />
+    <Field
+      id="nome"
+      label={t('signup.name')}
+      autocomplete="name"
+      bind:value={nome}
+      error={errors.nome}
+    />
     <Field
       id="email"
-      label="E-mail"
+      label={t('auth.email')}
       type="email"
       autocomplete="email"
       inputmode="email"
@@ -61,8 +68,10 @@
     <label class="check">
       <input type="checkbox" id="termos" bind:checked={termos} aria-describedby="termos-err" />
       <span
-        >Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos de uso</a> e a
-        <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>.</span
+        >{t('signup.acceptPre')}
+        <a href="/termos" target="_blank" rel="noopener">{t('signup.acceptTerms')}</a>
+        {t('signup.acceptAnd')}
+        <a href="/privacidade" target="_blank" rel="noopener">{t('signup.acceptPrivacy')}</a>.</span
       >
     </label>
     <span
@@ -72,8 +81,8 @@
       role={errors.termos ? 'alert' : undefined}>{errors.termos}</span
     >
     <button class="btn btn-primary" type="submit" class:is-loading={busy}
-      ><span class="btn-label">Criar conta</span></button
+      ><span class="btn-label">{t('auth.signUp')}</span></button
     >
   </form>
-  <p class="alt">Já tem conta? <a href="/entrar">Entrar</a></p>
+  <p class="alt">{t('signup.haveAccount')} <a href="/entrar">{t('auth.signIn')}</a></p>
 </AuthShell>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { errorMessage, patch, post, put } from '$lib/api';
+  import { t } from '$lib/i18n';
   import { toast, toastError } from '$lib/ui.svelte';
   import type { ChannelDto } from '$server/services/channel';
   import type { OutputItem } from '$server/services/publishing';
@@ -39,7 +40,7 @@
     testing = true;
     try {
       await post('/canal/testar');
-      toast(`Conexão com ${channel?.canal} funcionando.`);
+      toast(t('channel.works', { channel: channel?.canal ?? '' }));
     } catch (error) {
       toastError(errorMessage(error));
     } finally {
@@ -52,7 +53,7 @@
     try {
       await put(`/noticias/${item.noticiaId}/hashtags`, { hashtags: tags });
       onhashtags(tags.trim());
-      toast('Hashtags salvas para este roteiro.');
+      toast(t('channel.tagsSaved'));
     } catch (error) {
       toastError(errorMessage(error));
     }
@@ -61,41 +62,37 @@
 
 <aside class="panel panel-pad" aria-labelledby="c-h">
   <div class="aside-h">
-    <h2 id="c-h">Canal do Telegram</h2>
-    <Info id="i-canal-p"
-      >O Letrimo envia como o bot do canal. O bot precisa ser administrador com permissão de
-      publicar.</Info
-    >
+    <h2 id="c-h">{t('channel.title')}</h2>
+    <Info id="i-canal-p">{t('channel.info')}</Info>
   </div>
   {#if !configured}
     <div class="notice notice-bad" role="alert">
       <div>
-        <strong>Bot do Telegram não configurado.</strong><span class="muted"
-          >Defina TELEGRAM_BOT_TOKEN no ambiente do servidor.</span
+        <strong>{t('channel.botMissing')}</strong><span class="muted"
+          >{t('channel.botMissingText')}</span
         >
       </div>
     </div>
   {:else if !channel}
-    <p class="muted" style="margin-bottom:var(--s4)">
-      Nenhum canal conectado. Conecte o canal onde os roteiros aprovados serão publicados.
-    </p>
-    <button class="btn btn-primary" type="button" onclick={onconnect}>Conectar canal</button>
+    <p class="muted" style="margin-bottom:var(--s4)">{t('channel.none')}</p>
+    <button class="btn btn-primary" type="button" onclick={onconnect}>{t('channel.connect')}</button
+    >
   {:else}
     <div class="chan">
       <div class="chan-id">
-        <strong>{channel.canal}</strong><span class="pill pill-ok">Conectado</span>
+        <strong>{channel.canal}</strong><span class="pill pill-ok">{t('channel.connected')}</span>
       </div>
       <div class="chan-btns">
-        <button class="btn btn-sm" type="button" onclick={onconnect}>Trocar canal</button>
+        <button class="btn btn-sm" type="button" onclick={onconnect}>{t('channel.change')}</button>
         <button class="btn btn-sm btn-quiet" type="button" class:is-loading={testing} onclick={test}
-          ><span class="btn-label">Testar conexão</span></button
+          ><span class="btn-label">{t('channel.test')}</span></button
         >
       </div>
     </div>
     <div class="tg-opts">
-      <span class="label">Como a mensagem chega</span>
+      <span class="label">{t('channel.how')}</span>
       <div class="tg-opt">
-        <span id="lp-l">Prévia do link</span><Switch
+        <span id="lp-l">{t('channel.linkPreview')}</span><Switch
           checked={channel.linkPreview}
           labelId="lp-l"
           onchange={(v) => setPref('linkPreview', v)}
@@ -110,27 +107,27 @@
       </div>
       {#if channel.hashtagsOn}
         <div class="field tg-edit">
-          <label for="ht-in">Editar hashtags {editable ? 'deste roteiro' : ''}</label>
+          <label for="ht-in">{t(editable ? 'channel.editTagsThis' : 'channel.editTags')}</label>
           <input
             class="input"
             id="ht-in"
             bind:value={tags}
             autocomplete="off"
-            placeholder="#Tema #Cidade"
+            placeholder={t('channel.tagsPlaceholder')}
             disabled={!editable}
             onchange={saveTags}
           />
         </div>
       {/if}
       <div class="tg-opt">
-        <span id="rp-l">Rodapé com o link da fonte</span><Switch
+        <span id="rp-l">{t('channel.footer')}</span><Switch
           checked={channel.footerOn}
           labelId="rp-l"
           onchange={(v) => setPref('footerOn', v)}
         />
       </div>
     </div>
-    <p class="sr">{item ? `Item selecionado: ${item.titulo}` : ''}</p>
+    <p class="sr">{item ? t('channel.selected', { title: item.titulo }) : ''}</p>
     <TelegramPreview {item} {channel} hashtags={tags} />
   {/if}
 </aside>

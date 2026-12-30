@@ -1,5 +1,7 @@
 <script lang="ts">
   import { shortName, whenLabel } from '$lib/format';
+  import { t } from '$lib/i18n';
+  import { storedError } from '$lib/i18n/server-text';
   import type { OutputItem } from '$server/services/publishing';
   import Menu, { type MenuItem } from './Menu.svelte';
 
@@ -21,21 +23,21 @@
     $props();
   const scheduled = $derived(item.status === 'agendado');
   const back: MenuItem = $derived({
-    label: 'Voltar para a Cabine',
+    label: t('row.back'),
     href: `/cabine?noticia=${item.noticiaId}`,
   });
   const menu = $derived<MenuItem[]>(
     scheduled
       ? [
-          { label: 'Reagendar', onselect: on.schedule },
+          { label: t('row.reschedule'), onselect: on.schedule },
           back,
           { sep: true, label: '' },
-          { label: 'Remover da fila de envio', danger: true, onselect: on.remove },
+          { label: t('row.remove'), danger: true, onselect: on.remove },
         ]
       : [
           back,
           { sep: true, label: '' },
-          { label: 'Remover da fila de envio', danger: true, onselect: on.remove },
+          { label: t('row.remove'), danger: true, onselect: on.remove },
         ],
   );
 </script>
@@ -46,25 +48,30 @@
       type="button"
       class="pick"
       onclick={on.pick}
-      aria-label="Mostrar na prévia do Telegram: {item.titulo}"
+      aria-label={t('row.preview', { title: item.titulo })}
     >
       <span class="row-title">{item.titulo}</span>
       <span class="row-meta">
         {shortName(item.fonteNome)} ·
         {#if history}{item.enviadoEm ? whenLabel(item.enviadoEm) : ''}
         {:else if scheduled}<span class="pill pill-wait"
-            >Agendado para {item.agendadoPara ? whenLabel(item.agendadoPara) : ''}</span
+            >{t('row.scheduledFor', {
+              when: item.agendadoPara ? whenLabel(item.agendadoPara) : '',
+            })}</span
           >
-        {:else}<span class="pill pill-aprovado">Aprovado, pronto para enviar</span>{/if}
-        {#if current}· <strong class="on-prev">Na prévia</strong>{:else}· <span class="ver-prev"
-            >Ver na prévia</span
+        {:else}<span class="pill pill-aprovado">{t('row.ready')}</span>{/if}
+        {#if current}· <strong class="on-prev">{t('row.inPreview')}</strong>{:else}· <span
+            class="ver-prev">{t('row.seePreview')}</span
           >{/if}
       </span>
       {#if history}
         <span class="out-note">
-          {#if item.status === 'publicado'}<span class="pill pill-publicado">Publicado</span>
-            Enviado ao Telegram · mensagem {item.mensagem}
-          {:else}<span class="pill pill-bad">Falhou</span> Falha: {item.erro}{/if}
+          {#if item.status === 'publicado'}<span class="pill pill-publicado"
+              >{t('status.publicado')}</span
+            >
+            {t('row.sentMessage', { id: item.mensagem ?? '' })}
+          {:else}<span class="pill pill-bad">{t('row.failed')}</span>
+            {t('row.failure', { reason: storedError(item.erro) })}{/if}
         </span>
       {/if}
     </button>
@@ -73,19 +80,21 @@
     {#if history}
       {#if item.status === 'falha'}
         <button class="btn btn-sm" type="button" class:is-loading={busy} onclick={on.send}
-          ><span class="btn-label">Tentar de novo</span></button
+          ><span class="btn-label">{t('row.tryAgain')}</span></button
         >
       {/if}
     {:else}
       <button class="btn btn-primary btn-sm" type="button" class:is-loading={busy} onclick={on.send}
-        ><span class="btn-label">Enviar agora</span></button
+        ><span class="btn-label">{t('row.sendNow')}</span></button
       >
       {#if scheduled}
-        <button class="btn btn-sm" type="button" onclick={on.cancel}>Cancelar agendamento</button>
+        <button class="btn btn-sm" type="button" onclick={on.cancel}
+          >{t('saida.cancelSchedule')}</button
+        >
       {:else}
-        <button class="btn btn-sm" type="button" onclick={on.schedule}>Agendar</button>
+        <button class="btn btn-sm" type="button" onclick={on.schedule}>{t('row.schedule')}</button>
       {/if}
-      <Menu items={menu} label="Mais ações de {shortName(item.titulo, 40)}" />
+      <Menu items={menu} label={t('row.more', { title: shortName(item.titulo, 40) })} />
     {/if}
   </div>
 </li>

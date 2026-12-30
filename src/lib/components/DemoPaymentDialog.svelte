@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { lang } from '$lib/i18n';
   import { DEMO_PAYMENT } from '$lib/shared/demo-payment';
   import Dialog from './Dialog.svelte';
 
   let { open = $bindable(false), onproceed }: { open: boolean; onproceed: () => void } = $props();
-  const text = DEMO_PAYMENT['pt-BR'];
+  const text = DEMO_PAYMENT[lang()];
 
   function proceed(): void {
     open = false;

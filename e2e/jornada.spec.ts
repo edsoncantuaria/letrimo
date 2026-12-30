@@ -1,5 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { addSource, expect, PASSWORD, register, stub, test, watchPage } from './support/app';
+import {
+  addSource,
+  expect,
+  PASSWORD,
+  register,
+  stub,
+  test,
+  usePortuguese,
+  watchPage,
+} from './support/app';
 
 /** Jornada completa com dado criado no fluxo: fonte -> item -> roteiro -> revisão -> saída ->
     exportação -> reentrar -> isolamento -> exclusão da conta. */
@@ -106,6 +115,7 @@ test('jornada: pauta a cabine a saída, agendamento remarcado e cancelado, expor
 
   // Isolamento: outra conta não vê nada da primeira, nem na UI nem na API.
   const other = await browser.newContext({ extraHTTPHeaders: { 'cf-connecting-ip': '10.99.8.8' } });
+  await usePortuguese(other);
   const guest = await other.newPage();
   const guestEmail = await register(guest, 'outra');
   await guest.goto('/cabine');

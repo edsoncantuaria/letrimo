@@ -11,6 +11,7 @@
   import PlanSummary from '$lib/components/PlanSummary.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import { dateLabel } from '$lib/format';
+  import { type Key, t } from '$lib/i18n';
   import { type PlanId, brl, planById } from '$lib/shared/plans';
   import { matchesSearch, search } from '$lib/ui.svelte';
   import type { ReceiptDto } from '$server/services/billing';
@@ -28,7 +29,9 @@
   let checkoutOpen = $state(false);
   let isMobile = $state(false);
   const visible = $derived(
-    receipts.filter((r) => matchesSearch(r.numero, r.plano, dateLabel(r.criadoEm))),
+    receipts.filter((r) =>
+      matchesSearch(r.numero, t(`plan.${r.planoId}` as Key), dateLabel(r.criadoEm)),
+    ),
   );
   const selectedInfo = $derived(plan ? planById(plan) : null);
   const showDesktopCheckout = $derived(!isMobile && Boolean(plan) && checkoutOpen);
@@ -60,7 +63,7 @@
   }
 
   onMount(() => {
-    search.placeholder = 'Buscar recibo';
+    search.placeholder = t('billing.search');
     const mq = matchMedia('(max-width: 1023px)');
     const sync = () => (isMobile = mq.matches);
     sync();
@@ -70,23 +73,16 @@
   });
 </script>
 
-<svelte:head><title>Plano e cobrança — Letrimo</title></svelte:head>
+<svelte:head><title>{t('nav.billing')} — Letrimo</title></svelte:head>
 
 <main class="app" id="main">
-  <PageHead title="Plano e cobrança">
-    <Info id="i-pl-p"
-      >Pagamento adiantado por 3, 6 ou 12 meses. Em qualquer período você pode parcelar de 2 a 12
-      vezes ou pagar metade agora e o resto em 30 dias.</Info
-    >
+  <PageHead title={t('nav.billing')}>
+    <Info id="i-pl-p">{t('billing.info')}</Info>
   </PageHead>
   {#if loading === 'loading'}
     <div class="panel" style="padding:var(--s5)"><Skeleton rows={6} /></div>
   {:else if loading === 'error' || !account}
-    <ErrorNotice
-      title="Não foi possível carregar o plano."
-      text="Nada foi cobrado. Confira a conexão e tente de novo."
-      retry={load}
-    />
+    <ErrorNotice title={t('billing.loadFail')} text={t('billing.loadFailText')} retry={load} />
   {:else}
     <PlanSummary {account} />
     <div class="pl-grid" class:collapsed={!showDesktopCheckout}>
@@ -95,39 +91,35 @@
         {#if isMobile && plan && !checkoutOpen}
           <div class="checkout-reopen">
             <button class="btn btn-primary" type="button" onclick={() => (checkoutOpen = true)}
-              >Continuar pagamento — {selectedInfo?.name}</button
+              >{t('billing.resume', {
+                plan: selectedInfo ? t(`plan.${selectedInfo.id}`) : '',
+              })}</button
             >
           </div>
         {/if}
         <section class="panel" aria-labelledby="r-h">
-          <div class="toolbar"><h2 id="r-h">Recibos</h2></div>
+          <div class="toolbar"><h2 id="r-h">{t('billing.receipts')}</h2></div>
           {#if !receipts.length}
-            <Empty
-              title="Nenhum recibo ainda"
-              text="Depois do primeiro pagamento, o recibo aparece aqui e chega por e-mail."
-            />
+            <Empty title={t('billing.noReceipts')} text={t('billing.noReceiptsText')} />
           {:else if !visible.length}
-            <Empty
-              title="Nenhum recibo com “{search.q}”"
-              text="Busque pelo número ou pelo plano."
-            />
+            <Empty title={t('billing.noMatch', { q: search.q })} text={t('billing.noMatchText')} />
           {:else}
             <ul class="list">
               {#each visible as receipt (receipt.numero)}
                 <li>
                   <a class="rec-row" href="/recibo/{receipt.numero}">
                     <span style="flex:1"
-                      ><b>Recibo {receipt.numero}</b><br /><span
+                      ><b>{t('billing.receipt', { number: receipt.numero })}</b><br /><span
                         class="muted"
                         style="font-size:var(--fs-sm)"
-                        >{receipt.plano} · {receipt.meses} meses · {dateLabel(
-                          receipt.criadoEm,
-                        )}</span
+                        >{t(`plan.${receipt.planoId}` as Key)} · {t('billing.months', {
+                          n: receipt.meses,
+                        })} · {dateLabel(receipt.criadoEm)}</span
                       ></span
                     >
                     <span class="num">{brl(receipt.pagoCents)}</span>
                     <span class="pill {receipt.restoCents ? 'pill-wait' : 'pill-ok'}"
-                      >{receipt.restoCents ? 'Saldo a pagar' : 'Pago'}</span
+                      >{t(receipt.restoCents ? 'billing.balanceDue' : 'billing.paid')}</span
                     >
                   </a>
                 </li>

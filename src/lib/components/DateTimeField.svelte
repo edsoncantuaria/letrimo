@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { intlLocale, t } from '$lib/i18n';
   import { fitViewport, popIn, popOut } from '$lib/motion';
   import Icon from './Icon.svelte';
 
@@ -10,20 +11,12 @@
     invalid = false,
   }: { id?: string; value: string; invalid?: boolean } = $props();
 
-  const MONTHS = [
-    'janeiro',
-    'fevereiro',
-    'março',
-    'abril',
-    'maio',
-    'junho',
-    'julho',
-    'agosto',
-    'setembro',
-    'outubro',
-    'novembro',
-    'dezembro',
-  ];
+  const monthName = (y: number, m: number): string =>
+    new Date(y, m, 1).toLocaleDateString(intlLocale(), { month: 'long' });
+  /** 7 de janeiro de 2024 foi um domingo: base para as iniciais dos dias. */
+  const weekdays = Array.from({ length: 7 }, (_, i) =>
+    new Date(2024, 0, 7 + i).toLocaleDateString(intlLocale(), { weekday: 'narrow' }),
+  );
   const parsed = $derived(
     /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.test(value)
       ? value.split(/[-T:]/).map(Number)
@@ -37,8 +30,15 @@
     `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const label = $derived(
     parsed
-      ? `${String(parsed[2]).padStart(2, '0')}/${String(parsed[1]).padStart(2, '0')}/${parsed[0]} às ${String(parsed[3]).padStart(2, '0')}:${String(parsed[4]).padStart(2, '0')}`
-      : 'Escolher data e hora',
+      ? t('time.at', {
+          date: new Date(parsed[0]!, parsed[1]! - 1, parsed[2]).toLocaleDateString(intlLocale(), {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          }),
+          time: `${String(parsed[3]).padStart(2, '0')}:${String(parsed[4]).padStart(2, '0')}`,
+        })
+      : t('date.choose'),
   );
   const first = $derived(new Date(view.y, view.m, 1).getDay());
   const days = $derived(new Date(view.y, view.m + 1, 0).getDate());
@@ -102,17 +102,22 @@
       }}
     >
       <span class="cal-head">
-        <button type="button" class="cal-nav" aria-label="Mês anterior" onclick={() => move(-1)}
-          ><Icon name="chevron-left" size={16} /></button
+        <button
+          type="button"
+          class="cal-nav"
+          aria-label={t('date.prevMonth')}
+          onclick={() => move(-1)}><Icon name="chevron-left" size={16} /></button
         >
-        <b>{MONTHS[view.m]} {view.y}</b>
-        <button type="button" class="cal-nav" aria-label="Próximo mês" onclick={() => move(1)}
-          ><Icon name="chevron-right" size={16} /></button
+        <b>{monthName(view.y, view.m)} {view.y}</b>
+        <button
+          type="button"
+          class="cal-nav"
+          aria-label={t('date.nextMonth')}
+          onclick={() => move(1)}><Icon name="chevron-right" size={16} /></button
         >
       </span>
       <span class="cal-grid" aria-hidden="true">
-        {#each ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] as d, i (i)}<span class="cal-dow">{d}</span
-          >{/each}
+        {#each weekdays as d, i (i)}<span class="cal-dow">{d}</span>{/each}
       </span>
       <span class="cal-grid">
         {#each Array.from({ length: first }, (_, i) => i) as i (i)}<span></span>{/each}
@@ -133,27 +138,29 @@
       </span>
       <span class="cal-time">
         <label>
-          Hora
+          {t('date.hour')}
           <input
             class="input num"
             inputmode="numeric"
-            aria-label="Hora"
+            aria-label={t('date.hour')}
             value={parsed ? String(parsed[3]).padStart(2, '0') : '09'}
             onchange={(e) => setTime('h', e.currentTarget.value)}
           />
         </label>
         <span aria-hidden="true">:</span>
         <label>
-          Minuto
+          {t('date.minute')}
           <input
             class="input num"
             inputmode="numeric"
-            aria-label="Minuto"
+            aria-label={t('date.minute')}
             value={parsed ? String(parsed[4]).padStart(2, '0') : '00'}
             onchange={(e) => setTime('min', e.currentTarget.value)}
           />
         </label>
-        <button type="button" class="btn btn-sm" onclick={() => (open = false)}>Pronto</button>
+        <button type="button" class="btn btn-sm" onclick={() => (open = false)}
+          >{t('date.done')}</button
+        >
       </span>
     </span>
   {/if}

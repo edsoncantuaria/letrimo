@@ -13,7 +13,12 @@
   border-radius: var(--r-painel);
   box-shadow: var(--sombra-1);
 }
-.auth-card .brand {
+.auth-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
   margin-bottom: var(--s5);
 }
 .auth-card h1 {

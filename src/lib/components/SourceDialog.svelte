@@ -2,6 +2,7 @@
   import { ApiError, post } from '$lib/api';
   import { type Errors, validate } from '$lib/forms';
   import { everyLabel } from '$lib/format';
+  import { t } from '$lib/i18n';
   import { FEED_INTERVALS, sourceInput } from '$lib/shared/validators';
   import type { SourceDto } from '$server/services/sources';
   import Dialog from './Dialog.svelte';
@@ -44,8 +45,7 @@
       open = false;
     } catch (error) {
       if (error instanceof ApiError && error.fields.url) errors = { url: error.fields.url };
-      else
-        failure = error instanceof ApiError ? error.message : 'Não foi possível adicionar a fonte.';
+      else failure = error instanceof ApiError ? error.message : t('sourceForm.failed');
     } finally {
       busy = false;
     }
@@ -54,24 +54,24 @@
 
 <Dialog bind:open titleId="mf-t">
   <form class="modal-in" onsubmit={submit} novalidate>
-    <h2 id="mf-t">Adicionar fonte</h2>
+    <h2 id="mf-t">{t('pauta.add')}</h2>
     {#if failure}<div class="notice notice-bad" role="alert" style="margin-bottom:var(--s4)">
         <div><strong>{failure}</strong></div>
       </div>{/if}
     <div class="field" class:has-err={!!errors.nome}>
-      <label for="f-nome">Nome da fonte</label>
+      <label for="f-nome">{t('sourceForm.name')}</label>
       <input
         class="input"
         id="f-nome"
         bind:value={nome}
         autocomplete="off"
-        placeholder="Ex.: Gazeta do Vale — Economia"
+        placeholder={t('sourceForm.placeholder')}
         aria-invalid={errors.nome ? 'true' : undefined}
       />
       <span class="err" role={errors.nome ? 'alert' : undefined}>{errors.nome}</span>
     </div>
     <div class="field" class:has-err={!!errors.url}>
-      <label for="f-url">Endereço do feed RSS</label>
+      <label for="f-url">{t('sourceForm.url')}</label>
       <input
         class="input"
         id="f-url"
@@ -84,18 +84,18 @@
       <span class="err" role={errors.url ? 'alert' : undefined}>{errors.url}</span>
     </div>
     <div class="field">
-      <label for="f-cada">Coletar a cada</label>
+      <label for="f-cada">{t('sourceForm.every')}</label>
       <SelectBox
         id="f-cada"
-        label="Coletar a cada"
+        label={t('sourceForm.every')}
         bind:value={cadaMinutos}
         options={FEED_INTERVALS.map((minutes) => ({ value: minutes, label: everyLabel(minutes) }))}
       />
     </div>
     <div class="modal-actions">
-      <button type="button" class="btn" onclick={() => (open = false)}>Cancelar</button>
+      <button type="button" class="btn" onclick={() => (open = false)}>{t('action.cancel')}</button>
       <button type="submit" class="btn btn-primary" class:is-loading={busy}
-        ><span class="btn-label">Adicionar e testar</span></button
+        ><span class="btn-label">{t('sourceForm.submit')}</span></button
       >
     </div>
   </form>

@@ -10,7 +10,8 @@
   import Skeleton from '$lib/components/Skeleton.svelte';
   import SourceDialog from '$lib/components/SourceDialog.svelte';
   import SourceRow from '$lib/components/SourceRow.svelte';
-  import { plural, shortName } from '$lib/format';
+  import { shortName } from '$lib/format';
+  import { t, tn } from '$lib/i18n';
   import { confirmar, matchesSearch, search, toast, toastError } from '$lib/ui.svelte';
   import type { SourceDto } from '$server/services/sources';
   import '$lib/styles/pauta.css';
@@ -55,16 +56,15 @@
 
   function created(result: { fonte: SourceDto | null; novas: number; erro: string | null }): void {
     void refresh();
-    if (result.erro)
-      toastError('Fonte adicionada, mas o primeiro teste falhou. Veja o aviso na lista.');
-    else toast(`Fonte adicionada. ${result.novas} notícias na fila.`);
+    if (result.erro) toastError(t('pauta.addedFailed'));
+    else toast(tn('pauta.added', result.novas));
   }
 
   async function toggle(source: SourceDto, ativa: boolean): Promise<void> {
     try {
       await patch(`/fontes/${source.id}`, { ativa });
       source.ativa = ativa;
-      toast(ativa ? 'Coleta ligada.' : 'Coleta pausada.');
+      toast(t(ativa ? 'pauta.on' : 'pauta.off'));
     } catch (error) {
       toastError(errorMessage(error));
     }
@@ -76,8 +76,8 @@
       const result = await post<{ novas: number; erro: string | null }>(
         `/fontes/${source.id}/coletar`,
       );
-      if (result.erro) toastError('Ainda fora do ar. Nova tentativa no próximo ciclo.');
-      else toast(`Coleta concluída: ${result.novas} novas.`);
+      if (result.erro) toastError(t('pauta.stillDown'));
+      else toast(t('pauta.collected', { n: result.novas }));
       await refresh();
     } catch (error) {
       toastError(errorMessage(error));
@@ -88,67 +88,61 @@
 
   async function remove(source: SourceDto): Promise<void> {
     const ok = await confirmar({
-      titulo: `Remover “${shortName(source.nome)}”?`,
-      texto:
-        'O Letrimo para de coletar este feed. As notícias que já estão na fila, os roteiros escritos e o histórico de envios continuam onde estão.',
-      acao: 'Remover fonte',
+      titulo: t('pauta.removeTitle', { name: shortName(source.nome) }),
+      texto: t('pauta.removeText'),
+      acao: t('pauta.remove'),
     });
     if (!ok) return;
     try {
       await del(`/fontes/${source.id}`);
       sources = sources.filter((s) => s.id !== source.id);
-      toast('Fonte removida.');
+      toast(t('pauta.removed'));
     } catch (error) {
       toastError(errorMessage(error));
     }
   }
 
   onMount(() => {
-    search.placeholder = 'Buscar fonte ou endereço';
+    search.placeholder = t('pauta.search');
     void load();
   });
 </script>
 
-<svelte:head><title>Pauta — Letrimo</title></svelte:head>
+<svelte:head><title>{t('nav.pauta')} — Letrimo</title></svelte:head>
 
 <main class="app" id="main">
-  <PageHead title="Pauta">
-    <Info id="i-pauta-p"
-      >Escolha os feeds RSS que o Letrimo acompanha. Cada notícia nova vira um item na fila da
-      Cabine.</Info
-    >
+  <PageHead title={t('nav.pauta')}>
+    <Info id="i-pauta-p">{t('pauta.info')}</Info>
   </PageHead>
-  <div class="seg pauta-tabs" role="tablist" aria-label="Pauta">
+  <div class="seg pauta-tabs" role="tablist" aria-label={t('nav.pauta')}>
     <button
       role="tab"
       type="button"
       aria-selected={tab === 'fontes'}
-      onclick={() => (tab = 'fontes')}>Fontes</button
+      onclick={() => (tab = 'fontes')}>{t('pauta.tabSources')}</button
     >
     <button role="tab" type="button" aria-selected={tab === 'pauta'} onclick={() => (tab = 'pauta')}
-      >Pauta</button
+      >{t('pauta.tabStories')}</button
     >
   </div>
   <div class="two">
     {#if tab === 'pauta'}
-      <section class="panel" aria-label="Notícias">
+      <section class="panel" aria-label={t('pauta.news')}>
         <NewsList />
       </section>
     {:else}
       <section class="panel" aria-labelledby="f-h">
         <div class="toolbar">
           <div class="toolbar-head">
-            <h2 id="f-h">Fontes RSS</h2>
+            <h2 id="f-h">{t('pauta.rss')}</h2>
             {#if status === 'ready'}
               <p class="muted num discrete-meta">
-                {sources.length
-                  ? plural(sources.length, 'fonte cadastrada', 'fontes cadastradas')
-                  : 'Nenhuma fonte cadastrada'}
+                {sources.length ? tn('pauta.count', sources.length) : t('pauta.countNone')}
               </p>
             {/if}
           </div>
           <button class="btn btn-primary btn-sm" type="button" onclick={() => (adding = true)}
-            >Adicionar fonte</button
+            >{t('pauta.add')}</button
           >
         </div>
         {#if status === 'loading'}
@@ -156,25 +150,19 @@
         {:else if status === 'error'}
           <div style="margin:var(--s4)">
             <ErrorNotice
-              title="Não foi possível listar as fontes."
-              text="Verifique a conexão e tente de novo."
+              title={t('pauta.listFail')}
+              text={t('pauta.checkConnection')}
               retry={load}
             />
           </div>
         {:else if !sources.length}
-          <Empty
-            title="Nenhuma fonte ainda"
-            text="Cole o endereço de um feed RSS e o Letrimo começa a trazer as notícias para a Cabine."
-          >
+          <Empty title={t('pauta.emptyTitle')} text={t('pauta.emptyText')}>
             <button class="btn btn-primary btn-sm" type="button" onclick={() => (adding = true)}
-              >Adicionar a primeira fonte</button
+              >{t('pauta.addFirst')}</button
             >
           </Empty>
         {:else if !visible.length}
-          <Empty
-            title="Nenhuma fonte com “{search.q}”"
-            text="Confira o nome ou o endereço do feed, ou limpe a busca."
-          />
+          <Empty title={t('pauta.noMatch', { q: search.q })} text={t('pauta.noMatchText')} />
         {:else}
           <ul class="list">
             {#each visible as source (source.id)}

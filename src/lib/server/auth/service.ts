@@ -1,6 +1,7 @@
 import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { forgotInput, loginInput, registerInput, resetInput } from '../../shared/validators';
+import { type Locale, translate } from '../../i18n';
 import { TRIAL_DAYS } from '../../shared/plans';
 import type { AppDb } from '../db/client';
 import {
@@ -144,6 +145,7 @@ export async function requestReset(
   deps: Deps,
   input: ForgotInput,
   ip: string,
+  locale: Locale,
 ): Promise<'ok' | 'email_indisponivel' | 'muitas_tentativas'> {
   const now = deps.now();
   if (!(await hit(db, `esqueci:${ip}`, FORGOT_LIMIT, now))) return 'muitas_tentativas';
@@ -158,8 +160,8 @@ export async function requestReset(
   const link = `${env.APP_URL}/nova-senha?token=${token}`;
   const sent = await deps.mail(env, {
     to: user.email,
-    subject: 'Redefinir a sua senha do Letrimo',
-    text: `Use este link para escolher uma nova senha. Ele vale por 30 minutos e só funciona uma vez:\n\n${link}\n\nSe você não pediu, ignore este e-mail.`,
+    subject: translate(locale, 'mail.resetSubject'),
+    text: `${translate(locale, 'mail.resetText')}\n\n${link}\n\n${translate(locale, 'mail.resetIgnore')}`,
   });
   return sent ? 'ok' : 'email_indisponivel';
 }

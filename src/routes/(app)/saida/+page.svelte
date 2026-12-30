@@ -11,6 +11,7 @@
   import PageHead from '$lib/components/PageHead.svelte';
   import ScheduleDialog from '$lib/components/ScheduleDialog.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
+  import { t } from '$lib/i18n';
   import { confirmar, matchesSearch, search, toast, toastError } from '$lib/ui.svelte';
   import type { ChannelDto } from '$server/services/channel';
   import type { OutputItem } from '$server/services/publishing';
@@ -67,8 +68,8 @@
       const result = await post<{ resultado: 'ok' | 'falha' }>(`/saida/${item.id}/enviar`);
       tab = 'historico';
       selectedId = item.id;
-      if (result.resultado === 'ok') toast(`Enviado para ${data.canal?.canal}.`);
-      else toastError('O Telegram recusou o envio. Veja o motivo no histórico.');
+      if (result.resultado === 'ok') toast(t('saida.sentTo', { channel: data.canal?.canal ?? '' }));
+      else toastError(t('saida.refused'));
     });
   }
 
@@ -77,35 +78,34 @@
     if (!item) return;
     await act(item, async () => {
       await post(`/saida/${item.id}/agendar`, { quando: when });
-      toast('Envio agendado.');
+      toast(t('saida.scheduled'));
     });
   }
 
   async function cancelSchedule(item: OutputItem): Promise<void> {
     const ok = await confirmar({
-      titulo: 'Cancelar o agendamento?',
-      texto:
-        'O roteiro volta para “Aprovado, pronto para enviar” e nada é publicado no horário marcado.',
-      acao: 'Cancelar agendamento',
+      titulo: t('saida.cancelTitle'),
+      texto: t('saida.cancelText'),
+      acao: t('saida.cancelSchedule'),
       perigo: false,
     });
     if (ok)
       await act(item, async () => {
         await post(`/saida/${item.id}/cancelar-agendamento`);
-        toast('Agendamento cancelado.');
+        toast(t('saida.cancelled'));
       });
   }
 
   async function remove(item: OutputItem): Promise<void> {
     const ok = await confirmar({
-      titulo: 'Remover da fila de envio?',
-      texto: 'O roteiro volta para a revisão na Cabine. Você aprova de novo quando quiser enviar.',
-      acao: 'Remover da fila',
+      titulo: t('saida.removeTitle'),
+      texto: t('saida.removeText'),
+      acao: t('saida.removeAction'),
     });
     if (ok)
       await act(item, async () => {
         await del(`/saida/${item.id}`);
-        toast('Removido da fila de envio.');
+        toast(t('saida.removed'));
       });
   }
 
@@ -121,36 +121,34 @@
   });
 
   onMount(() => {
-    search.placeholder = 'Buscar título ou fonte';
+    search.placeholder = t('saida.search');
     void load();
   });
 </script>
 
-<svelte:head><title>Saída — Letrimo</title></svelte:head>
+<svelte:head><title>{t('nav.saida')} — Letrimo</title></svelte:head>
 
 <main class="app" id="main">
-  <PageHead title="Saída">
-    <Info id="i-saida-p"
-      >Só entram aqui roteiros aprovados na Cabine. Você escolhe enviar agora ou agendar.</Info
-    >
+  <PageHead title={t('nav.saida')}>
+    <Info id="i-saida-p">{t('saida.info')}</Info>
   </PageHead>
   <div class="two">
     <div class="col">
       <section class="panel" aria-labelledby="s-h">
         <div class="toolbar">
-          <h2 id="s-h" class="sr">Publicações</h2>
-          <div class="seg" role="tablist" aria-label="Lista" style="margin:0">
+          <h2 id="s-h" class="sr">{t('saida.posts')}</h2>
+          <div class="seg" role="tablist" aria-label={t('saida.list')} style="margin:0">
             <button
               role="tab"
               type="button"
               aria-selected={tab === 'fila'}
-              onclick={() => (tab = 'fila')}>Agendar</button
+              onclick={() => (tab = 'fila')}>{t('saida.tabQueue')}</button
             >
             <button
               role="tab"
               type="button"
               aria-selected={tab === 'historico'}
-              onclick={() => (tab = 'historico')}>Histórico</button
+              onclick={() => (tab = 'historico')}>{t('saida.tabHistory')}</button
             >
           </div>
         </div>
@@ -158,30 +156,18 @@
           <div style="padding:var(--s4)"><Skeleton rows={5} /></div>
         {:else if loading === 'error'}
           <div style="margin:var(--s4)">
-            <ErrorNotice
-              title="Não foi possível carregar a saída."
-              text="Nada foi enviado. Confira a conexão e tente de novo."
-              retry={load}
-            />
+            <ErrorNotice title={t('saida.loadFail')} text={t('saida.loadFailText')} retry={load} />
           </div>
         {:else if !items.length}
           {#if tab === 'fila'}
-            <Empty
-              title="Nada esperando envio"
-              text="Quando você aprovar um roteiro na Cabine, ele aparece aqui para enviar agora ou agendar."
-              ><a class="btn btn-sm" href="/cabine">Ir para a Cabine</a></Empty
+            <Empty title={t('saida.emptyQueue')} text={t('saida.emptyQueueText')}
+              ><a class="btn btn-sm" href="/cabine">{t('saida.goBooth')}</a></Empty
             >
           {:else}
-            <Empty
-              title="Sem envios ainda"
-              text="O histórico mostra cada publicação, com o horário e o resultado."
-            />
+            <Empty title={t('saida.emptyHistory')} text={t('saida.emptyHistoryText')} />
           {/if}
         {:else if !visible.length}
-          <Empty
-            title="Nada com “{search.q}”"
-            text="Limpe a busca para ver todos os envios desta aba."
-          />
+          <Empty title={t('news.noMatch', { q: search.q })} text={t('saida.noMatchText')} />
         {:else}
           <ul class="list">
             {#each visible as item (item.id)}
@@ -217,7 +203,7 @@
   bind:open={channelDialog}
   onconnected={(c) => {
     data.canal = c;
-    toast(`Canal conectado: ${c.canal}.`);
+    toast(t('saida.connected', { channel: c.canal }));
   }}
 />
 <ScheduleDialog bind:open={scheduleOpen} onschedule={schedule} />

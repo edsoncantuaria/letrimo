@@ -1,70 +1,52 @@
 <script lang="ts">
   import Brand from '$lib/components/Brand.svelte';
   import CabineDemo from '$lib/components/CabineDemo.svelte';
+  import LangSwitch from '$lib/components/LangSwitch.svelte';
+  import { t } from '$lib/i18n';
   import { PLANS, brl } from '$lib/shared/plans';
   import '$lib/styles/landing.css';
 
   /** Exemplo fictício: as mesmas regras reais do produto (5 frases, lacuna [[ ]], tempo de leitura). */
-  const EXEMPLO = [
-    'A Prefeitura de Vale Verde anunciou nesta terça uma ciclovia de doze quilômetros ligando o centro à rodoviária.',
-    'Segundo a Gazeta do Vale, a obra deve começar em março e custar dezoito milhões de reais.',
-    'A secretaria de Mobilidade diz que o trajeto terá faixa separada do trânsito em toda a extensão.',
-    'O prazo de conclusão é [[não informado]], porque a matéria não cita data.',
-    'Fonte: Gazeta do Vale. A matéria completa está no link abaixo.',
-  ];
+  const EXEMPLO = $derived([t('demo.s1'), t('demo.s2'), t('demo.s3'), t('demo.s4'), t('demo.s5')]);
 
-  const PASSOS = [
-    [
-      'Pauta RSS',
-      'Os feeds RSS e Atom escolhidos entram na fila, com fonte, horário e estado de cada coleta.',
-    ],
-    [
-      'Cabine com lacunas',
-      'Cada notícia vira cinco frases em 30 segundos, com a fonte citada e as lacunas entre colchetes. Nada vai ao ar sem aprovação.',
-    ],
-    ['Saída Telegram', 'Envio ao canal na hora ou agendado, além de exportação em Markdown e CSV.'],
-  ];
+  const PASSOS = $derived([
+    [t('landing.step1'), t('landing.step1Text')],
+    [t('landing.step2'), t('landing.step2Text')],
+    [t('landing.step3'), t('landing.step3Text')],
+  ]);
 </script>
 
 <svelte:head>
-  <title>Letrimo — da notícia ao roteiro de 30 segundos, com a fonte citada</title>
-  <meta
-    name="description"
-    content="Letrimo lê os feeds RSS escolhidos, escreve o roteiro de 30 segundos de cada notícia citando a fonte, espera a aprovação e publica no Telegram."
-  />
-  <meta property="og:title" content="Letrimo — da notícia ao roteiro de 30 segundos" />
-  <meta
-    property="og:description"
-    content="Feeds RSS viram roteiros de 30 segundos com a fonte citada, revisão humana e publicação no Telegram."
-  />
+  <title>{t('landing.title')}</title>
+  <meta name="description" content={t('landing.description')} />
+  <meta property="og:title" content={t('landing.ogTitle')} />
+  <meta property="og:description" content={t('landing.ogDescription')} />
   <meta property="og:image" content="/og.png" />
 </svelte:head>
 
-<a class="skip" href="#main">Pular para o conteúdo</a>
+<a class="skip" href="#main">{t('nav.skip')}</a>
 <header class="l-top">
-  <Brand href="/" label="Letrimo, início" />
-  <nav aria-label="Principal">
-    <a class="hide-s" href="#cabine">Cabine</a>
-    <a class="hide-s" href="#como">Como funciona</a>
-    <a class="hide-s" href="#planos">Planos</a>
-    <a href="/entrar">Entrar</a>
-    <a class="btn" href="/criar-conta">Criar conta</a>
+  <Brand href="/" label={t('brand.home')} />
+  <nav aria-label={t('nav.main')}>
+    <a class="hide-s" href="#cabine">{t('nav.cabine')}</a>
+    <a class="hide-s" href="#como">{t('landing.how')}</a>
+    <a class="hide-s" href="#planos">{t('landing.plans')}</a>
+    <LangSwitch />
+    <a href="/entrar">{t('auth.signIn')}</a>
+    <a class="btn" href="/criar-conta">{t('auth.signUp')}</a>
   </nav>
 </header>
 <main id="main">
   <section class="wrap hero" aria-labelledby="h1">
     <div class="hero-head">
-      <p class="cue">ROTEIROS DE 30s · RSS → TELEGRAM</p>
-      <h1 id="h1">Cada notícia, em 30 segundos de roteiro.</h1>
-      <p class="lede">
-        Os feeds RSS escolhidos viram roteiros prontos para ler, com a fonte citada e lacunas
-        marcadas. Nada vai ao ar sem revisão.
-      </p>
+      <p class="cue">{t('landing.kicker')}</p>
+      <h1 id="h1">{t('landing.h1')}</h1>
+      <p class="lede">{t('landing.lede')}</p>
       <div class="cta">
-        <a class="btn btn-primary" href="/criar-conta">Criar conta</a>
-        <a class="btn" href="#cabine">Ver cabine</a>
+        <a class="btn btn-primary" href="/criar-conta">{t('auth.signUp')}</a>
+        <a class="btn" href="#cabine">{t('landing.seeBooth')}</a>
       </div>
-      <p class="note">7 dias de teste, sem cartão.</p>
+      <p class="note">{t('landing.note')}</p>
     </div>
     <div id="cabine">
       <CabineDemo sentences={EXEMPLO} />
@@ -72,7 +54,7 @@
   </section>
 
   <section class="wrap sec" id="como" aria-labelledby="h-como">
-    <h2 id="h-como">Da pauta ao canal em três tempos.</h2>
+    <h2 id="h-como">{t('landing.stepsTitle')}</h2>
     <ol class="tempos">
       {#each PASSOS as [titulo, texto], i (titulo)}
         <li>
@@ -86,63 +68,62 @@
 
   <section class="wrap sec regras" aria-labelledby="h-reg">
     <div>
-      <h2 id="h-reg">Regras de verificação</h2>
-      <p>Todo roteiro cita o nome da fonte original, com o link da matéria.</p>
+      <h2 id="h-reg">{t('landing.rules')}</h2>
+      <p>{t('landing.rule1')}</p>
       <p>
-        O que a matéria não informa aparece como <span class="gap">[[não informado]]</span>, e
-        aprovar com lacuna aberta pede confirmação.
+        {t('landing.rule2Pre')} <span class="gap">{t('landing.gapMark')}</span>, {t(
+          'landing.rule2Post',
+        )}
       </p>
-      <p>Nenhum roteiro é publicado sem a aprovação de quem lê.</p>
+      <p>{t('landing.rule3')}</p>
     </div>
     <figure class="prova">
       <blockquote>
-        O prazo de conclusão é <span class="gap">[[não informado]]</span>, porque a matéria não cita
-        data.
+        {t('landing.proofPre')} <span class="gap">{t('landing.gapMark')}</span>, {t(
+          'landing.proofPost',
+        )}
       </blockquote>
-      <figcaption>Fonte citada: Gazeta do Vale (exemplo fictício)</figcaption>
+      <figcaption>{t('landing.proofSource')}</figcaption>
     </figure>
   </section>
 
   <section class="wrap sec" id="planos" aria-labelledby="h-pl">
-    <h2 id="h-pl">Planos para quem publica todo dia.</h2>
+    <h2 id="h-pl">{t('landing.plansTitle')}</h2>
     <ul class="planos">
       {#each PLANS as plan (plan.id)}
         <li>
-          <h3>{plan.name}</h3>
-          <p class="quem">{plan.forWho}</p>
-          <p class="preco"><b>{brl(plan.monthlyCents)}</b> por mês</p>
+          <h3>{t(`plan.${plan.id}`)}</h3>
+          <p class="quem">{t(`plan.${plan.id}.for`)}</p>
+          <p class="preco"><b>{brl(plan.monthlyCents)}</b> {t('landing.perMonth')}</p>
           <dl>
             <div>
-              <dt>Roteiros por mês</dt>
+              <dt>{t('landing.scripts')}</dt>
               <dd>{plan.scripts}</dd>
             </div>
             <div>
-              <dt>Fontes RSS</dt>
+              <dt>{t('landing.sources')}</dt>
               <dd>{plan.sources}</dd>
             </div>
             <div>
-              <dt>Saída</dt>
-              <dd>Telegram, CSV e Markdown</dd>
+              <dt>{t('landing.output')}</dt>
+              <dd>{t('landing.outputs')}</dd>
             </div>
           </dl>
           <a class="btn {plan.id === 'redacao' ? 'btn-primary' : ''}" href="/criar-conta"
-            >Escolher {plan.name}</a
+            >{t('landing.choose', { plan: t(`plan.${plan.id}`) })}</a
           >
         </li>
       {/each}
     </ul>
-    <p class="pay-note">
-      Pagamento adiantado por 3, 6 ou 12 meses. Parcele em 2 a 12 vezes no cartão ou pague metade
-      agora e o resto em 30 dias.
-    </p>
+    <p class="pay-note">{t('landing.payNote')}</p>
   </section>
 </main>
 <footer class="foot">
   <div class="wrap">
     <span>Letrimo</span>
-    <a href="/termos">Termos de uso</a>
-    <a href="/privacidade">Privacidade</a>
-    <a href="/entrar">Entrar</a>
-    <a href="/criar-conta">Criar conta</a>
+    <a href="/termos">{t('landing.terms')}</a>
+    <a href="/privacidade">{t('landing.privacy')}</a>
+    <a href="/entrar">{t('auth.signIn')}</a>
+    <a href="/criar-conta">{t('auth.signUp')}</a>
   </div>
 </footer>

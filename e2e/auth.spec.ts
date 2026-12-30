@@ -42,7 +42,7 @@ test.describe('cadastro, entrada e recuperação de senha', () => {
 
   test('recupera a senha por e-mail de uso único', async ({ page }) => {
     const email = await register(page, 'reset');
-    await page.context().clearCookies();
+    await page.context().clearCookies({ name: 'letrimo_session' });
     await page.goto('/recuperar');
     await page.getByLabel('E-mail').fill(email);
     await page.getByRole('button', { name: /Enviar/ }).click();

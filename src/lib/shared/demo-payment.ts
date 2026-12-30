@@ -1,4 +1,4 @@
-/** Textos do aviso de checkout de teste. Só pt-BR é exibido; EN e ES ficam prontos para os idiomas. */
+/** Textos do aviso de checkout de teste, exibidos no idioma ativo da interface. */
 const CARD = '5031 4332 1540 6351';
 const CPF = '12345678909';
 

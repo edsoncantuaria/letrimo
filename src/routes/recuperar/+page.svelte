@@ -3,6 +3,7 @@
   import AuthShell from '$lib/components/AuthShell.svelte';
   import Field from '$lib/components/Field.svelte';
   import { type Errors, validate } from '$lib/forms';
+  import { t } from '$lib/i18n';
   import { forgotInput } from '$lib/shared/validators';
   import { toast } from '$lib/ui.svelte';
 
@@ -19,8 +20,7 @@
       await post('/auth/esqueci', { email });
       return true;
     } catch (error) {
-      failure =
-        error instanceof ApiError ? error.message : 'Não foi possível enviar o e-mail agora.';
+      failure = error instanceof ApiError ? error.message : t('forgot.failed');
       return false;
     } finally {
       busy = false;
@@ -36,34 +36,34 @@
   }
 
   async function again(): Promise<void> {
-    if (await request()) toast('Link enviado de novo.');
+    if (await request()) toast(t('forgot.resent'));
   }
 </script>
 
-<svelte:head><title>Recuperar senha — Letrimo</title></svelte:head>
+<svelte:head><title>{t('forgot.pageTitle')} — Letrimo</title></svelte:head>
 
-<AuthShell note="O link chega por e-mail, vale por 30 minutos e só funciona uma vez.">
-  <h1>{sent ? 'Confira seu e-mail' : 'Recuperar senha'}</h1>
+<AuthShell note={t('forgot.note')}>
+  <h1>{sent ? t('forgot.sentTitle') : t('forgot.pageTitle')}</h1>
   {#if sent}
     <div role="status">
       <p class="lead">
-        Se <b>{email.trim()}</b> tiver conta, o link chega em instantes. Vale por 30 minutos e funciona
-        uma vez.
+        {t('forgot.sentPre')} <b>{email.trim()}</b>
+        {t('forgot.sentPost')}
       </p>
       {#if failure}<div class="notice notice-bad banner" role="alert">
           <div><strong>{failure}</strong></div>
         </div>{/if}
       <button class="btn" style="width:100%" onclick={again} class:is-loading={busy}
-        ><span class="btn-label">Enviar de novo</span></button
+        ><span class="btn-label">{t('forgot.again')}</span></button
       >
     </div>
   {:else}
-    <p class="lead">Digite o e-mail da conta para receber um link e criar uma senha nova.</p>
+    <p class="lead">{t('forgot.lead')}</p>
     {#if failure}
       <div class="notice notice-bad banner" role="alert">
         <div>
-          <strong>Não foi possível enviar o e-mail agora.</strong><span class="muted"
-            >{failure} Nada foi alterado.</span
+          <strong>{t('forgot.failed')}</strong><span class="muted"
+            >{failure} {t('forgot.unchanged')}</span
           >
         </div>
       </div>
@@ -71,7 +71,7 @@
     <form onsubmit={submit} novalidate>
       <Field
         id="email"
-        label="E-mail"
+        label={t('auth.email')}
         type="email"
         autocomplete="email"
         inputmode="email"
@@ -79,9 +79,9 @@
         error={errors.email}
       />
       <button class="btn btn-primary" type="submit" class:is-loading={busy}
-        ><span class="btn-label">Enviar link</span></button
+        ><span class="btn-label">{t('forgot.send')}</span></button
       >
     </form>
   {/if}
-  <p class="alt"><a href="/entrar">Voltar para entrar</a></p>
+  <p class="alt"><a href="/entrar">{t('forgot.back')}</a></p>
 </AuthShell>

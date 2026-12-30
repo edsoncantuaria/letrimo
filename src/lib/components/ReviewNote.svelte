@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { plural } from '$lib/format';
+  import { t, tn } from '$lib/i18n';
   import type { StoryDto } from '$server/services/stories';
 
   let {
@@ -14,23 +14,23 @@
 {#if reviewing && gaps.length}
   <button type="button" class="review-note has-gap" onclick={ongap}>
     <span class="rn-t"
-      ><strong class="gap">{plural(gaps.length, 'lacuna', 'lacunas')}</strong>
+      ><strong class="gap">{tn('note.gaps', gaps.length)}</strong>
       <span class="rn-d">{gaps.join('; ')}</span></span
     >
-    <span class="rn-go">Ver no roteiro</span>
+    <span class="rn-go">{t('note.show')}</span>
   </button>
 {/if}
-<div class="swap seg" role="tablist" aria-label="Conferir o roteiro">
+<div class="swap seg" role="tablist" aria-label={t('note.check')}>
   <button
     role="tab"
     type="button"
     aria-selected={shown === 'roteiro'}
-    onclick={() => (shown = 'roteiro')}>Roteiro</button
+    onclick={() => (shown = 'roteiro')}>{t('cabine.scriptTab')}</button
   >
   <button
     role="tab"
     type="button"
     aria-selected={shown === 'original'}
-    onclick={() => (shown = 'original')}>Texto original</button
+    onclick={() => (shown = 'original')}>{t('note.original')}</button
   >
 </div>

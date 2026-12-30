@@ -1,10 +1,26 @@
-import { type Page, type TestInfo, expect, test as base } from '@playwright/test';
+import {
+  type BrowserContext,
+  type Page,
+  type TestInfo,
+  expect,
+  test as base,
+} from '@playwright/test';
+
+import { APP_URL } from '../../scripts/e2e-env.mjs';
 
 const STUB = 'http://127.0.0.1:28791';
+
+/** As jornadas verificam os textos em pt-BR: a preferência vai salva antes da primeira página. */
+export const usePortuguese = (context: BrowserContext): Promise<void> =>
+  context.addCookies([{ name: 'letrimo_lang', value: 'pt-BR', url: APP_URL }]);
 let counter = 0;
 
 /** Cada teste ganha um IP próprio: o limite de cadastro é por IP e não pode vazar entre testes. */
 export const test = base.extend({
+  context: async ({ context }, use) => {
+    await usePortuguese(context);
+    await use(context);
+  },
   // eslint-disable-next-line no-empty-pattern
   extraHTTPHeaders: async ({}, use, info: TestInfo) => {
     counter += 1;

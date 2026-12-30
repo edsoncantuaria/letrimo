@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { confirmState } from '$lib/ui.svelte';
   import Dialog from './Dialog.svelte';
 
@@ -21,7 +22,9 @@
     <p>{confirmState.options.texto}</p>
     <div class="modal-actions">
       <!-- svelte-ignore a11y_autofocus -->
-      <button type="button" class="btn" autofocus onclick={() => answer(false)}>Cancelar</button>
+      <button type="button" class="btn" autofocus onclick={() => answer(false)}
+        >{t('action.cancel')}</button
+      >
       <button
         type="button"
         class="btn {confirmState.options.perigo ? 'btn-danger' : 'btn-primary'}"

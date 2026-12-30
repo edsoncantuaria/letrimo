@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
+
   let {
     href = '/cabine',
-    label = 'Letrimo, ir para a Cabine',
+    label = t('brand.booth'),
     showName = true,
   }: { href?: string; label?: string; showName?: boolean } = $props();
 </script>

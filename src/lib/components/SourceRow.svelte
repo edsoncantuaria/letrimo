@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { everyLabel, plural, shortName, whenLabel } from '$lib/format';
+  import { everyLabel, shortName, whenLabel } from '$lib/format';
+  import { t, tn } from '$lib/i18n';
+  import { storedError } from '$lib/i18n/server-text';
   import type { SourceDto } from '$server/services/sources';
   import Menu from './Menu.svelte';
   import Switch from './Switch.svelte';
@@ -27,39 +29,41 @@
     <div class="row-title">{source.nome}</div>
     <div class="src-url">{source.url}</div>
     <div class="src-facts">
-      {#if down}<span class="pill pill-bad">Fora do ar</span>
-      {:else if !source.ativa}<span class="pill pill-idle">Pausada</span>
-      {:else if source.ok === null}<span class="pill pill-idle">Aguardando a primeira coleta</span>
-      {:else}<span class="pill pill-ok">Coletando</span>{/if}
-      <span>a cada {everyLabel(source.cadaMinutos)}</span>
+      {#if down}<span class="pill pill-bad">{t('source.down')}</span>
+      {:else if !source.ativa}<span class="pill pill-idle">{t('source.paused')}</span>
+      {:else if source.ok === null}<span class="pill pill-idle">{t('source.waiting')}</span>
+      {:else}<span class="pill pill-ok">{t('source.collecting')}</span>{/if}
+      <span>{t('source.every', { interval: everyLabel(source.cadaMinutos) })}</span>
       <span
         >{source.ultimaColeta
-          ? `última coleta ${whenLabel(source.ultimaColeta)}`
-          : 'ainda não coletada'}</span
+          ? t('source.last', { when: whenLabel(source.ultimaColeta) })
+          : t('source.never')}</span
       >
-      <span>{plural(source.itens, 'notícia', 'notícias')}</span>
+      <span>{tn('source.items', source.itens)}</span>
     </div>
     {#if down}
       <div class="src-err">
-        <span>{source.erro} As notícias já coletadas continuam na fila.</span>
+        <span>{storedError(source.erro)} {t('source.kept')}</span>
         <button class="btn btn-sm" type="button" class:is-loading={busy} onclick={oncollect}
-          ><span class="btn-label">Tentar agora</span></button
+          ><span class="btn-label">{t('source.tryNow')}</span></button
         >
       </div>
     {/if}
   </div>
   <div class="src-side">
-    <span class="sw-l" aria-hidden="true">{source.ativa ? 'Ligada' : 'Pausada'}</span>
+    <span class="sw-l" aria-hidden="true"
+      >{source.ativa ? t('source.enabled') : t('source.paused')}</span
+    >
     <span id="sw-{source.id}" class="sr"
-      >Coletar {short}{down ? ' (ligada, mas a fonte está fora do ar)' : ''}</span
+      >{t(down ? 'source.fetchDown' : 'source.fetch', { name: short })}</span
     >
     <Switch checked={source.ativa} labelId="sw-{source.id}" onchange={ontoggle} />
     <Menu
-      label="Ações da fonte {short}"
+      label={t('source.actions', { name: short })}
       items={[
-        { label: 'Coletar agora', onselect: oncollect },
+        { label: t('source.fetchNow'), onselect: oncollect },
         { sep: true, label: '' },
-        { label: 'Remover fonte', danger: true, onselect: onremove },
+        { label: t('pauta.remove'), danger: true, onselect: onremove },
       ]}
     />
   </div>

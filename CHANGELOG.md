@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Interface in English (default), Brazilian Portuguese and Spanish, with an EN / PT / ES selector on the landing page, access and legal pages and in the account menu. The choice is stored in the `letrimo_lang` cookie; the browser language is not used.
+- Dates, numbers and BRL amounts formatted for the active language; the demo payment notice and the password reset e-mail follow it.
+
+### Changed
+
+- The default interface language is now English (it was Portuguese only). Script generation, Telegram messages, exports and the receipt e-mail remain in Portuguese.
+- Privacy policy mentions the language preference cookie.
+
 ## [1.3.0] - 2026-12-30
 
 ### Added

@@ -1,19 +1,11 @@
 <script lang="ts">
   import { STATUS_RANK } from '$lib/cabine';
   import { shortName, whenLabel } from '$lib/format';
+  import { t } from '$lib/i18n';
   import type { StoryDto, StoryStatus } from '$server/services/stories';
   import Empty from './Empty.svelte';
   import Pill from './Pill.svelte';
   import SelectBox from './SelectBox.svelte';
-
-  const STATUS_NAMES: Record<StoryStatus, string> = {
-    novo: 'Novo',
-    rascunho: 'Rascunho',
-    revisao: 'Aguardando revisão',
-    aprovado: 'Aprovado',
-    publicado: 'Publicado',
-    falha: 'Falha ao publicar',
-  };
 
   let {
     stories,
@@ -50,20 +42,20 @@
   onscroll={measure}
 >
   <div class="queue-head">
-    <h2 id="q-h">Fila de notícias</h2>
+    <h2 id="q-h">{t('queue.title')}</h2>
     <span class="muted num"
       >{visible.length === stories.length
-        ? stories.length
-        : `${visible.length} de ${stories.length}`} notícias</span
+        ? t('queue.count', { n: stories.length })
+        : t('queue.filtered', { shown: visible.length, total: stories.length })}</span
     >
   </div>
-  <div class="q-chips" role="group" aria-label="Filtrar por status">
+  <div class="q-chips" role="group" aria-label={t('queue.filter')}>
     <button
       type="button"
       class="q-chip"
       class:active={filter === 'todos'}
       aria-pressed={filter === 'todos'}
-      onclick={() => (filter = 'todos')}>Todos ({stories.length})</button
+      onclick={() => (filter = 'todos')}>{t('queue.all', { n: stories.length })}</button
     >
     {#each STATUS_RANK.filter((s) => count(s) > 0) as status (status)}
       <button
@@ -71,22 +63,22 @@
         class="q-chip"
         class:active={filter === status}
         aria-pressed={filter === status}
-        onclick={() => (filter = status)}>{STATUS_NAMES[status]} ({count(status)})</button
+        onclick={() => (filter = status)}>{t(`status.${status}`)} ({count(status)})</button
       >
     {/each}
   </div>
   <div class="q-tools">
     <div class="field">
-      <label for="f-ord">Ordenar por</label>
+      <label for="f-ord">{t('queue.sort')}</label>
       <SelectBox
         id="f-ord"
-        label="Ordenar por"
+        label={t('queue.sort')}
         bind:value={order}
         options={[
-          { value: 'recentes', label: 'Mais recentes' },
-          { value: 'antigas', label: 'Mais antigas' },
-          { value: 'status', label: 'Status (revisar primeiro)' },
-          { value: 'titulo', label: 'Título (A–Z)' },
+          { value: 'recentes', label: t('queue.newest') },
+          { value: 'antigas', label: t('queue.oldest') },
+          { value: 'status', label: t('queue.status') },
+          { value: 'titulo', label: t('queue.byTitle') },
         ]}
       />
     </div>
@@ -94,14 +86,14 @@
   {#if !visible.length}
     <Empty
       title={filter === 'todos'
-        ? 'Nada com essa busca'
-        : `Nenhuma notícia “${STATUS_NAMES[filter as StoryStatus] ?? filter}”`}
-      text="Nenhuma notícia da fila corresponde ao filtro e à busca agora."
+        ? t('queue.noSearch')
+        : t('queue.noStatus', { status: t(`status.${filter as StoryStatus}`) })}
+      text={t('queue.noText')}
     >
       {#if filter !== 'todos'}<button
           class="btn btn-sm"
           type="button"
-          onclick={() => (filter = 'todos')}>Mostrar todas</button
+          onclick={() => (filter = 'todos')}>{t('queue.showAll')}</button
         >{/if}
     </Empty>
   {:else}

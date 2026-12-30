@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { matchOriginal, splitOriginal } from '$lib/shared/script';
   import type { StoryDto } from '$server/services/stories';
   import OriginalText from './OriginalText.svelte';
@@ -57,7 +58,7 @@
 <StageHead {story} {position} {total} onback={on.back} onstep={on.step} />
 {#if generating}
   <div class="gen" role="status">
-    <strong>Lendo a matéria em {story.fonteNome}…</strong><Skeleton rows={5} />
+    <strong>{t('stage.reading', { source: story.fonteNome })}</strong><Skeleton rows={5} />
   </div>
 {:else if editing && story.roteiro}
   <ScriptEditor {sentences} onsave={on.save} oncancel={on.cancel} {busy} />
@@ -73,15 +74,17 @@
   </div>
   <div class="detail-bar">
     <button class="btn btn-sm" type="button" onclick={() => (detailsOpen = true)}
-      >Detalhes e hashtags</button
+      >{t('stage.details')}</button
     >
   </div>
   <Dialog bind:open={detailsOpen} titleId="story-details-title">
     <div class="modal-in">
-      <h2 id="story-details-title">Detalhes do roteiro</h2>
+      <h2 id="story-details-title">{t('stage.detailsTitle')}</h2>
       <StoryDetails {story} />
       <div class="modal-actions">
-        <button class="btn" type="button" onclick={() => (detailsOpen = false)}>Fechar</button>
+        <button class="btn" type="button" onclick={() => (detailsOpen = false)}
+          >{t('action.close')}</button
+        >
       </div>
     </div>
   </Dialog>
@@ -90,15 +93,12 @@
     <div class="work-l">
       <div class="prompter">
         <div class="blank">
-          <p>
-            Esta notícia ainda não tem roteiro. O Letrimo lê a matéria na fonte e escreve cinco
-            frases para 30 segundos, citando a fonte e marcando o que ela não informa.
-          </p>
+          <p>{t('stage.blank')}</p>
           <button
             class="btn btn-primary"
             type="button"
             class:is-loading={busy}
-            onclick={on.generate}><span class="btn-label">Gerar roteiro</span></button
+            onclick={on.generate}><span class="btn-label">{t('stage.generate')}</span></button
           >
         </div>
       </div>
@@ -107,7 +107,7 @@
       <OriginalText text={story.original ?? ''} link={story.link} />
     {:else}
       <button class="btn btn-sm" type="button" onclick={() => (shown = 'original')}
-        >Ver texto original</button
+        >{t('stage.viewOriginal')}</button
       >
     {/if}
   </div>

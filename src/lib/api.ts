@@ -1,4 +1,5 @@
-import { messageFor } from './shared/errors';
+import { DICTIONARIES, type Key, t } from './i18n';
+import { translateFields } from './forms';
 
 export class ApiError extends Error {
   constructor(
@@ -13,9 +14,14 @@ export class ApiError extends Error {
 
 interface ErrorBody {
   erro?: string;
-  mensagem?: string;
   campos?: Record<string, string>;
 }
+
+/** O código do erro escolhe o texto no idioma ativo; o `mensagem` da API é ignorado. */
+const messageFor = (code: string): string => {
+  const key = `error.${code}`;
+  return t(key in DICTIONARIES.en ? (key as Key) : 'error.fallback');
+};
 
 /** Uma leitura por vez: cada chamada cancela a anterior, e a resposta antiga não vence a nova. */
 export function latest(): () => AbortSignal {
@@ -31,7 +37,7 @@ export function latest(): () => AbortSignal {
 export const isAbort = (error: unknown): boolean =>
   error instanceof ApiError && error.code === 'cancelada';
 
-const aborted = (): ApiError => new ApiError('cancelada', 'Leitura substituída por outra.');
+const aborted = (): ApiError => new ApiError('cancelada', 'aborted');
 
 /** Chama a API do Letrimo. Em erro lança ApiError com código, mensagem humana e erros por campo. */
 export async function api<T = Record<string, unknown>>(
@@ -50,10 +56,7 @@ export async function api<T = Record<string, unknown>>(
     });
   } catch {
     if (signal?.aborted) throw aborted();
-    throw new ApiError(
-      'sem_conexao',
-      'Sem conexão com o servidor. Confira a internet e tente de novo.',
-    );
+    throw new ApiError('sem_conexao', messageFor('sem_conexao'));
   }
   if (response.status === 401 && !path.startsWith('/auth/')) {
     window.location.assign(`/entrar?voltar=${encodeURIComponent(window.location.pathname)}`);
@@ -63,7 +66,7 @@ export async function api<T = Record<string, unknown>>(
   if (signal?.aborted) throw aborted();
   if (!response.ok) {
     const code = data.erro ?? 'erro_interno';
-    throw new ApiError(code, data.mensagem ?? messageFor(code), data.campos ?? {}, response.status);
+    throw new ApiError(code, messageFor(code), translateFields(data.campos ?? {}), response.status);
   }
   return data;
 }
@@ -80,4 +83,4 @@ export const del = <T = Record<string, unknown>>(path: string): Promise<T> =>
   api<T>('DELETE', path);
 
 export const errorMessage = (error: unknown): string =>
-  error instanceof ApiError ? error.message : 'Algo deu errado. Tente de novo.';
+  error instanceof ApiError ? error.message : t('error.fallback');

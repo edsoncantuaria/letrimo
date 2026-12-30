@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { plural } from '$lib/format';
+  import { t, tn } from '$lib/i18n';
   import SelectBox from './SelectBox.svelte';
 
   let {
@@ -16,32 +16,35 @@
 </script>
 
 <section class="panel panel-pad export" aria-labelledby="e-h">
-  <h2 id="e-h">Exportar</h2>
+  <h2 id="e-h">{t('export.title')}</h2>
   <div class="exp-row">
     <div class="field">
-      <label for="escopo">O que exportar</label>
+      <label for="escopo">{t('export.what')}</label>
       <SelectBox
         id="escopo"
-        label="O que exportar"
+        label={t('export.what')}
         bind:value={scope}
         options={[
-          { value: 'todos', label: `Todos os roteiros (${counts.todos})` },
+          { value: 'todos', label: t('export.all', { n: counts.todos }) },
           {
             value: 'aba',
-            label: `Só a aba ${tab === 'fila' ? 'Agendar' : 'Histórico'} (${counts.aba})`,
+            label: t('export.tab', {
+              tab: t(tab === 'fila' ? 'saida.tabQueue' : 'saida.tabHistory'),
+              n: counts.aba,
+            }),
           },
-          { value: 'item', label: `Só o item selecionado (${counts.item})` },
+          { value: 'item', label: t('export.item', { n: counts.item }) },
         ]}
       />
     </div>
-    {#each [['csv', 'Baixar CSV'], ['md', 'Baixar Markdown']] as const as [format, label] (format)}
+    {#each [['csv', t('export.csv')], ['md', t('export.md')]] as const as [format, label] (format)}
       {#if count}
         <a class="btn" href={href(format)} download
-          >{label}<span class="n-exp"> · {plural(count, 'roteiro', 'roteiros')}</span></a
+          >{label}<span class="n-exp"> · {tn('export.scripts', count)}</span></a
         >
       {:else}
         <button class="btn" type="button" disabled
-          >{label}<span class="n-exp"> · 0 roteiros</span></button
+          >{label}<span class="n-exp"> · {tn('export.scripts', 0)}</span></button
         >
       {/if}
     {/each}

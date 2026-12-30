@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { numberLabel } from '$lib/format';
+  import { t } from '$lib/i18n';
   import { REDUCED_MOTION, createReader } from '$lib/reader.svelte';
   import { MAX_SECONDS, countWords, formatClock, hasGap } from '$lib/shared/script';
   import Icon from './Icon.svelte';
@@ -60,34 +62,38 @@
 
 <div class="work-l">
   <div class="clock">
-    <div class="time num" aria-label="Relógio de leitura">
+    <div class="time num" aria-label={t('prompter.clock')}>
       <b>{formatClock(reader.t)}</b> <span>/ {formatClock(reader.total)}</span>
     </div>
     <div class="ctrl">
       {#if !reduced}
         <button class="btn btn-sm" type="button" onclick={toggle}
-          >{reader.playing ? 'Pausar' : reader.started ? 'Continuar' : 'Ler em ritmo real'}</button
+          >{t(
+            reader.playing
+              ? 'prompter.pause'
+              : reader.started
+                ? 'prompter.resume'
+                : 'prompter.play',
+          )}</button
         >
       {/if}
       <button
         class="icon-btn btn-restart"
         type="button"
-        aria-label="Reiniciar leitura"
+        aria-label={t('prompter.restart')}
         onclick={reader.restart}
       >
         <Icon name="rotate-ccw" />
       </button>
       <label class="speed">
-        <span class="sr">Velocidade da leitura</span>
+        <span class="sr">{t('prompter.speed')}</span>
         <SelectBox
-          label="Velocidade da leitura"
+          label={t('prompter.speed')}
           bind:value={reader.speed}
-          options={[
-            { value: 0.75, label: '0,75×' },
-            { value: 1, label: '1×' },
-            { value: 1.25, label: '1,25×' },
-            { value: 1.5, label: '1,5×' },
-          ]}
+          options={[0.75, 1, 1.25, 1.5].map((value) => ({
+            value,
+            label: `${numberLabel(value)}×`,
+          }))}
         />
       </label>
     </div>
@@ -97,11 +103,14 @@
         class="scrub-slider"
         role="slider"
         tabindex="0"
-        aria-label="Posição da leitura"
+        aria-label={t('prompter.position')}
         aria-valuemin="0"
         aria-valuemax={Math.round(reader.total)}
         aria-valuenow={Math.round(reader.t)}
-        aria-valuetext="{formatClock(reader.t)} de {formatClock(reader.total)}"
+        aria-valuetext={t('prompter.of', {
+          now: formatClock(reader.t),
+          total: formatClock(reader.total),
+        })}
         onpointerdown={(e) => {
           const el = e.currentTarget;
           el.setPointerCapture(e.pointerId);
@@ -143,7 +152,7 @@
     class:flash
     tabindex="0"
     role="region"
-    aria-label="Roteiro em formato de teleprompter"
+    aria-label={t('prompter.region')}
     bind:this={prompter}
     style={reduced ? 'overflow:auto' : undefined}
   >
@@ -159,8 +168,6 @@
     </div>
   </div>
   <p class="fit" class:muted={fits} class:pill-bad={!fits}>
-    {fits
-      ? `Cabe nos 30 s: ${seconds} s de leitura, ${words} palavras.`
-      : `Passa de 30 s: ${seconds} s. Corte uma frase.`}
+    {t(fits ? 'prompter.fits' : 'prompter.over', { seconds, words })}
   </p>
 </div>

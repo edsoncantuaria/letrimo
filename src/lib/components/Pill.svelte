@@ -1,17 +1,17 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import type { StoryStatus } from '$server/services/stories';
 
-  const LABELS: Record<StoryStatus, [string, string]> = {
-    novo: ['Novo', 'novo'],
-    rascunho: ['Rascunho', 'rascunho'],
-    revisao: ['Aguardando revisão', 'wait'],
-    aprovado: ['Aprovado', 'aprovado'],
-    publicado: ['Publicado', 'publicado'],
-    falha: ['Falha ao publicar', 'bad'],
+  const CLASSES: Record<StoryStatus, string> = {
+    novo: 'novo',
+    rascunho: 'rascunho',
+    revisao: 'wait',
+    aprovado: 'aprovado',
+    publicado: 'publicado',
+    falha: 'bad',
   };
 
   let { status }: { status: StoryStatus } = $props();
-  const [text, cls] = $derived(LABELS[status]);
 </script>
 
-<span class="pill pill-{cls}">{text}</span>
+<span class="pill pill-{CLASSES[status]}">{t(`status.${status}`)}</span>

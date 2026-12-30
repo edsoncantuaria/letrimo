@@ -1,4 +1,5 @@
 import { and, count, desc, eq, gt, like } from 'drizzle-orm';
+import { type Locale, translate } from '../../i18n';
 import { BALANCE_DAYS, type PlanInfo, dueNowCents, planById, totalCents } from '../../shared/plans';
 import type { CheckoutInput } from '../../shared/validators';
 import type { AppDb } from '../db/client';
@@ -85,10 +86,17 @@ async function openCheckout(
   plan: PlanInfo,
   kind: PaymentRow['kind'],
   amountCents: number,
+  locale: Locale,
 ): Promise<{ url: string }> {
   const id = newId();
+  const tag =
+    kind === 'saldo'
+      ? ` (${translate(locale, 'checkout.balanceTag')})`
+      : kind === 'entrada'
+        ? ` (${translate(locale, 'checkout.entryTag')})`
+        : '';
   const checkout = await createCheckout(deps.fetch, env, {
-    title: `Letrimo ${plan.name} · ${order.months} meses${kind === 'saldo' ? ' (saldo)' : kind === 'entrada' ? ' (entrada)' : ''}`,
+    title: `Letrimo ${translate(locale, `plan.${plan.id}`)} · ${translate(locale, 'billing.months', { n: order.months })}${tag}`,
     amountCents,
     maxInstallments: order.mode === 'parcelas' ? order.installments : 1,
     reference: id,
@@ -114,6 +122,7 @@ export async function startCheckout(
   deps: Deps,
   user: SessionUser,
   input: CheckoutInput,
+  locale: Locale,
 ): Promise<{ url: string; numero: string } | 'muitas_tentativas'> {
   const now = deps.now();
   if (!(await hit(db, `checkout:${user.workspaceId}`, CHECKOUT_LIMIT, now)))
@@ -146,6 +155,7 @@ export async function startCheckout(
     plan,
     kind,
     dueNowCents(total, input.modo),
+    locale,
   );
   return { url: checkout.url, numero: order.number };
 }
@@ -159,10 +169,11 @@ async function openCheckoutAfterInsert(
   plan: PlanInfo,
   kind: PaymentRow['kind'],
   amount: number,
+  locale: Locale,
 ): Promise<{ url: string }> {
   await db.insert(orders).values(order);
   try {
-    return await openCheckout(db, env, deps, user, order, plan, kind, amount);
+    return await openCheckout(db, env, deps, user, order, plan, kind, amount, locale);
   } catch (error) {
     await db.delete(orders).where(eq(orders.id, order.id));
     throw error;
@@ -175,6 +186,7 @@ export async function payBalance(
   deps: Deps,
   user: SessionUser,
   number: string,
+  locale: Locale,
 ): Promise<{ url: string } | 'nao_encontrada' | 'sem_saldo'> {
   const order = await db
     .select()
@@ -199,6 +211,7 @@ export async function payBalance(
     plan,
     'saldo',
     order.totalCents - order.paidCents,
+    locale,
   );
 }
 

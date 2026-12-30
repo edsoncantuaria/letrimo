@@ -74,6 +74,7 @@ npm run seed:demo
 | Saída (Telegram)      | Conexión y prueba de canal, vista previa real del mensaje de Telegram, hashtags/pie de fuente/tarjeta de enlace configurables, envío inmediato, programación con reprogramar/cancelar vía cron, reenvío de fallos y exportación Markdown/CSV                                                    |
 | Facturación y recibos | Checkout de Mercado Pago, cuotas de 2 a 12×, mitad ahora + saldo en 30 días, webhook HMAC-SHA256, recibos secuenciales (`YYYY-NNNNNN`) y copia por correo                                                                                                                                       |
 | Responsive y A11y     | Validado en `390px`, `768px`, `1366px` y `1440px` sin scroll horizontal, objetivos táctiles ≥ 44 px, `prefers-reduced-motion` y cero violaciones WCAG 2.0 AA                                                                                                                                    |
+| Idiomas               | Interfaz en inglés (por defecto), portugués de Brasil y español, con selector; los guiones y los mensajes de Telegram se escriben en portugués                                                                                                                                                  |
 
 <a id="que-valida"></a>
 

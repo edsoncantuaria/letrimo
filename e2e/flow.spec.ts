@@ -1,4 +1,4 @@
-import { addSource, expect, register, stub, test, watchPage } from './support/app';
+import { addSource, expect, register, stub, test, usePortuguese, watchPage } from './support/app';
 
 test('cadastro → fonte → roteiro → aprovação → Telegram → histórico → plano pago → recibo', async ({
   page,
@@ -92,6 +92,7 @@ test('uma conta não enxerga as notícias de outra', async ({ page, browser }) =
   await register(page, 'dona');
   await addSource(page, 'Fonte privada');
   const other = await browser.newContext({ extraHTTPHeaders: { 'cf-connecting-ip': '10.99.9.9' } });
+  await usePortuguese(other);
   const guest = await other.newPage();
   await register(guest, 'intrusa');
   await guest.goto('/cabine');
