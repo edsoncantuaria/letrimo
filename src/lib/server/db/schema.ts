@@ -177,6 +177,8 @@ export const orders = sqliteTable('orders', {
   balanceDueAt: integer('balance_due_at'),
   activatedAt: integer('activated_at'),
   createdAt: integer('created_at').notNull(),
+  /** Idioma da tela quando o pedido foi criado; o recibo por e-mail sai nele. */
+  locale: text('locale').notNull().default('en'),
 });
 
 export const payments = sqliteTable(

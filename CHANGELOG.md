@@ -10,10 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Interface in English (default), Brazilian Portuguese and Spanish, with an EN / PT / ES selector on the landing page, access and legal pages and in the account menu. The choice is stored in the `letrimo_lang` cookie; the browser language is not used.
 - Dates, numbers and BRL amounts formatted for the active language; the demo payment notice and the password reset e-mail follow it.
+- CSV and Markdown exports use the active language for headers, labels and status names; user content is not translated.
+- The receipt e-mail uses the language active when the payment order was created, stored in `orders.locale` (migration `0001_order_locale`, default `en`). Apply the D1 migrations before deploying.
 
 ### Changed
 
-- The default interface language is now English (it was Portuguese only). Script generation, Telegram messages, exports and the receipt e-mail remain in Portuguese.
+- The default interface language is now English (it was Portuguese only). Script generation and Telegram messages remain in Portuguese.
 - Privacy policy mentions the language preference cookie.
 
 ## [1.3.0] - 2026-12-30

@@ -1,3 +1,4 @@
+import { type Locale, translate } from '../../i18n';
 import { stripMarks } from '../../shared/script';
 import type { OutputItem } from './publishing';
 
@@ -30,23 +31,28 @@ const cell = (value: string): string => {
   return `"${safe.replace(/"/g, '""')}"`;
 };
 
-export function toCsv(items: OutputItem[]): string {
-  const head = [
-    'titulo',
-    'fonte',
-    'link',
-    'estado',
-    'quando',
-    'mensagem_telegram',
-    'roteiro',
-    'hashtags',
-  ];
+const COLUMNS = [
+  'title',
+  'source',
+  'link',
+  'status',
+  'when',
+  'message',
+  'script',
+  'hashtags',
+] as const;
+
+const statusName = (item: OutputItem, locale: Locale): string =>
+  translate(locale, `export.status.${item.status}`);
+
+export function toCsv(items: OutputItem[], locale: Locale): string {
+  const head = COLUMNS.map((column) => translate(locale, `export.col.${column}`));
   const rows = items.map((i) =>
     [
       i.titulo,
       i.fonteNome,
       i.link,
-      i.status,
+      statusName(i, locale),
       when(i),
       i.mensagem ?? '',
       script(i),
@@ -58,17 +64,17 @@ export function toCsv(items: OutputItem[]): string {
   return `${BOM}${[head.join(','), ...rows].join('\r\n')}\r\n`;
 }
 
-export function toMarkdown(items: OutputItem[]): string {
+export function toMarkdown(items: OutputItem[], locale: Locale): string {
   const blocks = items.map((i) =>
     [
       `## ${i.titulo.replace(/\n/g, ' ')}`,
       '',
-      `Fonte: [${i.fonteNome}](${i.link}) · ${i.status}${when(i) ? ` · ${when(i)}` : ''}`,
+      `${translate(locale, 'export.source')}: [${i.fonteNome}](${i.link}) · ${statusName(i, locale)}${when(i) ? ` · ${when(i)}` : ''}`,
       '',
       script(i),
       '',
       i.hashtags.join(' '),
     ].join('\n'),
   );
-  return `# Roteiros do Letrimo\n\n${blocks.join('\n\n')}\n`;
+  return `# ${translate(locale, 'export.heading')}\n\n${blocks.join('\n\n')}\n`;
 }

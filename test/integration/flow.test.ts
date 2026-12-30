@@ -20,7 +20,13 @@ interface Story {
 }
 interface Output {
   fila: { id: string; status: string; mensagem: string | null; erro: string | null }[];
-  historico: { id: string; status: string; mensagem: string | null; erro: string | null }[];
+  historico: {
+    id: string;
+    titulo: string;
+    status: string;
+    mensagem: string | null;
+    erro: string | null;
+  }[];
   canal: { canal: string } | null;
 }
 
@@ -273,10 +279,57 @@ describe('saída: Telegram, agenda, histórico e exportação', () => {
     expect(all.headers.get('content-type')).toContain('text/csv');
     expect(all.text.trim().split('\r\n')).toHaveLength(3);
     const one = (await output()).historico[0]?.id ?? '';
+    ana.lang = 'pt-BR';
     const md = await ana.call('GET', `/exportar?formato=md&escopo=item&item=${one}`);
+    ana.lang = undefined;
     expect(md.text).toContain('# Roteiros do Letrimo');
     expect(md.text.match(/^## /gm)).toHaveLength(1);
     expect((await ana.call('GET', '/exportar?formato=pdf&escopo=todos')).status).toBe(400);
+  });
+});
+
+describe('exportação no idioma do usuário', () => {
+  const EN = {
+    head: 'title,source,link,status,when,telegram_message,script,hashtags',
+    heading: '# Letrimo scripts',
+    source: 'Source: [',
+    status: 'published',
+  };
+  const CASES = [
+    { lang: undefined, ...EN },
+    { lang: 'en', ...EN },
+    { lang: 'fr', ...EN },
+    {
+      lang: 'pt-BR',
+      head: 'titulo,fonte,link,estado,quando,mensagem_telegram,roteiro,hashtags',
+      heading: '# Roteiros do Letrimo',
+      source: 'Fonte: [',
+      status: 'publicado',
+    },
+    {
+      lang: 'es',
+      head: 'titulo,fuente,enlace,estado,cuando,mensaje_telegram,guion,hashtags',
+      heading: '# Guiones de Letrimo',
+      source: 'Fuente: [',
+      status: 'publicado',
+    },
+  ];
+
+  it.each(CASES)('cookie $lang', async ({ lang, head, heading, source, status }) => {
+    const item = (await output()).historico.find((i) => i.status === 'publicado');
+    ana.lang = lang;
+    const query = `escopo=item&item=${item?.id}`;
+    const csv = await ana.call('GET', `/exportar?formato=csv&${query}`);
+    const md = await ana.call('GET', `/exportar?formato=md&${query}`);
+    ana.lang = undefined;
+    const [header, row] = csv.text.split('\r\n');
+    expect(header).toBe(head);
+    expect(row).toContain(`"${status}"`);
+    expect(row).toContain(`"${item?.titulo}"`);
+    expect(md.text.startsWith(`${heading}\n`)).toBe(true);
+    expect(md.text).toContain(source);
+    expect(md.text).toContain(` · ${status} · `);
+    expect(md.text).toContain(`## ${item?.titulo}`);
   });
 });
 

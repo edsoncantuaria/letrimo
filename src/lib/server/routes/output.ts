@@ -8,6 +8,7 @@ import {
 import { getDb } from '../db/client';
 import type { AppBindings } from '../env';
 import { readBody } from '../http/body';
+import { localeOf } from '../http/locale';
 import { fail, failFrom } from '../http/respond';
 import {
   connectChannel,
@@ -121,7 +122,8 @@ outputRoutes.get('/exportar', async (c) => {
   const output = await listOutput(getDb(c.env.DB), c.var.user.workspaceId);
   const items = selectItems(output, escopo, aba ?? 'fila', item);
   const csv = formato === 'csv';
-  return new Response(csv ? toCsv(items) : toMarkdown(items), {
+  const locale = localeOf(c);
+  return new Response(csv ? toCsv(items, locale) : toMarkdown(items, locale), {
     headers: {
       'content-type': csv ? 'text/csv; charset=utf-8' : 'text/markdown; charset=utf-8',
       'content-disposition': `attachment; filename="roteiros-letrimo.${csv ? 'csv' : 'md'}"`,

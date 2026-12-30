@@ -1,10 +1,9 @@
-import { type Context, Hono } from 'hono';
-import { getCookie } from 'hono/cookie';
-import { LANG_COOKIE, asLocale } from '../../i18n';
+import { Hono } from 'hono';
 import { checkoutInput } from '../../shared/validators';
 import { getDb } from '../db/client';
 import type { AppBindings } from '../env';
 import { readBody } from '../http/body';
+import { localeOf } from '../http/locale';
 import { fail, failFrom } from '../http/respond';
 import {
   getReceipt,
@@ -16,8 +15,6 @@ import {
 import { verifyWebhook } from '../providers/mercadopago';
 
 export const billingRoutes = new Hono<AppBindings>();
-
-const localeOf = (c: Context) => asLocale(getCookie(c, LANG_COOKIE));
 
 billingRoutes.get('/recibos', async (c) =>
   c.json({ itens: await listReceipts(getDb(c.env.DB), c.var.user.workspaceId) }),

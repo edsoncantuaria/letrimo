@@ -1,5 +1,5 @@
 import { and, count, desc, eq, gt, like } from 'drizzle-orm';
-import { type Locale, translate } from '../../i18n';
+import { type Locale, asLocale, translate } from '../../i18n';
 import { BALANCE_DAYS, type PlanInfo, dueNowCents, planById, totalCents } from '../../shared/plans';
 import type { CheckoutInput } from '../../shared/validators';
 import type { AppDb } from '../db/client';
@@ -144,6 +144,7 @@ export async function startCheckout(
     balanceDueAt: null,
     activatedAt: null,
     createdAt: now,
+    locale,
   };
   const kind = input.modo === 'metade' ? 'entrada' : 'total';
   const checkout = await openCheckoutAfterInsert(
@@ -276,7 +277,7 @@ async function sendReceipt(
   });
   if (!owner) return;
   const receipt = { ...(await toReceipt(db, order)), metodo: method };
-  await deps.mail(env, receiptMail(owner.email, receipt, env.APP_URL));
+  await deps.mail(env, receiptMail(owner.email, receipt, env.APP_URL, asLocale(order.locale)));
 }
 
 export async function listReceipts(db: AppDb, workspaceId: string): Promise<ReceiptDto[]> {

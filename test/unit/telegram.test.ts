@@ -81,7 +81,7 @@ describe('exportação CSV', () => {
       frases: ['Uma.'],
       hashtags: ['#a'],
     };
-    const csv = toCsv([item]);
+    const csv = toCsv([item], 'pt-BR');
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
     expect(csv).toContain('"Fonte, ""A"""');
   });

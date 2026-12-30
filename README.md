@@ -70,7 +70,7 @@ npm run seed:demo
 | Saída (Telegram)      | Channel connection & test, live Telegram preview, editable hashtags/footer/link card, send now, schedule + reschedule + cancel schedule + cron delivery, retry failed sends, Markdown/CSV export                                                                      |
 | Billing & Receipts    | Mercado Pago checkout, 2–12× installments, split payment (half now + 30-day balance), HMAC-SHA256 webhook verification, sequential receipts (`YYYY-NNNNNN`), email copy                                                                                               |
 | Responsive & A11y     | Verified at `390px`, `768px`, `1366px`, and `1440px` with zero horizontal overflow, ≥ 44 px touch targets, `prefers-reduced-motion` support, and zero WCAG 2.0 AA axe violations                                                                                      |
-| Languages             | English (default), Brazilian Portuguese and Spanish interface with a selector; scripts and Telegram messages are written in Portuguese                                                                                                                                |
+| Languages             | English (default), Brazilian Portuguese and Spanish interface with a selector (exports and the receipt e-mail follow it); scripts and Telegram messages are written in Portuguese                                                                                     |
 
 ## What it validates
 

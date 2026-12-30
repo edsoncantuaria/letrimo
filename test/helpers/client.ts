@@ -13,6 +13,8 @@ export interface Reply<T = Record<string, unknown>> {
 export class Client {
   private cookie = '';
   ip = '1.1.1.1';
+  /** Cookie de idioma da interface; sem ele a API usa o padrão. */
+  lang?: string;
   private readonly app;
 
   constructor(
@@ -34,7 +36,7 @@ export class Client {
         method,
         headers: {
           'content-type': 'application/json',
-          cookie: this.cookie,
+          cookie: this.lang ? `${this.cookie}; letrimo_lang=${this.lang}` : this.cookie,
           'cf-connecting-ip': this.ip,
           ...headers,
         },

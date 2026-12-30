@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hmacSha256Hex } from '../../src/lib/server/lib/crypto';
+import type { ReceiptDto } from '../../src/lib/server/services/billing';
+import { receiptMail } from '../../src/lib/server/services/receipt-mail';
 import { Client } from '../helpers/client';
 import { createTestDb, TEST_ENV, type TestDb } from '../helpers/db';
 import { createWorld, json, type World } from '../helpers/fakes';
@@ -194,5 +196,127 @@ describe('metade agora, o resto depois', () => {
     const reply = await ana.post('/plano/pagar', { plano: 'agencia', meses: 3, modo: 'tudo' });
     expect(reply.status).toBe(502);
     expect(reply.body).toMatchObject({ erro: 'pagamento_indisponivel' });
+  });
+});
+
+describe('recibo por e-mail no idioma do pedido', () => {
+  beforeAll(() => {
+    world.route('http://mp.test/checkout/preferences', () =>
+      json({ id: 'pref-idioma', init_point: 'http://mp.test/pagar/abc' }),
+    );
+  });
+
+  /** Cria o pedido com um cookie e confirma o pagamento; o aviso do provedor não define o idioma. */
+  async function buy(email: string, ip: string, lang?: string, stored?: string) {
+    const client = new Client(t.env, world);
+    client.ip = ip;
+    await client.signUp(email);
+    client.lang = lang;
+    const reply = await client.post<{ numero: string }>('/plano/pagar', {
+      plano: 'redacao',
+      meses: 3,
+      modo: 'metade',
+    });
+    if (stored !== undefined)
+      await t.d1
+        .prepare('UPDATE orders SET locale = ? WHERE number = ?')
+        .bind(stored, reply.body.numero)
+        .run();
+    ana.lang = lang === 'es' ? 'pt-BR' : 'es';
+    await approve(preferences().at(-1)?.external_reference ?? '', `pg-idioma-${ip}`);
+    ana.lang = undefined;
+    const mail = world.mails.at(-1);
+    expect(mail?.to).toBe(email);
+    return { numero: reply.body.numero, mail };
+  }
+
+  const due = (locale: string) =>
+    new Date(world.clock.now + 30 * 24 * 3600_000).toLocaleDateString(locale);
+  const money = (locale: string, value: number) =>
+    value.toLocaleString(locale, { style: 'currency', currency: 'BRL' });
+
+  const english = (numero: string) => ({
+    subject: `Receipt ${numero} — Letrimo`,
+    text: [
+      `Receipt ${numero}`,
+      'Newsroom plan, 3 months',
+      'Payment method: Half now, the rest in 30 days',
+      `Plan total: ${money('en-US', 447)}`,
+      `Paid: ${money('en-US', 223.5)}`,
+      `Balance of ${money('en-US', 223.5)} due on ${due('en-US')}`,
+      '',
+      `View the receipt: http://letrimo.test/recibo/${numero}`,
+    ].join('\n'),
+  });
+
+  it('usa inglês sem cookie na criação do pedido', async () => {
+    const { numero, mail } = await buy('en@exemplo.com', '10.1.0.1');
+    expect(mail).toMatchObject(english(numero));
+  });
+
+  it('usa inglês quando o pedido não tem idioma guardado', async () => {
+    const { numero, mail } = await buy('vazio@exemplo.com', '10.1.0.2', 'pt-BR', '');
+    expect(mail).toMatchObject(english(numero));
+  });
+
+  it('escreve em português quando o pedido foi criado em pt-BR', async () => {
+    const { numero, mail } = await buy('pt@exemplo.com', '10.1.0.3', 'pt-BR');
+    expect(mail).toMatchObject({
+      subject: `Recibo ${numero} — Letrimo`,
+      text: [
+        `Recibo ${numero}`,
+        'Plano Redação, 3 meses',
+        'Forma: Metade agora, o resto em 30 dias',
+        `Total do plano: ${money('pt-BR', 447)}`,
+        `Pago: ${money('pt-BR', 223.5)}`,
+        `Saldo de ${money('pt-BR', 223.5)} com vencimento em ${due('pt-BR')}`,
+        '',
+        `Ver o recibo: http://letrimo.test/recibo/${numero}`,
+      ].join('\n'),
+    });
+  });
+
+  it('escreve em espanhol quando o pedido foi criado em es', async () => {
+    const { numero, mail } = await buy('es@exemplo.com', '10.1.0.4', 'es');
+    expect(mail).toMatchObject({
+      subject: `Recibo ${numero} — Letrimo`,
+      text: [
+        `Recibo ${numero}`,
+        'Plan Redacción, 3 meses',
+        'Forma de pago: La mitad ahora, el resto en 30 días',
+        `Total del plan: ${money('es-ES', 447)}`,
+        `Pagado: ${money('es-ES', 223.5)}`,
+        `Saldo de ${money('es-ES', 223.5)} con vencimiento el ${due('es-ES')}`,
+        '',
+        `Ver el recibo: http://letrimo.test/recibo/${numero}`,
+      ].join('\n'),
+    });
+  });
+
+  it.each([
+    ['en', 'tudo', 'Payment method: Paid upfront'],
+    ['pt-BR', 'tudo', 'Forma: Pagamento à vista'],
+    ['es', 'tudo', 'Forma de pago: Pago al contado'],
+    ['en', 'parcelas', 'Payment method: Card installments, 4x'],
+    ['pt-BR', 'parcelas', 'Forma: Parcelado no cartão em 4x'],
+    ['es', 'parcelas', 'Forma de pago: En cuotas con tarjeta, 4x'],
+  ] as const)('traduz a forma de pagamento (%s, %s)', (locale, modo, line) => {
+    const receipt: ReceiptDto = {
+      numero: '2026-000001',
+      criadoEm: 0,
+      plano: 'Solo',
+      planoId: 'solo',
+      meses: 3,
+      modo,
+      parcelas: modo === 'parcelas' ? 4 : 1,
+      totalCents: 14700,
+      pagoCents: 14700,
+      restoCents: 0,
+      vence: null,
+      metodo: null,
+      status: 'pago',
+    };
+    const mail = receiptMail('a@exemplo.com', receipt, 'http://letrimo.test', locale);
+    expect(mail.text.split('\n')).toContain(line);
   });
 });
