@@ -101,6 +101,8 @@ npm run build        # Production Cloudflare Worker bundle
 
 ## Configuration & Deploy
 
+Before deploying any update, apply pending D1 migrations, including `migrations/0001_order_locale.sql`, which adds `orders.locale` to store the language chosen at checkout.
+
 1. Copy `.env.example` to `.dev.vars` for local development, or set production secrets with `wrangler secret put`:
    - `APP_URL` — public origin (used for Origin/CSRF checks, password reset links, and payment callbacks)
    - `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL`

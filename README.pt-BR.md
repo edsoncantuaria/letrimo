@@ -111,6 +111,8 @@ npm run build        # Build de produção para Cloudflare Workers
 
 ## Configuração e deploy
 
+Antes de publicar qualquer atualização, aplique as migrações pendentes do D1, incluindo `migrations/0001_order_locale.sql`, que adiciona `orders.locale` para guardar o idioma escolhido no checkout.
+
 1. Copie `.env.example` para `.dev.vars` no ambiente local ou configure os segredos em produção com `wrangler secret put`:
    - `APP_URL` — origem pública (validação de `Origin`/CSRF, links de recuperação e retorno do checkout)
    - `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_FALLBACK_MODEL`
